@@ -550,6 +550,12 @@ body{font-family:var(--cond)}
 .cmem{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:6px 0;border-radius:6px;background:linear-gradient(90deg,#221e30,#151220);border:1px solid #3d3852}
 .cmem canvas{width:40px;height:40px;border-radius:6px;background:#2a2040}.cmem b{font:400 18px Anton,sans-serif;letter-spacing:.03em}.cmem small{font:600 13px var(--cond);color:#a8a2c0;display:block}
 .cmem .ch{margin-left:auto;font:700 12px var(--cond);padding:2px 8px;border-radius:3px;background:#ffd23f;color:#1a1208}.cmem.empty{opacity:.45;border-style:dashed}.cmem.wait .ch{background:#4a4560;color:#fff}
+
+.ainp{display:block;width:100%;margin:8px 0;padding:12px 14px;border-radius:6px;border:1px solid #4a4560;background:#0b0912;color:#fff;font:600 17px var(--cond)}
+.ainp:focus{outline:none;border-color:#3da5ff;box-shadow:0 0 0 2px rgba(61,165,255,.3)}
+.alinks{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:12px}.alinks button{background:none;border:0;color:#7ac8ff;font:600 15px var(--cond);text-decoration:underline}
+.acard{display:flex;align-items:center;gap:12px;padding:10px;border-radius:8px;background:linear-gradient(90deg,#221e30,#151220);border:1px solid #3d3852;margin:6px 0}
+.acard canvas{width:64px;height:64px;border-radius:8px;background:#2a2040}.acard b{font:400 24px Anton,sans-serif;display:block}.acard small{display:block;font:600 14px var(--cond);color:#a8a2c0}
 </style>
 </head>
 <body>
@@ -668,10 +674,13 @@ const cleanNick = n => String(n||'').replace(/[^\p{L}\p{N}_ .-]/gu,'').trim().sl
 const SAVE_KEY = 'zomblast_v1';
 const DEF = {v:1,nick:'',uid:'',xp:0,lvl:1,money:0,gems:0,outfit:'superv',weapon:'pistola',wOwned:{pistola:1},oOwned:['superv'],best:0,bestWave:0,runs:0,time:0,kills:0,bosses:0,ach:{},
   stats:{grenades:0,coins:0},daily:{date:'',best:0,streak:0,last:''},missions:{date:'',prog:{},done:{}},chest:'',
-  map:'afueras',settings:{v3:1,fireMode:'auto',sfx:1,music:1,vib:1,vs:.85,vm:.6,quality:2,outline:1,shake:0,fps:0,mouseAim:1,lowfx:matchMedia('(prefers-reduced-motion: reduce)').matches?1:0},history:[],tut:0};
+  map:'afueras',settings:{v3:1,fireMode:'auto',sfx:1,music:1,vib:1,vs:.85,vm:.6,quality:2,outline:1,shake:0,fps:0,mouseAim:1,lowfx:matchMedia('(prefers-reduced-motion: reduce)').matches?1:0},history:[],tut:0,bossGem:null,adDay:null};
 let S;
 function load(){
   let o = null; try { o = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch(e){}
+  loadFrom(o);
+}
+function loadFrom(o){
   S = JSON.parse(JSON.stringify(DEF));
   if (o && typeof o === 'object') for (const k in DEF) { if (o[k] === undefined) continue; if (DEF[k] && typeof DEF[k]==='object' && !Array.isArray(DEF[k])) Object.assign(S[k], o[k]); else S[k] = o[k]; }
   if (!S.uid) S.uid = 'z' + Math.random().toString(36).slice(2,12) + Date.now().toString(36);
@@ -679,7 +688,53 @@ function load(){
   if (!S.settings.v3) { S.settings.shake = 0; S.settings.quality = 2; S.settings.v3 = 1; }
   if (!S.map || !['afueras','ciudad','noche','desierto','base','nieve'].includes(S.map)) S.map = 'afueras'; if (S.gems == null) S.gems = 0;
 }
-function save(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e){} }
+function save(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e){} try { Acc.dirty(); } catch(e){} }
+/* ---------- CUENTAS: usuario + correo + contraseña, guardado en la nube (Supabase) ---------- */
+const SUPA = window.ZB_SUPA || {url:'', key:''};   // ← Project URL y clave "anon public" de Supabase
+const Acc = {
+  ses:null, user:null, username:'', timer:null, busy:false, lastUp:0,
+  on(){ return !!(SUPA.url && SUPA.key); },
+  load(){ try { this.ses = JSON.parse(localStorage.getItem('zomblast_auth')); } catch(e) { this.ses = null; } if (this.ses) { this.user = this.ses.user; this.username = this.ses.username || ''; } },
+  store(){ try { if (this.ses) localStorage.setItem('zomblast_auth', JSON.stringify(this.ses)); else localStorage.removeItem('zomblast_auth'); } catch(e) {} },
+  async req(path, opt={}, auth=true){
+    const h = {apikey:SUPA.key, 'Content-Type':'application/json'}; if (auth && this.ses) h.Authorization = 'Bearer ' + this.ses.access_token; else h.Authorization = 'Bearer ' + SUPA.key;
+    Object.assign(h, opt.headers || {}); const r = await fetch(SUPA.url.replace(/\/$/, '') + path, {method:opt.method || 'GET', headers:h, body:opt.body ? JSON.stringify(opt.body) : undefined});
+    let j = null; try { j = await r.json(); } catch(e) {} if (!r.ok) { const m = (j && (j.msg || j.message || j.error_description || j.error)) || ('Error ' + r.status); const e = new Error(m); e.status = r.status; e.code = j && (j.code || j.error_code); throw e; } return j; },
+  async fresh(){ if (!this.ses) return false; if (Date.now()/1000 < (this.ses.expires_at || 0) - 60) return true;
+    try { const j = await this.req('/auth/v1/token?grant_type=refresh_token', {method:'POST', body:{refresh_token:this.ses.refresh_token}}, false); this.setSes(j); return true; } catch(e) { if (e.status === 400 || e.status === 401) this.logout(true); return false; } },
+  setSes(j){ const un = this.username || (j.user && j.user.user_metadata && j.user.user_metadata.username) || ''; this.ses = {access_token:j.access_token, refresh_token:j.refresh_token, expires_at:j.expires_at || (Date.now()/1000 + (j.expires_in || 3600)), user:{id:j.user.id, email:j.user.email, meta:j.user.user_metadata || {}}, username:un}; this.user = this.ses.user; this.username = un; this.store(); },
+  async libre(name){ try { return await this.req('/rest/v1/rpc/username_libre', {method:'POST', body:{nombre:name}}, false); } catch(e) { return true; } },
+  async signup(username, email, pass){
+    if (!/^[A-Za-z0-9_ñÑ.]{3,16}$/.test(username)) throw new Error('El usuario debe tener de 3 a 16 letras, números, _ o .');
+    if (!(await this.libre(username))) throw new Error('Ese nombre de usuario ya está cogido');
+    const j = await this.req('/auth/v1/signup', {method:'POST', body:{email, password:pass, data:{username}, options:{emailRedirectTo:location.href.split('#')[0].split('?')[0]}}}, false);
+    if (j && j.access_token) { this.username = username; this.setSes(j); await this.afterLogin(true); return 'ok'; }
+    return 'confirm'; },
+  async login(email, pass){ const j = await this.req('/auth/v1/token?grant_type=password', {method:'POST', body:{email, password:pass}}, false); this.username = ''; this.setSes(j); await this.afterLogin(false); },
+  async recover(email){ await this.req('/auth/v1/recover', {method:'POST', body:{email, redirect_to:location.href.split('#')[0].split('?')[0]}}, false); },
+  async afterLogin(isNew){
+    const rows = await this.req('/rest/v1/profiles?id=eq.' + this.user.id + '&select=username,save,updated_at');
+    if (rows && rows[0]) { this.username = rows[0].username; this.ses.username = this.username; this.store();
+      const cloud = rows[0].save; if (cloud && typeof cloud === 'object' && Object.keys(cloud).length) { const keepSet = S.settings; loadFrom(cloud); S.settings = Object.assign(S.settings, keepSet); S.nick = this.username; try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e) {} }
+      else { S.nick = this.username; await this.upload(); } }
+    else { const un = this.username || (this.user.meta && this.user.meta.username) || ('Jugador' + Math.floor(1000 + Math.random()*9000)); this.username = un; this.ses.username = un; this.store(); S.nick = un;
+      await this.req('/rest/v1/profiles', {method:'POST', headers:{Prefer:'return=minimal'}, body:{id:this.user.id, username:un, save:S, updated_at:new Date().toISOString()}}); }
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e) {}
+    try { refreshMenu(); } catch(e) {}
+  },
+  async upload(){ if (!this.ses || this.busy) return; if (!(await this.fresh())) return; this.busy = true;
+    try { await this.req('/rest/v1/profiles?id=eq.' + this.user.id, {method:'PATCH', headers:{Prefer:'return=minimal'}, body:{save:S, updated_at:new Date().toISOString()}}); this.lastUp = Date.now(); this.err = ''; } catch(e) { this.err = e.message; }
+    this.busy = false; },
+  dirty(){ if (!this.ses || !this.on()) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.upload(), 2500); },
+  logout(silent){ const s = this.ses; this.ses = null; this.user = null; this.username = ''; this.store(); if (s && !silent) { try { fetch(SUPA.url.replace(/\/$/, '') + '/auth/v1/logout', {method:'POST', headers:{apikey:SUPA.key, Authorization:'Bearer ' + s.access_token}}); } catch(e) {} } },
+  async boot(){ if (!this.on()) return; this.load();
+    // vuelta desde el correo de confirmación / recuperación
+    const h = location.hash; if (/access_token=/.test(h)) { const q = new URLSearchParams(h.slice(1)); history.replaceState(null, '', location.pathname + location.search);
+      try { const at = q.get('access_token'), rt = q.get('refresh_token'), u = await (await fetch(SUPA.url.replace(/\/$/, '') + '/auth/v1/user', {headers:{apikey:SUPA.key, Authorization:'Bearer ' + at}})).json();
+        this.setSes({access_token:at, refresh_token:rt, expires_in:+q.get('expires_in') || 3600, user:u}); await this.afterLogin(false);
+        if (q.get('type') === 'recovery') setTimeout(() => openAccount('newpass'), 1500); else setTimeout(() => toast('¡Cuenta confirmada!', 'Bienvenido, ' + this.username), 1500); } catch(e) {} return; }
+    if (this.ses && await this.fresh()) { try { await this.afterLogin(false); } catch(e) {} } },
+};
 load();
 /* ====================== NET ====================== */
 const Net = {
@@ -2985,7 +3040,45 @@ $('#bAch').onclick = () => { Snd.init(); Snd.play('ui'); const n = ACH.filter(a 
   showModal(`<div class="mh"><h2>Logros ${n}/${ACH.length}</h2><button class="x" data-close>×</button></div>` + ACH.map(a => `<div class="ach ${S.ach[a[0]]?'got':''}"><div class="ic">${S.ach[a[0]]?'★':'?'}</div><div><b>${esc(a[1])}</b><p>${esc(a[2])}</p></div><em>+$${a[3]}</em></div>`).join('') +
   `<p class="note">Partidas: ${fmt(S.runs)} · Zombis eliminados: ${fmt(S.kills)} · Jefes: ${fmt(S.bosses)} · Mejor oleada: ${S.bestWave}</p>`); };
 $('#bBoard').onclick = () => { Snd.init(); Snd.play('ui'); openBoard('daily'); };
-$('#mLvl').onclick = () => { Snd.init(); Snd.play('ui'); openBoard('mine'); };
+$('#mLvl').onclick = () => { Snd.init(); Snd.play('ui'); if (Acc.on()) openAccount(); else openBoard('mine'); };
+function openAccount(view){
+  const signed = !!Acc.ses, v = view || (signed ? 'me' : 'login');
+  const head = t => `<div class="mh"><h2>${t}</h2><button class="x" data-close>×</button></div>`;
+  const field = (id, ph, type='text', extra='') => `<input id="${id}" class="ainp" type="${type}" placeholder="${ph}" autocomplete="${extra}">`;
+  let html = '';
+  if (v === 'me') html = head('Tu cuenta') + `<div class="acard"><canvas id="aAv" width="96" height="96"></canvas><div><b>${esc(Acc.username)}</b><small>${esc(Acc.user.email || '')}</small><small>Nivel ${S.lvl} · ${fmt(S.money)} $ · ${S.gems || 0} 💎</small></div></div>
+    <p class="note">☁️ Tu progreso se guarda en la nube solo: partidas, monedas, gemas, armas, skins, cofres y logros. Entra con tu correo en cualquier móvil u ordenador y lo tendrás todo.${Acc.lastUp ? '<br>Último guardado: ' + new Date(Acc.lastUp).toLocaleTimeString() : ''}${Acc.err ? '<br><span style="color:#ff6a7a">' + esc(Acc.err) + '</span>' : ''}</p>
+    <div class="row2"><button class="btn cy" id="aSync">Guardar ahora</button><button class="btn" id="aRank">Mis récords</button></div><button class="btn" id="aOut" style="width:100%;margin-top:10px">Cerrar sesión</button>`;
+  else if (v === 'login') html = head('Iniciar sesión') + `<p class="note">Entra para guardar tus partidas y lo que te toque en los cofres.</p>${field('aMail', 'Correo', 'email', 'email')}${field('aPass', 'Contraseña', 'password', 'current-password')}
+    <button class="cont" id="aGo">ENTRAR »</button><div class="alinks"><button id="aToReg">Crear cuenta nueva</button><button id="aToRec">He olvidado mi contraseña</button><button id="aGuest">Seguir como invitado</button></div>`;
+  else if (v === 'register') html = head('Crear cuenta') + `<p class="note">Elige tu nombre de usuario: es el que verán tus amigos y el ranking.</p>${field('aUser', 'Nombre de usuario (3-16)', 'text', 'username')}${field('aMail', 'Correo', 'email', 'email')}${field('aPass', 'Contraseña (mínimo 6)', 'password', 'new-password')}${field('aPass2', 'Repite la contraseña', 'password', 'new-password')}
+    <p class="note" style="font-size:13px">Tu progreso actual como invitado pasa a tu cuenta.</p><button class="cont" id="aGo">CREAR CUENTA »</button><div class="alinks"><button id="aToLog">Ya tengo cuenta</button></div>`;
+  else if (v === 'recover') html = head('Recuperar contraseña') + `<p class="note">Te mandamos un correo con un enlace para poner una contraseña nueva.</p>${field('aMail', 'Correo', 'email', 'email')}<button class="cont" id="aGo">ENVIAR CORREO »</button><div class="alinks"><button id="aToLog">Volver</button></div>`;
+  else if (v === 'newpass') html = head('Contraseña nueva') + `${field('aPass', 'Contraseña nueva (mínimo 6)', 'password', 'new-password')}<button class="cont" id="aGo">GUARDAR »</button>`;
+  showModal(html + '<p class="note" id="aMsg" style="min-height:18px;color:#ff8a9a"></p>');
+  const msg = t => { $('#aMsg').textContent = t || ''; }, val = id => (($('#' + id) || {}).value || '').trim();
+  $('#mbox').querySelectorAll('input').forEach(i => i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') $('#aGo') && $('#aGo').click(); }));
+  const link = (id, to) => { const b = $('#' + id); if (b) b.onclick = () => { Snd.play('ui'); openAccount(to); }; };
+  link('aToReg', 'register'); link('aToRec', 'recover'); link('aToLog', 'login');
+  const gb = $('#aGuest'); if (gb) gb.onclick = () => { hideModal(); };
+  const busy = (on, t) => { const b = $('#aGo'); if (b) { b.disabled = on; if (t) b.textContent = t; } };
+  if (v === 'me') { try { headThumb($('#aAv'), O(S.outfit)); } catch(e) {}
+    $('#aSync').onclick = async () => { $('#aSync').disabled = true; await Acc.upload(); toast(Acc.err ? 'No se pudo guardar' : 'Guardado en la nube', Acc.err || 'Todo tu progreso está a salvo'); openAccount('me'); };
+    $('#aRank').onclick = () => openBoard('mine'); $('#aOut').onclick = () => { Acc.logout(); toast('Sesión cerrada', 'Tu progreso sigue en la nube'); refreshMenu(); openAccount('login'); }; }
+  const go = $('#aGo'); if (!go) return;
+  go.onclick = async () => { msg(''); Snd.init();
+    try {
+      if (v === 'login') { if (!val('aMail') || !val('aPass')) return msg('Escribe tu correo y tu contraseña'); busy(true, 'ENTRANDO…'); await Acc.login(val('aMail'), val('aPass')); Snd.play('lvl'); toast('¡Hola, ' + Acc.username + '!', 'Progreso cargado de la nube'); openAccount('me'); }
+      else if (v === 'register') { if (val('aPass') !== val('aPass2')) return msg('Las contraseñas no coinciden'); if (val('aPass').length < 6) return msg('La contraseña debe tener al menos 6 caracteres'); if (!/.+@.+\..+/.test(val('aMail'))) return msg('Ese correo no parece válido');
+        busy(true, 'CREANDO…'); const r = await Acc.signup(val('aUser'), val('aMail'), val('aPass'));
+        if (r === 'ok') { Snd.play('lvl'); toast('¡Cuenta creada!', 'Bienvenido, ' + Acc.username); openAccount('me'); }
+        else { showModal(head('Revisa tu correo') + `<p class="note">Te hemos enviado un correo a <b>${esc(val('aMail'))}</b>. Pulsa el enlace para confirmar tu cuenta y vuelve aquí a iniciar sesión.</p><button class="cont" id="aOk">VALE</button>`); $('#aOk').onclick = () => openAccount('login'); } }
+      else if (v === 'recover') { if (!val('aMail')) return msg('Escribe tu correo'); busy(true, 'ENVIANDO…'); await Acc.recover(val('aMail')); toast('Correo enviado', 'Mira tu bandeja de entrada'); openAccount('login'); }
+      else if (v === 'newpass') { if (val('aPass').length < 6) return msg('Mínimo 6 caracteres'); busy(true); await Acc.req('/auth/v1/user', {method:'PUT', body:{password:val('aPass')}}); toast('Contraseña cambiada', 'Ya puedes usarla'); openAccount('me'); }
+    } catch(e) { busy(false, v === 'login' ? 'ENTRAR »' : v === 'register' ? 'CREAR CUENTA »' : 'REINTENTAR »');
+      const m = String(e.message || ''); msg(/Invalid login/i.test(m) ? 'Correo o contraseña incorrectos' : /not confirmed/i.test(m) ? 'Confirma tu cuenta con el enlace que te mandamos por correo' : /already registered|already been registered/i.test(m) ? 'Ese correo ya tiene cuenta: inicia sesión' : /rate limit/i.test(m) ? 'Demasiados intentos, espera un poco' : /duplicate|unique/i.test(m) ? 'Ese nombre de usuario ya está cogido' : m); }
+  };
+}
 async function openBoard(tab){
   showModal(`<div class="mh"><h2>Ranking</h2><button class="x" data-close>×</button></div><div class="tabs"><button data-t="daily" class="${tab==='daily'?'on':''}">Reto de hoy</button><button data-t="global" class="${tab==='global'?'on':''}">Mundial</button><button data-t="mine" class="${tab==='mine'?'on':''}">Mis partidas</button></div><div class="lb" id="lb"><p class="note">Cargando…</p></div>`);
   $('#mbox').querySelectorAll('.tabs button').forEach(b => b.onclick = () => openBoard(b.dataset.t)); const lb = $('#lb');
@@ -3065,7 +3158,7 @@ const TIPS = ['Los zombis explosivos también dañan a otros zombis.','Los zombi
 const LMSG = ['Preparando el apocalipsis…','Cargando motor 3D…','Despertando a los zombis…','Afilando armas…','Compilando efectos…','Contactando con supervivientes…','Cerrando puertas y ventanas…'];
 let tipI = 0, tipT = null;
 async function boot(){
-  initMoney();
+  initMoney(); Acc.boot().catch(() => {});
   setTimeout(function hashJoin(){ const m = location.hash.match(/sala-([A-Z0-9]{5})/i); if (!m) return; if (!Net.ready || state !== 'menu' || !$('#scrMenu') || $('#scrMenu').classList.contains('hidden')) return setTimeout(hashJoin, 800); history.replaceState(null, '', location.pathname + location.search); coJoin(m[1].toUpperCase(), 4, false).then(ok => ok ? coLobby() : toast('No se pudo entrar en la sala', m[1])); }, 1500);
   tipT = setInterval(() => { const e = $('#lTip'); e.style.opacity = 0; setTimeout(() => { tipI = (tipI + 1) % TIPS.length; e.textContent = TIPS[tipI]; e.style.opacity = 1; }, 300); }, 3200);
   const MINL = 9000; let tgt = 0, shown = 0, done = null; const tStart = performance.now();
