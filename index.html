@@ -1971,26 +1971,32 @@ function exSkin(o, g, head, torso, U){
     const tail = new THREE.Group(); tail.position.set(-6, 2, 0); tail.rotation.z = 1.25; torso.add(tail); A(tail, CYL(2.4, .6, 20, 8, 0, -9, 0), sc, .35); for (let q=0;q<4;q++) A(tail, new THREE.ConeGeometry(.9, 2.6, 4).rotateZ(Math.PI/2).translate(-1.6, -3 - q*4, 0), sc2, .15); U.tail = tail;
   }
 }
-function addPhones(g, id, hero){
+const EARS = {x_meca:[6.8, 6.1, -.4], x_oni:[10.2, 6.5, -.4], x_lobo:[6.4, 5.4, -.4], x_dragon:[6.4, 5.4, -.6], x_mutante:[6.6, 5.0, 0], f_golem:[5, 4.2, 1], f_bestia:[5.6, 4.6, 1]};
+function addPhones(g, id, hero, oid){
   const P = PH(id); if (!P) return; const U = g.userData, par = hero ? U.hi : U.head; if (!par) return;
-  const cy = hero ? 7 : 8.4, rr = hero ? 6.3 : 8.9, G = new THREE.Group(); par.add(G);
-  const glowM = P.glow && P.glow !== 'rgb' ? bmat(P.glow) : null;
-  if (P.kind === 'over' || P.kind === 'dj') { const big = P.kind === 'dj' ? 1.25 : 1;
-    addO(G, new THREE.TorusGeometry(rr + 1.3, .95*big, 8, 28, Math.PI).rotateY(Math.PI/2).translate(-.6, cy + .4, 0), P.c1, .3);
-    addM(G, new THREE.TorusGeometry(rr + .4, .55, 6, 24, Math.PI*.8).rotateZ(Math.PI*.1).rotateY(Math.PI/2).translate(-.6, cy + .4, 0), mat(P.c2));
-    for (const s of [-1,1]) { const z = s*(rr + 1.1);
-      addO(G, CYL(rr*.46*big, rr*.46*big, 2.6*big, 18, -.6, cy - 1, z, Math.PI/2), P.c1, .3);
-      addM(G, new THREE.TorusGeometry(rr*.38*big, .7, 8, 18).translate(-.6, cy - 1, z - s*1.4*big), mat(P.c2));
-      if (P.glow === 'rgb') ['#ff3d5a', '#3dff8a', '#3da5ff'].forEach((c, k) => addM(G, new THREE.TorusGeometry(rr*.3*big - k*.9, .32, 6, 18).translate(-.6, cy - 1, z + s*1.35*big), bmat(c)));
-      else if (glowM) addM(G, new THREE.TorusGeometry(rr*.32*big, .45, 6, 18).translate(-.6, cy - 1, z + s*1.35*big), glowM); }
-    if (P.kind === 'dj') { const mic = new THREE.Group(); mic.position.set(-.6, cy - 1, rr + 1.6); G.add(mic); addM(mic, CYL(.35, .35, 9, 6, 0, 0, 0, 0, 0).rotateZ(-1.2).translate(3.8, -2.2, 0), mat('#1a1420')); addO(mic, SPH(1.1, 8, 6).translate(8, -3.6, -.4), '#1a1420', .2); }
-  } else { for (const s of [-1,1]) { const z = s*(rr + .25);
-      addO(G, SPH(1.5, 10, 8).scale(1, 1, .8).translate(.9, cy - .4, z), P.c1, .2);
-      addO(G, CYL(.55, .55, 4.4, 8, 1.6, cy - 3, z + s*.3), P.c1, .15);
-      if (glowM) addM(G, SPH(.6, 8, 6).translate(1.2, cy - 5.1, z + s*.3), glowM); } }
+  const E = hero ? (EARS[oid] || [6.6, 5.2, 0]) : [8.2, 8.5, 0], cy = E[0], rr = E[1], ex = E[2], G = new THREE.Group(); par.add(G);
+  const c1 = mat(P.c1), c2 = mat(P.c2), glowM = P.glow && P.glow !== 'rgb' ? bmat(P.glow) : null, k = hero ? .62 : 1;
+  if (P.kind === 'over' || P.kind === 'dj') { const big = P.kind === 'dj' ? 1.15 : 1;
+    // diadema fina pegada a la cabeza
+    addO(G, new THREE.TorusGeometry(rr + .35*k, .55*k*big, 8, 32, Math.PI).rotateY(Math.PI/2).translate(ex, cy, 0), P.c1, .18);
+    addM(G, new THREE.TorusGeometry(rr + .1*k, .32*k, 6, 26, Math.PI*.55).rotateZ(Math.PI*.225).rotateY(Math.PI/2).translate(ex, cy, 0), c2);
+    for (const s of [-1,1]) { const z = s*(rr + .55*k*big), cr = rr*.34*big;
+      const cup = new THREE.Group(); cup.position.set(ex, cy - .2, z); G.add(cup);
+      addO(cup, new THREE.CylinderGeometry(cr, cr*.92, 1.5*k*big, 20).rotateX(Math.PI/2), P.c1, .15);
+      addM(cup, new THREE.TorusGeometry(cr*.82, .42*k, 8, 20).translate(0, 0, -s*.75*k*big), c2);
+      addM(cup, new THREE.CylinderGeometry(cr*.55, cr*.55, .3, 18).rotateX(Math.PI/2).translate(0, 0, s*.8*k*big), c2);
+      if (P.glow === 'rgb') ['#ff3d5a', '#3dff8a', '#3da5ff'].forEach((c, i) => addM(cup, new THREE.TorusGeometry(cr*.7 - i*cr*.18, .18*k, 6, 20).translate(0, 0, s*.82*k*big), bmat(c)));
+      else if (glowM) addM(cup, new THREE.TorusGeometry(cr*.62, .22*k, 6, 20).translate(0, 0, s*.82*k*big), glowM);
+      addM(cup, new THREE.BoxGeometry(.5*k, cr*1.1, .5*k).translate(0, cr*.9, -s*.1), c1); }
+    if (P.kind === 'dj') { addM(G, new THREE.TorusGeometry(rr*.9, .22*k, 6, 20, Math.PI*.4).rotateY(-Math.PI/2).rotateZ(-.1).translate(ex + 1*k, cy - rr*.55, rr*.45), mat('#1a1420')); addO(G, new THREE.SphereGeometry(.7*k, 10, 8).translate(ex + rr*.85, cy - rr*.72, rr*.18), '#1a1420', .1); }
+  } else { for (const s of [-1,1]) { const z = s*(rr - .05);
+      addO(G, new THREE.SphereGeometry(1.05*k, 12, 10).scale(1, .95, .75).translate(ex + .3*k, cy - .3, z), P.c1, .12);
+      addO(G, new THREE.CylinderGeometry(.38*k, .34*k, 3.2*k, 10).translate(ex + .55*k, cy - 2*k, z + s*.15), P.c1, .1);
+      if (glowM) addM(G, new THREE.SphereGeometry(.32*k, 8, 6).translate(ex + .55*k, cy - 3.6*k, z + s*.15), glowM); } }
   U.phones = G;
 }
-function buildChar(o, w, tf, ph){ const g = buildChar0(o, w, tf); const id = ph === undefined ? (S.acc && S.acc.eq) : ph; if (id && id !== 'none') { try { addPhones(g, id, !!o.ex); } catch(e) {} } return g; }
+
+function buildChar(o, w, tf, ph){ const g = buildChar0(o, w, tf); const id = ph === undefined ? (S.acc && S.acc.eq) : ph; if (id && id !== 'none') { try { addPhones(g, id, !!o.ex, tf === 1 ? 'f_golem' : tf === 2 ? 'f_bestia' : o.id); } catch(e) {} } return g; }
 function buildChar0(o, w, tf){
   if (o.ex) return buildHero(o, w, tf);
   const g = new THREE.Group(), X = Object.assign({hair:'#5a3a22', pants:'#3a3656'}, OEXTRA[o.id]||{}), skin = o.skin, shoe = '#2a2236';
@@ -2594,6 +2600,9 @@ function render3D(dt){
   u.torso.rotation.z = (moving ? -.08 : Math.sin(now*2)*.02) + (u.leanBase||0); u.head.position.y = 26.2 + (moving ? Math.abs(Math.sin(p.walk))*.8 : Math.sin(now*2)*.35); pl.position.y = moving ? Math.abs(Math.cos(p.walk))*1.2 : 0;
   if (g.dead) { pl.rotation.z = Math.min(Math.PI/2, (g.deadT||0)*6)*.95; pl.position.y = 4; }
   pl.visible = !(p.inv > 0 && Math.floor(now*20) % 2) || g.dead;
+  if (g.phone) { if (!u.arm0) u.arm0 = {l:u.armL.rotation.clone(), r:u.armR.rotation.clone()}; if (!u.phoneM) { const ph = new THREE.Group(); addO(ph, BOX(1.2, 7.4, 3.8), '#15151c', .3); const scr = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 6.4), new THREE.MeshBasicMaterial({color:'#1ed760'})); scr.rotation.y = Math.PI/2; scr.position.x = .65; ph.add(scr); ph.position.set(O(S.outfit).ex ? 16 : 12.6, 0, 0); ph.rotation.x = .3; u.armL.add(ph); u.phoneM = ph; }
+    u.phoneM.visible = true; u.gun.visible = false; u.armL.rotation.set(.4, -.8, .65); u.armR.rotation.z = -.9; u.head.rotation.set(Math.sin(now*7)*.05, .2, -.25); }
+  else if (u.phoneM && u.phoneM.visible) { u.phoneM.visible = false; u.gun.visible = true; u.head.rotation.set(0, 0, 0); if (u.arm0) { u.armL.rotation.copy(u.arm0.l); u.armR.rotation.copy(u.arm0.r); } }
   if (u.tail) u.tail.rotation.x = Math.sin(now*(moving ? 12 : 4))*.4; if (u.wingL) { const f = Math.sin(now*(moving ? 9 : 3))*.25; u.wingL.rotation.x = .5 + f; u.wingR.rotation.x = -.5 - f; } if (u.arms2) u.arms2.forEach((a, i) => { a.rotation.z = .25 + Math.sin(now*6 + i*3)*.15 + (p.flash > 0 ? -.2 : 0); });
   if (g.coop) coRenderOthers(dt, now); else if (CO.others.size) coClearOthers();
   if (g.coop && p.down) { pl.rotation.z = 1.4; pl.position.y = 4; pl.visible = true; }
@@ -2935,9 +2944,10 @@ setInterval(() => { const end = new Date(); end.setUTCHours(24,0,0,0); const ms 
 
 /* ====================== MODALS ====================== */
 let onClose = null;
-function showModal(html, close){ $('#mbox').innerHTML = html; $('#modal').classList.remove('hidden'); onClose = close || null; }
+let modalAt = 0;
+function showModal(html, close){ $('#mbox').innerHTML = html; if ($('#modal').classList.contains('hidden')) modalAt = performance.now(); $('#modal').classList.remove('hidden'); onClose = close || null; }
 function hideModal(silent){ if ($('#modal').classList.contains('hidden')) return; $('#modal').classList.add('hidden'); const f = onClose; onClose = null; if (f && !silent) f(); }
-$('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) { Snd.play('ui'); hideModal(); } });
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal' && performance.now() - modalAt < 400) return; if (e.target.id === 'modal' || e.target.closest('[data-close]')) { Snd.play('ui'); hideModal(); } });
 $('#bChange').onclick = () => { Snd.init(); Snd.play('ui'); openArmory(); };
 $('#bMap').onclick = () => { Snd.init(); Snd.play('ui'); openMaps(); };
 let mapIdx = 0;
@@ -3056,8 +3066,8 @@ function openPhones(){
   box.querySelectorAll('[data-peq]').forEach(b => b.onclick = () => { S.acc.eq = b.dataset.peq; save(); Snd.play('pick'); refreshMenu(); Radio.sync(); openPhones(); });
   box.querySelectorAll('[data-unq]').forEach(b => b.onclick = () => { S.acc.eq = 'none'; save(); Snd.play('ui'); Radio.pause(); refreshMenu(); Radio.sync(); openPhones(); });
 }
-function openRadio(){
-  if (!Radio.can()) return openPhones();
+function openRadio(onEnd){
+  if (!Radio.can()) { if (onEnd) onEnd(); return openPhones(); }
   const fm = s => isFinite(s) ? Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2, '0') : '0:00';
   const draw = () => { const tr = TRACKS[S.radio.tr || 0];
     showModal(`<div class="mh"><h2>Radio Flores</h2><button class="x" data-close>×</button></div>
@@ -3070,7 +3080,7 @@ function openRadio(){
         <div class="ctl"><button id="rPrev">⏮</button><button class="pp" id="rPP">${Radio.playing ? '❚❚' : '▶'}</button><button id="rNext">⏭</button></div>
         <div class="vol">🔈<input type="range" id="rVol" min="0" max="1" step=".05" value="${S.radio.vol ?? .8}">🔊</div>
         <div class="lst">${TRACKS.map((t, i) => `<button data-tr="${i}" class="${i === (S.radio.tr||0) ? 'cur' : ''}"><img src="${t.img}" alt=""><span><b>${esc(t.t)}</b><small>${esc(t.a)}</small></span></button>`).join('')}</div>
-      </div></div>`);
+      </div></div>`, onEnd);
     $('#rPP').onclick = () => { Radio.toggle(); setTimeout(draw, 700); }; $('#rNext').onclick = () => { Radio.next(1); setTimeout(draw, 700); }; $('#rPrev').onclick = () => { Radio.next(-1); setTimeout(draw, 700); };
     $('#rVol').oninput = e => Radio.vol(+e.target.value);
     $('#mbox').querySelectorAll('[data-tr]').forEach(b => b.onclick = () => { Radio.load(+b.dataset.tr); if (Radio.el) Radio.el.currentTime = 0; save(); Radio.play(); setTimeout(draw, 700); });
@@ -3078,7 +3088,9 @@ function openRadio(){
   draw();
 }
 $('#mRadio').onclick = () => { Snd.init(); openRadio(); };
-$('#bRadio').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); Snd.init(); Radio.toggle(); });
+function phoneOpen(){ if (state !== 'play' || !G || G.dead) return openRadio(); const g = G; g.phone = true; g.phoneInv = g.p.inv; g.p.inv = 1e9; if (!g.coop) paused = true; joy.on = false; Snd.play('pick'); openRadio(() => { g.phone = false; g.p.inv = 1.2; if (!g.coop) paused = false; }); }
+$('#bRadio').addEventListener('pointerdown', e => { e.stopPropagation(); });
+$('#bRadio').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); Snd.init(); phoneOpen(); });
 $('#mGemBtn').onclick = () => { Snd.init(); Snd.play('ui'); openGemShop(); };
 $('#bReroll').onclick = () => reroll();
 $('#bArms').onclick = () => { Snd.init(); Snd.play('ui'); openArmory(); };
@@ -3331,7 +3343,7 @@ function enterGame(){
 }
 $('#lStart').onclick = enterGame; $('#scrLoad').addEventListener('pointerdown', e => { if (!$('#lStart').classList.contains('hidden')) enterGame(); });
 boot();
-window.__ZB = {get CINE(){ return CINE; }, adminTry, Radio, openPhones, openRadio, Net, CO, coJoin, coHostStart, coLobby, transform, O, W, openGemShop, setMap, reroll, levelUp, props:propsChunk, solid, eachProp, get R(){return R}, get G(){return G}, get S(){return S}, joy, keys, newRun, get state(){return state}, choose, throwGrenade, gameOver, openWeaponChest};
+window.__ZB = {phoneOpen, get CINE(){ return CINE; }, adminTry, Radio, openPhones, openRadio, Net, CO, coJoin, coHostStart, coLobby, transform, O, W, openGemShop, setMap, reroll, levelUp, props:propsChunk, solid, eachProp, get R(){return R}, get G(){return G}, get S(){return S}, joy, keys, newRun, get state(){return state}, choose, throwGrenade, gameOver, openWeaponChest};
 
 }
 </script>
