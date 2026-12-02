@@ -556,6 +556,20 @@ body{font-family:var(--cond)}
 .alinks{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:12px}.alinks button{background:none;border:0;color:#7ac8ff;font:600 15px var(--cond);text-decoration:underline}
 .acard{display:flex;align-items:center;gap:12px;padding:10px;border-radius:8px;background:linear-gradient(90deg,#221e30,#151220);border:1px solid #3d3852;margin:6px 0}
 .acard canvas{width:64px;height:64px;border-radius:8px;background:#2a2040}.acard b{font:400 24px Anton,sans-serif;display:block}.acard small{display:block;font:600 14px var(--cond);color:#a8a2c0}
+
+.radiob.on{background:linear-gradient(180deg,#ff4ae0,#9a2aff)!important;box-shadow:0 0 14px rgba(255,74,224,.6)!important;animation:pulse 1.2s infinite}
+#bRadio{pointer-events:auto;position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 62px);right:max(14px,env(safe-area-inset-right));width:44px;height:44px;border-radius:12px;background:rgba(20,14,34,.85);border:2px solid #4a4560;display:flex;align-items:center;justify-content:center}
+#bRadio.on{background:linear-gradient(180deg,#ff4ae0,#9a2aff);border-color:#fff}
+.radio{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0}
+.radio .disc{width:140px;height:140px;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 3px,#1c1c24 3px 6px);border:4px solid #2a2a36;display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(255,74,224,.35)}
+.radio .disc i{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#ff4ae0,#ffd23f);border:3px solid #000}
+.radio .disc.spin{animation:spin 3s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.radio b{font:400 24px Anton,sans-serif;text-align:center}.radio small{font:600 14px var(--cond);color:#c8b0e8}
+.rctl{display:flex;gap:14px;align-items:center}.rctl button{width:54px;height:54px;border-radius:50%;background:#221e30;border:2px solid #4a4560;color:#fff;font:400 22px Anton,sans-serif}
+.rctl button.pp{width:70px;height:70px;background:linear-gradient(180deg,#ff4ae0,#9a2aff);border-color:#fff;font-size:28px}
+.rlist{width:100%}.rlist button{display:flex;width:100%;justify-content:space-between;padding:10px 12px;margin:4px 0;border-radius:6px;background:#151220;border:1px solid #3d3852;color:#fff;font:600 16px var(--cond)}
+.rlist button.cur{border-color:#ff4ae0;background:#2a1438}
+.radio input[type=range]{width:80%}
 </style>
 </head>
 <body>
@@ -573,6 +587,7 @@ body{font-family:var(--cond)}
   <div id="hLvl">Nv 1</div>
   <div id="hStreak"></div>
   <button id="bPause" aria-label="Pausa"><svg viewBox="0 0 18 18"><rect x="3" y="2" width="4" height="14" rx="1.5"/><rect x="11" y="2" width="4" height="14" rx="1.5"/></svg></button>
+  <button id="bRadio" class="hidden radiob" aria-label="Radio"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2.5" y="14" width="5" height="7" rx="2" fill="#fff"/><rect x="16.5" y="14" width="5" height="7" rx="2" fill="#fff"/></svg></button>
   <button id="bTrans" class="hidden" aria-label="Transformar"><svg viewBox="0 0 40 40"><path d="M20 3l7 10-7 24-7-24z" fill="#c84aff" stroke="#1a0838" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 13h14" stroke="#1a0838" stroke-width="2"/></svg><span>TRANSFORMAR</span><b id="trCd"></b><kbd class="pckey">T</kbd></button>
   <button id="bGren" aria-label="Granada"><svg viewBox="0 0 40 40"><circle cx="20" cy="23" r="12" fill="#4f6b3a" stroke="#1a0838" stroke-width="3"/><rect x="15" y="7" width="10" height="7" rx="2" fill="#bbb" stroke="#1a0838" stroke-width="3"/><path d="M25 10q8-4 8 4" stroke="#1a0838" stroke-width="3" fill="none"/><path d="M14 20h12M14 26h12" stroke="#2f4320" stroke-width="2.5"/></svg><b id="grenCd"></b><span>GRANADA</span><kbd class="pckey">E</kbd></button>
   <div id="hype"><span></span></div>
@@ -605,7 +620,7 @@ body{font-family:var(--cond)}
 <section id="scrMenu" class="screen menu hidden">
   <div class="mtop en" style="--d:0s">
     <button class="prof" id="mLvl"><canvas id="avatar" width="128" height="128"></canvas><span class="pinfo"><b id="mNick">Jugador</b><span class="lvrow"><span class="lvt">Nv.<b id="mLvlN">1</b></span><span class="xpbar"><i id="mXp"></i></span></span></span></button>
-    <div class="mtr"><span class="cur"><span class="coin"></span><b id="mDust">0</b></span><span class="cur gem" id="mGemBtn" style="cursor:pointer" title="Conseguir gemas"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 3h12l4 6-10 12L2 9z" fill="#c84aff" stroke="#fff" stroke-width="1.2"/><path d="M2 9h20M8 3l4 6 4-6M12 9v12" stroke="#f0c8ff" stroke-width="1" fill="none"/></svg><b id="mGems">0</b><i class="gplus">+</i></span><span class="cur onl" id="mOnline"><span class="dot" id="mDot"></span><span id="mOnTxt">…</span></span><button class="topbtn" id="bSet" aria-label="Ajustes"><svg viewBox="0 0 40 40" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><circle cx="20" cy="20" r="5"/><path d="M20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M8.7 31.3l3.5-3.5M27.8 12.2l3.5-3.5"/></svg></button></div>
+    <div class="mtr"><span class="cur"><span class="coin"></span><b id="mDust">0</b></span><span class="cur gem" id="mGemBtn" style="cursor:pointer" title="Conseguir gemas"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 3h12l4 6-10 12L2 9z" fill="#c84aff" stroke="#fff" stroke-width="1.2"/><path d="M2 9h20M8 3l4 6 4-6M12 9v12" stroke="#f0c8ff" stroke-width="1" fill="none"/></svg><b id="mGems">0</b><i class="gplus">+</i></span><span class="cur onl" id="mOnline"><span class="dot" id="mDot"></span><span id="mOnTxt">…</span></span><button class="topbtn radiob hidden" id="mRadio" aria-label="Radio"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2.5" y="14" width="5" height="7" rx="2" fill="#fff"/><rect x="16.5" y="14" width="5" height="7" rx="2" fill="#fff"/></svg></button><button class="topbtn" id="bSet" aria-label="Ajustes"><svg viewBox="0 0 40 40" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><circle cx="20" cy="20" r="5"/><path d="M20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M8.7 31.3l3.5-3.5M27.8 12.2l3.5-3.5"/></svg></button></div>
   </div>
   <div class="mlogo en" style="--d:.1s"><div class="zl2"><svg class="zsplat" viewBox="0 0 600 220" preserveAspectRatio="none"><g fill="#07050c"><path d="M665 110 L578 117 L641 128 L565 131 L608 143 L661 160 L543 152 L575 168 L606 187 L522 177 L472 172 L461 180 L434 182 L435 202 L385 185 L372 201 L338 191 L314 198 L287 192 L254 207 L236 191 L206 194 L193 182 L97 219 L151 175 L74 192 L100 170 L33 177 L71 158 L-19 165 L48 145 L40 138 L26 132 L-64 129 L23 117 L27 110 L20 103 L-90 90 L32 89 L38 82 L46 75 L-17 55 L77 63 L64 50 L83 44 L114 43 L145 42 L130 19 L191 36 L181 4 L237 31 L236 -26 L287 27 L316 4 L349 6 L368 24 L385 35 L417 31 L429 41 L450 44 L498 38 L516 45 L505 58 L616 44 L553 66 L581 71 L572 80 L672 80 L569 96 L572 103Z"/><circle cx="133" cy="198" r="4"/><circle cx="404" cy="197" r="8"/><circle cx="268" cy="24" r="9"/><circle cx="285" cy="17" r="4"/><circle cx="544" cy="16" r="3"/><circle cx="326" cy="20" r="8"/><circle cx="392" cy="215" r="5"/><circle cx="122" cy="12" r="6"/><circle cx="241" cy="196" r="7"/><circle cx="41" cy="210" r="9"/><circle cx="126" cy="193" r="9"/><circle cx="244" cy="195" r="9"/><circle cx="380" cy="215" r="6"/><circle cx="451" cy="28" r="4"/></g></svg><svg class="zem2" viewBox="0 0 100 100"><path d="M50 4 90 27v46L50 96 10 73V27z" fill="#0d0a18" stroke="#3de1ff" stroke-width="5"/><path d="M30 32h40L36 68h34" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="M64 18 56 44M76 24 66 50" stroke="#ff2a3a" stroke-width="4" stroke-linecap="round"/></svg><div class="zt2"><b>ZOMB</b><b>LAST</b><svg class="zclaw2" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M20 95 L72 4 L76 8 L28 98Z M40 98 L88 14 L92 18 L48 99Z" fill="#fff" opacity=".85"/></svg></div><div class="zsub2"><i></i>SURVIVAL · 3D<i></i></div></div></div>
   <div class="chal hidden" id="mChal"><p id="mChalTxt"></p><button class="btn pri" id="bChal">¡Acepto!</button></div>
@@ -674,7 +689,7 @@ const cleanNick = n => String(n||'').replace(/[^\p{L}\p{N}_ .-]/gu,'').trim().sl
 const SAVE_KEY = 'zomblast_v1';
 const DEF = {v:1,nick:'',uid:'',xp:0,lvl:1,money:0,gems:0,outfit:'superv',weapon:'pistola',wOwned:{pistola:1},oOwned:['superv'],best:0,bestWave:0,runs:0,time:0,kills:0,bosses:0,ach:{},
   stats:{grenades:0,coins:0},daily:{date:'',best:0,streak:0,last:''},missions:{date:'',prog:{},done:{}},chest:'',
-  map:'afueras',settings:{v3:1,fireMode:'auto',sfx:1,music:1,vib:1,vs:.85,vm:.6,quality:2,outline:1,shake:0,fps:0,mouseAim:1,lowfx:matchMedia('(prefers-reduced-motion: reduce)').matches?1:0},history:[],tut:0,bossGem:null,adDay:null};
+  map:'afueras',settings:{v3:1,fireMode:'auto',sfx:1,music:1,vib:1,vs:.85,vm:.6,quality:2,outline:1,shake:0,fps:0,mouseAim:1,lowfx:matchMedia('(prefers-reduced-motion: reduce)').matches?1:0},history:[],tut:0,bossGem:null,adDay:null,acc:{own:['none'],eq:'none'},radio:{vol:.8,tr:0}};
 let S;
 function load(){
   let o = null; try { o = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch(e){}
@@ -689,6 +704,33 @@ function loadFrom(o){
   if (!S.map || !['afueras','ciudad','noche','desierto','base','nieve'].includes(S.map)) S.map = 'afueras'; if (S.gems == null) S.gems = 0;
 }
 function save(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e){} try { Acc.dirty(); } catch(e){} }
+/* ---------- AURICULARES Y RADIO ---------- */
+const PHONES = [
+  {id:'h_basic', name:'Cascos Básicos', r:'c', price:800, lvl:1, kind:'over', c1:'#2a2a36', c2:'#6a6a7a', desc:'Para escuchar la radio mientras juegas'},
+  {id:'h_pods', name:'Pods Blancos', r:'e', price:2500, lvl:2, kind:'pods', c1:'#f4f4f8', c2:'#cfd0dc', desc:'Inalámbricos, ligeros y discretos'},
+  {id:'h_rgb', name:'Cascos Gamer RGB', r:'p', price:6000, lvl:4, kind:'over', c1:'#16161f', c2:'#2a2a36', glow:'rgb', coin:.03, desc:'Luces RGB · +3% dinero'},
+  {id:'h_neon', name:'Cascos Neón', r:'l', gem:12, kind:'over', c1:'#ff4ae0', c2:'#2a0a2a', glow:'#ff9af4', coin:.06, desc:'Exclusivos · brillan de noche · +6% dinero'},
+  {id:'h_dj', name:'Cascos de DJ Dorados', r:'m', gem:20, kind:'dj', c1:'#ffd23f', c2:'#1a1420', glow:'#fff0a0', coin:.1, desc:'Exclusivos · con micro · +10% dinero'},
+  {id:'h_galaxy', name:'Pods Galaxia', r:'u', gem:25, kind:'pods', c1:'#5a2aff', c2:'#2a0a8a', glow:'#3de1ff', coin:.15, desc:'Ultramíticos · brillan como estrellas · +15% dinero'},
+];
+const PH = id => PHONES.find(x => x.id === id);
+const TRACKS = [
+  {t:'El Camarón Enamorado', a:'djjosefloreklk', src:'music/el_camaron_enamorado.mp3'},
+  {t:'Sin Harsdeep', a:'djjosefloreklk', src:'music/sin_harsdeep.mp3'},
+];
+const Radio = {
+  el:null, playing:false,
+  can(){ return !!(S.acc && S.acc.eq && S.acc.eq !== 'none'); },
+  get(){ if (!this.el) { this.el = new Audio(); this.el.preload = 'auto'; this.el.addEventListener('ended', () => this.next()); this.el.addEventListener('error', () => { this.playing = false; toast('Radio', 'No se pudo cargar la canción'); this.sync(); }); } return this.el; },
+  load(i){ const n = TRACKS.length; S.radio.tr = ((i % n) + n) % n; const a = this.get(), tr = TRACKS[S.radio.tr]; if (!a.src.endsWith(tr.src)) a.src = tr.src; },
+  play(){ if (!this.can()) { toast('Necesitas unos cascos', 'Cómpralos en TIENDA → AURICULARES'); return; } this.load(S.radio.tr || 0); const a = this.get(); a.volume = S.radio.vol ?? .8;
+    a.play().then(() => { this.playing = true; const tr = TRACKS[S.radio.tr]; toast('🎧 ' + tr.t, tr.a); this.sync(); }).catch(() => { this.playing = false; this.sync(); }); },
+  pause(){ if (this.el) this.el.pause(); this.playing = false; this.sync(); },
+  toggle(){ this.playing ? this.pause() : this.play(); },
+  next(d=1){ const was = this.playing || d === 1; this.load((S.radio.tr || 0) + d); if (this.el) this.el.currentTime = 0; save(); if (was) this.play(); else this.sync(); },
+  vol(v){ S.radio.vol = v; if (this.el) this.el.volume = v; save(); },
+  sync(){ try { Snd.apply(); } catch(e) {} try { const b = document.getElementById('bRadio'), m = document.getElementById('mRadio'); for (const x of [b, m]) if (x) { x.classList.toggle('on', this.playing); x.classList.toggle('hidden', !this.can()); } } catch(e) {} if (!this.can() && this.playing) this.pause(); },
+};
 /* ---------- CUENTAS: usuario + correo + contraseña, guardado en la nube (Supabase) ---------- */
 const SUPA = window.ZB_SUPA || {url:'', key:''};   // ← Project URL y clave "anon public" de Supabase
 const Acc = {
@@ -1013,7 +1055,7 @@ const Snd = {
       this.apply(); this.next = a.currentTime + .1; setInterval(() => this.tick(), 25);
     } catch(e) { this.ac = null; }
   },
-  apply(){ if (!this.ac) return; const vs = S.settings.vs ?? .85, vm = S.settings.vm ?? .6; this.sfx.gain.value = S.settings.sfx ? .7*vs : 0; this.mus.gain.value = S.settings.music ? .45*vm : 0; },
+  apply(){ if (!this.ac) return; const vs = S.settings.vs ?? .85, vm = S.settings.vm ?? .6; this.sfx.gain.value = S.settings.sfx ? .7*vs : 0; this.mus.gain.value = S.settings.music && !(window.Radio && Radio.playing) ? .45*vm : 0; },
   tone(f, dur, type='sine', vol=.3, when=0, f2=0, dest, att=.006){ if (!this.ac) return; const t = this.ac.currentTime + when; const o = this.ac.createOscillator(), g = this.ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t+dur); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+att); g.gain.exponentialRampToValueAtTime(.0001, t+dur); o.connect(g); g.connect(dest || this.sfx); o.start(t); o.stop(t+dur+.02); return g; },
   noise(dur, vol, type='bandpass', f0=1000, f1=0, when=0, dest, q=1){ if (!this.ac) return; const t = this.ac.currentTime + when; const s = this.ac.createBufferSource(); s.buffer = this.nb; s.loop = true; s.loopStart = Math.random(); const fl = this.ac.createBiquadFilter(); fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f0, t); if (f1) fl.frequency.exponentialRampToValueAtTime(f1, t+dur); const g = this.ac.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t+dur); s.connect(fl); fl.connect(g); g.connect(dest || this.sfx); s.start(t, Math.random()); s.stop(t+dur+.02); },
   // voz de zombi: sierra con tono inestable + respiración, distorsión ronca, 3 formantes y gorgoteo
@@ -1129,7 +1171,7 @@ function stats(g){
   return {
     dmg: w.dmg*(1 + .22*(ul-1))*(1 + (o.dmg||0) + .2*(k.dmg||0)), rate: w.rate*(1 + (o.rate||0) + .15*(k.rate||0)), n: w.n + (k.multi||0), spread: w.spread + (k.multi||0)*.08,
     spd: w.spd, range: w.range, pierce: w.pierce + (k.pierce||0), kind: w.kind, aoe: w.aoe||0, move: 200*(1 + (o.spd||0) + .1*(k.spd||0)),
-    magnet: 95*(1 + (o.magnet||0) + .6*(k.magnet||0)), regen: 1.5*(k.regen||0), crit: .05 + .1*(k.crit||0), armor: o.armor||0, coin: 1 + (o.coin||0),
+    magnet: 95*(1 + (o.magnet||0) + .6*(k.magnet||0)), regen: 1.5*(k.regen||0), crit: .05 + .1*(k.crit||0), armor: o.armor||0, coin: 1 + (o.coin||0) + ((PH(S.acc && S.acc.eq) || {}).coin || 0),
     grenCD: 10*Math.pow(.82, k.gren||0), grenDmg: 70*(1 + .4*(k.gren||0)), boom: k.boom||0, vamp: .1*(k.vamp||0), orbit: k.orbit||0, drone: k.drone||0,
   };
 }
@@ -1354,7 +1396,7 @@ function coPlayers(){ const g = G; return [...CO.peers.values()].filter(p => p.s
 function coEv(...a){ CO.ev.push([++CO.evSeq, ...a]); if (CO.ev.length > 120) CO.ev.splice(0, CO.ev.length - 120); }
 function coSend(){
   if (!CO.room) return; const g = G;
-  const o = {n:(S.nick || 'Jugador').slice(0, 16), sk:S.outfit, w:S.weapon, lv:S.lvl, jt:CO.jt, h:CO.host ? 1 : 0, m:CO.max, st:CO.st, map:S.map, gid:CO.gid};
+  const o = {n:(S.nick || 'Jugador').slice(0, 16), sk:S.outfit, w:S.weapon, ph:(S.acc && S.acc.eq) || 'none', lv:S.lvl, jt:CO.jt, h:CO.host ? 1 : 0, m:CO.max, st:CO.st, map:S.map, gid:CO.gid};
   if (CO.st === 'play' && g && g.coop) { const p = g.p;
     Object.assign(o, {x:Math.round(p.x), y:Math.round(p.y), a:+p.aim.toFixed(2), f:p.firing && !p.down ? 1 : 0, hp:Math.round(p.hp), mh:Math.round(p.maxHp), dn:p.down || g.dead ? 1 : 0, tf:p.tf || 0, mv:(p.mv || 0) > .1 ? 1 : 0, hb:CO.hbs, rv:p.down ? +(p.rev || 0).toFixed(1) : 0});
     if (CO.host) { coZPack(o); o.B = coB(); o.E = coEvStr(); } }
@@ -1896,7 +1938,27 @@ function exSkin(o, g, head, torso, U){
     const tail = new THREE.Group(); tail.position.set(-6, 2, 0); tail.rotation.z = 1.25; torso.add(tail); A(tail, CYL(2.4, .6, 20, 8, 0, -9, 0), sc, .35); for (let q=0;q<4;q++) A(tail, new THREE.ConeGeometry(.9, 2.6, 4).rotateZ(Math.PI/2).translate(-1.6, -3 - q*4, 0), sc2, .15); U.tail = tail;
   }
 }
-function buildChar(o, w, tf){
+function addPhones(g, id, hero){
+  const P = PH(id); if (!P) return; const U = g.userData, par = hero ? U.hi : U.head; if (!par) return;
+  const cy = hero ? 7 : 8.4, rr = hero ? 6.3 : 8.9, G = new THREE.Group(); par.add(G);
+  const glowM = P.glow && P.glow !== 'rgb' ? bmat(P.glow) : null;
+  if (P.kind === 'over' || P.kind === 'dj') { const big = P.kind === 'dj' ? 1.25 : 1;
+    addO(G, new THREE.TorusGeometry(rr + 1.3, .95*big, 8, 28, Math.PI).rotateY(Math.PI/2).translate(-.6, cy + .4, 0), P.c1, .3);
+    addM(G, new THREE.TorusGeometry(rr + .4, .55, 6, 24, Math.PI*.8).rotateZ(Math.PI*.1).rotateY(Math.PI/2).translate(-.6, cy + .4, 0), mat(P.c2));
+    for (const s of [-1,1]) { const z = s*(rr + 1.1);
+      addO(G, CYL(rr*.46*big, rr*.46*big, 2.6*big, 18, -.6, cy - 1, z, Math.PI/2), P.c1, .3);
+      addM(G, new THREE.TorusGeometry(rr*.38*big, .7, 8, 18).translate(-.6, cy - 1, z - s*1.4*big), mat(P.c2));
+      if (P.glow === 'rgb') ['#ff3d5a', '#3dff8a', '#3da5ff'].forEach((c, k) => addM(G, new THREE.TorusGeometry(rr*.3*big - k*.9, .32, 6, 18).translate(-.6, cy - 1, z + s*1.35*big), bmat(c)));
+      else if (glowM) addM(G, new THREE.TorusGeometry(rr*.32*big, .45, 6, 18).translate(-.6, cy - 1, z + s*1.35*big), glowM); }
+    if (P.kind === 'dj') { const mic = new THREE.Group(); mic.position.set(-.6, cy - 1, rr + 1.6); G.add(mic); addM(mic, CYL(.35, .35, 9, 6, 0, 0, 0, 0, 0).rotateZ(-1.2).translate(3.8, -2.2, 0), mat('#1a1420')); addO(mic, SPH(1.1, 8, 6).translate(8, -3.6, -.4), '#1a1420', .2); }
+  } else { for (const s of [-1,1]) { const z = s*(rr + .25);
+      addO(G, SPH(1.5, 10, 8).scale(1, 1, .8).translate(.9, cy - .4, z), P.c1, .2);
+      addO(G, CYL(.55, .55, 4.4, 8, 1.6, cy - 3, z + s*.3), P.c1, .15);
+      if (glowM) addM(G, SPH(.6, 8, 6).translate(1.2, cy - 5.1, z + s*.3), glowM); } }
+  U.phones = G;
+}
+function buildChar(o, w, tf, ph){ const g = buildChar0(o, w, tf); const id = ph === undefined ? (S.acc && S.acc.eq) : ph; if (id && id !== 'none') { try { addPhones(g, id, !!o.ex); } catch(e) {} } return g; }
+function buildChar0(o, w, tf){
   if (o.ex) return buildHero(o, w, tf);
   const g = new THREE.Group(), X = Object.assign({hair:'#5a3a22', pants:'#3a3656'}, OEXTRA[o.id]||{}), skin = o.skin, shoe = '#2a2236';
   const U = {};
@@ -2246,7 +2308,7 @@ function initCine(){
 }
 function renderCine(dt){
   const C = CINE; if (!C || !R) return; C.t += dt; const t = C.t;
-  const key = S.outfit + '|' + S.weapon; if (key !== C.heroKey) { C.sc.remove(C.hero); C.hero = buildChar(O(S.outfit), W(S.weapon)); C.hero.position.set(-38, 11, 30); C.sc.add(C.hero); C.heroKey = key; }
+  const key = S.outfit + '|' + S.weapon + '|' + ((S.acc && S.acc.eq) || ''); if (key !== C.heroKey) { C.sc.remove(C.hero); C.hero = buildChar(O(S.outfit), W(S.weapon)); C.hero.position.set(-38, 11, 30); C.sc.add(C.hero); C.heroKey = key; }
   const H = C.hero, U = H.userData;
   // horda
   let tgt = null;
@@ -2436,8 +2498,8 @@ const ZSHIRT = ['#7a6a9a','#6a7aa0','#9a6a6a','#5a7a6a','#8a7a5a','#6a5a7a'], ZP
 function setCount(im, n){ im.count = n; if (im.userData.ol) im.userData.ol.count = n; }
 function coRenderOthers(dt, now){
   const keep = new Set();
-  for (const q of coPlayers()) { keep.add(q.key); const key = (q.sk || 'superv') + '|' + (q.w || 'pistola') + '|' + (q.tf || 0) + '|' + S.settings.outline;
-    let o = CO.others.get(q.key); if (!o || o.k !== key) { if (o) R.scene.remove(o.g); const oo = O(q.sk) || O('superv'), ww = W(q.w) || W('pistola'); o = {k:key, g:buildChar(oo, ww, q.tf || 0), walk:0}; R.scene.add(o.g); CO.others.set(q.key, o); }
+  for (const q of coPlayers()) { keep.add(q.key); const key = (q.sk || 'superv') + '|' + (q.w || 'pistola') + '|' + (q.tf || 0) + '|' + S.settings.outline + '|' + (q.ph || '');
+    let o = CO.others.get(q.key); if (!o || o.k !== key) { if (o) R.scene.remove(o.g); const oo = O(q.sk) || O('superv'), ww = W(q.w) || W('pistola'); o = {k:key, g:buildChar(oo, ww, q.tf || 0, PH(q.ph) ? q.ph : 'none'), walk:0}; R.scene.add(o.g); CO.others.set(q.key, o); }
     const m = o.g, u = m.userData; m.position.set(q.rx, 0, q.ry); m.rotation.set(0, -(q.a || 0), q.dn ? 1.4 : 0);
     if (q.mv && !q.dn) { o.walk += dt*12; m.position.y = Math.abs(Math.cos(o.walk))*1.2; } else m.position.y = q.dn ? 4 : 0;
     const sw = q.mv && !q.dn ? Math.sin(o.walk)*.75 : 0; u.legL.rotation.z += (sw - u.legL.rotation.z)*.4; u.legR.rotation.z += (-sw - u.legR.rotation.z)*.4;
@@ -2479,7 +2541,7 @@ function render3D(dt){
   R.ground.position.set(Math.round(tx/400)*400, 0, Math.round(tz/400)*400);
   updProps(tx, tz); if (R.sky) R.sky.position.set(R.cam.position.x, 0, R.cam.position.z); snowFx(!!(MAPS[S.map] || {}).snow && !S.settings.lowfx, dt, tx, tz);
   // jugador
-  const key = S.outfit + '|' + S.weapon + '|' + S.settings.outline + '|' + (g.p.tf||0);
+  const key = S.outfit + '|' + S.weapon + '|' + S.settings.outline + '|' + (g.p.tf||0) + '|' + ((S.acc && S.acc.eq) || '');
   if (R.pKey !== key) { if (R.player) { R.scene.remove(R.player); R.player.traverse(o => o.geometry && o.geometry.dispose()); } R.player = buildChar(O(S.outfit), W(S.weapon), g.p.tf||0); R.scene.add(R.player); R.pKey = key; }
   const pl = R.player, u = pl.userData, moving = (p.mv || 0) > .1;
   pl.position.set(p.x, 0, p.y); pl.rotation.set(0, -p.aim, 0);
@@ -2814,7 +2876,7 @@ function nextToast(){ const it = tq.shift(); if (!it) { tBusy = false; return; }
 /* ====================== MENU ====================== */
 function refreshMenu(){
   $('#mNick').textContent = S.nick; $('#mMapN').textContent = (MAPS[S.map] || MAPS.afueras).n; const w0 = W(S.weapon), ul0 = S.wOwned[S.weapon]||1; $('#mPow').textContent = '⚡ ' + fmt(Math.round(w0.dmg*w0.n*w0.rate*(1 + .22*(ul0-1))*(1 + (O(S.outfit).b.dmg||0))*10)); try { if (refreshMenu.av !== S.outfit + S.weapon) { headThumb($('#avatar'), O(S.outfit)); refreshMenu.av = S.outfit + S.weapon; } } catch(e){}
-  $('#mLvlN').textContent = S.lvl; $('#mXp').style.width = (S.xp/xpNeed(S.lvl)*100) + '%'; $('#mDust').textContent = fmt(S.money); $('#mGems').textContent = fmt(S.gems||0);
+  $('#mLvlN').textContent = S.lvl; $('#mXp').style.width = (S.xp/xpNeed(S.lvl)*100) + '%'; $('#mDust').textContent = fmt(S.money); try { Radio.sync(); } catch(e) {} $('#mGems').textContent = fmt(S.gems||0);
   const today = dayKey(); $('#mDailyBest').textContent = S.daily.date === today && S.daily.best ? fmt(S.daily.best) : 'Sin jugar'; $('#dailyNew').classList.toggle('hidden', S.daily.date === today); $('#mBest').textContent = S.best ? 'Récord ' + fmt(S.best) + ' · Oleada ' + S.bestWave : 'Supervivencia';
   const streak = S.daily.last === today || S.daily.last === dayKey(-1) ? S.daily.streak : 0; $('#mDailyInfo').textContent = streak ? 'Racha: ' + streak + (streak === 1 ? ' día' : ' días') : 'La misma horda para todos';
   const chestReady = S.chest !== today; $('#mChestBig').textContent = chestReady ? '¡ÁBRELO!' : 'Mañana'; $('#chestNew').classList.toggle('hidden', !chestReady);
@@ -2860,10 +2922,11 @@ function openShop(){
     <button class="shopt" style="--c:#3a9ad8" data-s="clothes"><b>ROPA</b><span>Conjuntos con bonus</span><svg viewBox="0 0 64 64" fill="#fff"><path d="M22 6l10 6 10-6 16 10-6 12-6-3v33H18V25l-6 3-6-12z"/></svg></button>
     <button class="shopt" style="--c:#ffc21a" data-s="chest"><b>COFRE DE ARMAS</b><span>Arma aleatoria</span><em>$${fmt(CHEST_PRICE)}</em><svg viewBox="0 0 64 64" fill="#fff"><path d="M8 26h48v30H8zM10 12h44l2 12H8z"/><rect x="28" y="30" width="8" height="10" fill="#000"/></svg></button>
     <button class="shopt" style="--c:#3ce07a" data-s="daily"><b>COFRE DIARIO</b><span>Gratis cada día</span><em>${S.chest !== dayKey() ? '¡LISTO!' : 'Mañana'}</em><svg viewBox="0 0 64 64" fill="#fff"><path d="M8 26h48v30H8zM10 12h44l2 12H8z"/></svg></button>
+    <button class="shopt" style="--c:#3de1ff;grid-column:1/-1" data-s="phones"><b>AURICULARES · RADIO</b><span>Cascos y pods para escuchar la radio del juego mientras juegas</span><em>🎧 ${PHONES.length} modelos</em><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2.5" y="14" width="5" height="7" rx="2" fill="#fff"/><rect x="16.5" y="14" width="5" height="7" rx="2" fill="#fff"/></svg></button>
     <button class="shopt" style="--c:#ff4ae0;grid-column:1/-1;box-shadow:0 0 18px rgba(255,74,224,.4)" data-s="gems"><b>TIENDA DE GEMAS · ULTRAMÍTICO</b><span>Armas y skins exclusivas que solo se consiguen con gemas</span><em>💎 desde 15</em><svg viewBox="0 0 64 64"><path d="M16 6h32l12 18-28 34L4 24z" fill="#ff4ae0" stroke="#fff" stroke-width="2"/><path d="M4 24h56M22 6l10 18 10-18M32 24v34" stroke="#fff" stroke-width="1.5" fill="none"/></svg></button>
     <button class="shopt" style="--c:#c84aff;grid-column:1/-1" data-s="leg"><b>COFRE LEGENDARIO</b><span>Arma o ropa Épica, Legendaria o Mítica garantizada</span><em>${LEG_PRICE} ${gem}</em><svg viewBox="0 0 64 64"><path d="M16 6h32l12 18-28 34L4 24z" fill="#c84aff" stroke="#fff" stroke-width="2"/></svg></button>
   </div>`);
-  $('#mbox').querySelectorAll('.shopt').forEach(b => b.onclick = () => { Snd.play('ui'); const s = b.dataset.s; if (s === 'arms') openArmory(); else if (s === 'clothes') openClothes(); else if (s === 'chest') openArmory('chest'); else if (s === 'daily') $('#bChest').click(); else if (s === 'gems') openGemShop(); else openLegChest(); });
+  $('#mbox').querySelectorAll('.shopt').forEach(b => b.onclick = () => { Snd.play('ui'); const s = b.dataset.s; if (s === 'arms') openArmory(); else if (s === 'clothes') openClothes(); else if (s === 'chest') openArmory('chest'); else if (s === 'daily') $('#bChest').click(); else if (s === 'gems') openGemShop(); else if (s === 'phones') openPhones(); else openLegChest(); });
 }
 const LEG_PRICE = 5;
 /* ---------- gemas: compras (Stripe) y anuncios con premio ---------- */
@@ -2938,6 +3001,34 @@ function openLegChest(){
     requestAnimationFrame(anim); };
 }
 $('#bShop').onclick = () => { Snd.init(); openShop(); };
+function openPhones(){
+  const own = S.acc.own;
+  showModal(`<div class="mh"><h2>Auriculares</h2><button class="x" data-close>×</button></div><p class="note">Con unos auriculares puestos se desbloquea la <b>RADIO</b> 🎧 y puedes jugar escuchando música. Se ven en tu personaje, con cualquier skin.</p>
+    <div id="phL">${PHONES.map(P => { const has = own.includes(P.id), eq = S.acc.eq === P.id, lock = !P.gem && S.lvl < (P.lvl || 1), rc = RAR[P.r].col;
+      const btn = eq ? '<button class="btn" data-unq="1">Quitar</button>' : has ? `<button class="btn cy" data-peq="${P.id}">Ponerme</button>` : lock ? `<button class="btn" disabled>🔒 Nivel ${P.lvl}</button>` : P.gem ? `<button class="btn pri" data-pbuy="${P.id}" ${(S.gems||0) < P.gem ? 'disabled' : ''}>${P.gem} 💎</button>` : `<button class="btn pri" data-pbuy="${P.id}" ${S.money < P.price ? 'disabled' : ''}>$${fmt(P.price)}</button>`;
+      return `<div class="gitem" style="box-shadow:0 0 0 2px ${rc},0 0 14px ${rc}55"><canvas data-ph="${P.id}" width="240" height="200"></canvas><div><span class="ur" style="background:${rc}">${RAR[P.r].n}${P.gem ? ' · Exclusivo' : ''}</span><b>${esc(P.name)}</b><p>${esc(P.desc)}</p>${btn}</div></div>`; }).join('')}</div>`);
+  const box = $('#mbox');
+  box.querySelectorAll('canvas[data-ph]').forEach(c => { try { drawThumb(c, () => { const g = buildChar(O(S.outfit), W(S.weapon), 0, c.dataset.ph); const w = new THREE.Group(); g.rotation.y = .9; w.add(g); return w; }, [1, .3, .4], .95); } catch(e) {} });
+  box.querySelectorAll('[data-pbuy]').forEach(b => b.onclick = () => { const P = PH(b.dataset.pbuy); if (P.gem) { if ((S.gems||0) < P.gem) return Snd.play('err'); S.gems -= P.gem; } else { if (S.money < P.price) return Snd.play('err'); S.money -= P.price; }
+    S.acc.own.push(P.id); S.acc.eq = P.id; save(); Snd.play('buy'); toast('¡' + P.name + '!', 'Ya puedes usar la radio 🎧'); refreshMenu(); Radio.sync(); openPhones(); });
+  box.querySelectorAll('[data-peq]').forEach(b => b.onclick = () => { S.acc.eq = b.dataset.peq; save(); Snd.play('pick'); refreshMenu(); Radio.sync(); openPhones(); });
+  box.querySelectorAll('[data-unq]').forEach(b => b.onclick = () => { S.acc.eq = 'none'; save(); Snd.play('ui'); Radio.pause(); refreshMenu(); Radio.sync(); openPhones(); });
+}
+function openRadio(){
+  if (!Radio.can()) return openPhones();
+  const draw = () => { const tr = TRACKS[S.radio.tr || 0];
+    showModal(`<div class="mh"><h2>Radio</h2><button class="x" data-close>×</button></div><div class="radio"><div class="disc ${Radio.playing ? 'spin' : ''}"><i></i></div><b>${esc(tr.t)}</b><small>${esc(tr.a)}</small>
+      <div class="rctl"><button id="rPrev">⏮</button><button class="pp" id="rPP">${Radio.playing ? '❚❚' : '▶'}</button><button id="rNext">⏭</button></div>
+      <label class="note">Volumen <input type="range" id="rVol" min="0" max="1" step=".05" value="${S.radio.vol ?? .8}"></label>
+      <div class="rlist">${TRACKS.map((t, i) => `<button data-tr="${i}" class="${i === (S.radio.tr||0) ? 'cur' : ''}"><span>${i + 1}. ${esc(t.t)}</span><span>${esc(t.a)}</span></button>`).join('')}</div>
+      <p class="note" style="font-size:13px">Mientras suena la radio se apaga la música del juego. Los efectos de sonido siguen.</p></div>`);
+    $('#rPP').onclick = () => { Radio.toggle(); setTimeout(draw, 700); }; $('#rNext').onclick = () => { Radio.next(1); setTimeout(draw, 700); }; $('#rPrev').onclick = () => { Radio.next(-1); setTimeout(draw, 700); };
+    $('#rVol').oninput = e => Radio.vol(+e.target.value);
+    $('#mbox').querySelectorAll('[data-tr]').forEach(b => b.onclick = () => { Radio.load(+b.dataset.tr); if (Radio.el) Radio.el.currentTime = 0; save(); Radio.play(); setTimeout(draw, 700); }); };
+  draw();
+}
+$('#mRadio').onclick = () => { Snd.init(); openRadio(); };
+$('#bRadio').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); Snd.init(); Radio.toggle(); });
 $('#mGemBtn').onclick = () => { Snd.init(); Snd.play('ui'); openGemShop(); };
 $('#bReroll').onclick = () => reroll();
 $('#bArms').onclick = () => { Snd.init(); Snd.play('ui'); openArmory(); };
@@ -3187,7 +3278,7 @@ function enterGame(){
 }
 $('#lStart').onclick = enterGame; $('#scrLoad').addEventListener('pointerdown', e => { if (!$('#lStart').classList.contains('hidden')) enterGame(); });
 boot();
-window.__ZB = {Net, CO, coJoin, coHostStart, coLobby, transform, O, W, openGemShop, setMap, reroll, levelUp, props:propsChunk, solid, eachProp, get R(){return R}, get G(){return G}, get S(){return S}, joy, keys, newRun, get state(){return state}, choose, throwGrenade, gameOver, openWeaponChest};
+window.__ZB = {Radio, openPhones, openRadio, Net, CO, coJoin, coHostStart, coLobby, transform, O, W, openGemShop, setMap, reroll, levelUp, props:propsChunk, solid, eachProp, get R(){return R}, get G(){return G}, get S(){return S}, joy, keys, newRun, get state(){return state}, choose, throwGrenade, gameOver, openWeaponChest};
 
 }
 </script>
