@@ -694,7 +694,7 @@ const Net = {
         if (db || room) { this.impl = ClaudeNet(db, room, id); this.mode = 'claude'; }
       } catch(e) { this.lastErr = String(e && e.message || e); }
     } else {
-      const staticHost = /github\.io$|netlify\.app$|pages\.dev$|vercel\.app$/.test(location.hostname) || location.protocol === 'file:' || /[?&]p2p/.test(location.search);
+      const staticHost = /github\.io$|netlify\.app$|pages\.dev$|vercel\.app$|githack\.com$|statically\.io$|jsdelivr\.net$/.test(location.hostname) || location.protocol === 'file:' || /[?&]p2p/.test(location.search);
       const url = SERVER_URL || (!staticHost && location.protocol.startsWith('http') ? (location.protocol==='https:'?'wss://':'ws://') + location.host + '/ws' : '');
       if (url) { const w = await WSNet(url); if (w) { this.impl = w; this.mode = 'server'; } }
       if (!this.impl) { const pn = await PeerNet(); if (pn) { this.impl = pn; this.mode = 'p2p'; } }
