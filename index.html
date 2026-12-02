@@ -784,7 +784,8 @@ const ADMIN_HS = [
   '725f045338676806a37abe184568d5db08f5cf2e370fc1c1267aa4bcaa8e7f5d',  // AMIGO4
   'b05a9c286fdad15817d904aaf84265ae32cdc01adad7f7da7faef9ae0c72a9b4',  // AMIGO5
 ];
-async function adminTry(code){ try { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(code).trim().toUpperCase())); const h = [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join(''); if (ADMIN_HS.includes(h)) { S.admin = 1; S.adminH = h; adminFill(); save(); return true; } } catch(e) {} return false; }
+function adminNorm(c){ c = String(c).toUpperCase().replace(/[\s_.]/g, '').replace(/[–—]/g, '-'); c = c.replace(/^AMIG0/, 'AMIGO').replace(/^FL0RES/, 'FLORES'); if (!c.includes('-') && /^(AMIGO\d|FLORES)/.test(c)) c = c.replace(/^(AMIGO\d|FLORES)/, '$1-'); return c; }
+async function adminTry(code){ try { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(adminNorm(code))); const h = [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join(''); if (ADMIN_HS.includes(h)) { S.admin = 1; S.adminH = h; adminFill(); save(); return true; } } catch(e) {} return false; }
 function adminFill(){ if (!S || !S.admin) return; if (S.adminH && !ADMIN_HS.includes(S.adminH)) { S.admin = 0; S.adminH = ''; S.money = 5000; S.gems = 0; return; } if (S.money < 9e8) S.money = 999999999; if ((S.gems || 0) < 9e8) S.gems = 999999999; }
 const TRACKS = [
   {t:'El Camarón Enamorado', src:'music/el_camaron_enamorado.mp3', img:'music/covers/el_camaron_enamorado.jpg'},
