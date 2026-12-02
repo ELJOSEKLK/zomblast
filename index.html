@@ -595,6 +595,38 @@ body{font-family:var(--cond)}
 
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px;border-radius:8px;background:#fff;color:#1f1f1f;border:0;font:700 17px var(--cond);margin-top:6px}
 .guestw{margin-top:14px;padding-top:12px;border-top:1px solid #2e2a3e;text-align:center}.guestw button{background:none;border:0;color:#a8a2c0;font:600 15px var(--cond);text-decoration:underline}.guestw small{display:block;margin-top:6px;font:500 13px/1.3 var(--cond);color:#ff8a9a}
+
+.ars .arsMain{position:relative;padding:12px;border-radius:12px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--rc) 30%,#1d1430),#100a1a 70%);border:2px solid var(--rc);box-shadow:0 0 24px color-mix(in srgb,var(--rc) 45%,transparent)}
+.ars .arsMain canvas{display:block;width:100%;max-width:420px;margin:0 auto;height:auto;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--rc) 60%,transparent))}
+.ars .arsMain .rar{position:absolute;top:10px;left:10px;color:#000;font:800 11px var(--cond);padding:2px 8px;border-radius:3px;letter-spacing:.08em;text-transform:uppercase}
+.ars .an{display:block;text-align:center;font:400 26px Anton,sans-serif;letter-spacing:.03em}
+.lvls{display:flex;align-items:center;justify-content:center;gap:4px;margin:6px 0}.lvls i{width:16px;height:8px;border-radius:2px;background:#2e2a3e;transform:skewX(-20deg)}.lvls i.on{background:linear-gradient(90deg,#ffd23f,#ff9a1a);box-shadow:0 0 6px #ffb800}.lvls em{font:700 13px var(--cond);font-style:normal;margin-left:6px;color:#ffd23f}
+.pw{display:flex;align-items:center;gap:8px;margin:6px 0 10px;font:700 14px var(--cond)}.pw span{color:#a8a2c0}.pwb{flex:1;height:10px;border-radius:5px;background:#0b0912;overflow:hidden;display:flex}.pwb i{background:linear-gradient(90deg,#3ce07a,#ffd23f)}.pwb u{background:repeating-linear-gradient(45deg,#3ce07a 0 4px,transparent 4px 8px);animation:pulse 1s infinite}.pw b{font:400 18px Anton,sans-serif}.pw small{color:#3ce07a;font:700 14px var(--cond)}
+.mods-h{margin:12px 0 6px;font:400 16px Anton,sans-serif;letter-spacing:.1em;color:#ff6a7a}
+.mods{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mod{display:grid;grid-template-columns:32px 1fr;grid-template-rows:auto auto auto;column-gap:8px;text-align:left;padding:8px;border-radius:8px;background:#151220;border:1px solid #3d3852;color:#fff}
+.mod i{grid-row:1/4;font-style:normal;font-size:24px;display:flex;align-items:center;justify-content:center}.mod b{font:400 15px Anton,sans-serif;letter-spacing:.02em}.mod small{font:600 12px var(--cond);color:#a8a2c0}.mod em{font-style:normal;font:700 13px var(--cond);color:#ffd23f}
+.mod.on{border-color:#3ce07a;background:#10241a}.mod.on em{color:#3ce07a}.mod[disabled]{opacity:.5}
+.arsList{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:10px}.arsIt{display:flex;flex-direction:column;align-items:center;padding:6px;border-radius:8px;background:#151220;border:1px solid #3d3852;border-bottom:3px solid var(--rc);color:#fff}
+.arsIt canvas{width:100%;height:auto}.arsIt b{font:400 14px Anton,sans-serif;text-align:center}.arsIt small{font:600 12px var(--cond);color:#a8a2c0}.arsIt.cur{outline:2px solid #ffd23f}
+.arsMain.upfx{animation:upfx .6s ease-out}@keyframes upfx{0%{transform:scale(1)}30%{transform:scale(1.04);box-shadow:0 0 60px #ffd23f}100%{transform:scale(1)}}
+#cRev{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;--glow:0}
+#cRev .crBg{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--rc) calc(var(--glow)*45%),#1a0a2e) 0%,#05020c 75%);animation:fin .3s}
+#cRev .crRays{position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--rc) 55%,transparent) 0 6deg,transparent 6deg 18deg);opacity:calc(var(--glow)*.35);animation:spin 14s linear infinite;mask:radial-gradient(circle,#000 0%,transparent 55%);-webkit-mask:radial-gradient(circle,#000 0%,transparent 55%)}
+#cRev.open .crRays{opacity:.85;animation-duration:7s}
+#cRev .crStage{position:relative;transition:transform .05s}#cRev.open .crStage{margin-top:28vh;transition:margin .6s cubic-bezier(.2,1.3,.4,1)}#cRev .crStage canvas{width:min(84vw,380px);height:auto;filter:drop-shadow(0 0 calc(10px + var(--glow)*40px) var(--rc))}
+#cRev .crTap{text-align:center;font:400 18px Anton,sans-serif;letter-spacing:.1em;color:#fff;opacity:.8;animation:pulse 1s infinite}#cRev.open .crTap{display:none}
+#cRev .crCard{position:absolute;top:50%;left:50%;width:min(76vw,300px);padding:14px;border-radius:14px;text-align:center;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 28%,#1d1430),#0d0816);border:3px solid var(--rc);box-shadow:0 0 50px var(--rc);transform:translate(-50%,-10%) scale(.2) rotateY(90deg);opacity:0;pointer-events:none}
+#cRev.open .crCard{animation:cardup .9s cubic-bezier(.2,1.5,.4,1) .15s forwards}@keyframes cardup{0%{opacity:0;transform:translate(-50%,10%) scale(.2) rotateY(90deg)}60%{opacity:1;transform:translate(-50%,-118%) scale(1.08) rotateY(0)}100%{opacity:1;transform:translate(-50%,-112%) scale(1) rotateY(0)}}
+#cRev .crCard .rar{display:inline-block;background:var(--rc);color:#000;font:800 12px var(--cond);letter-spacing:.1em;text-transform:uppercase;padding:2px 10px;border-radius:3px}
+#cRev .crCard b{display:block;font:400 26px Anton,sans-serif;margin-top:4px}#cRev .crCard em{display:block;font:700 15px var(--cond);font-style:normal;color:#ffd23f}
+#cRev .crImg canvas{max-width:100%;height:auto}.crMoney{font:400 54px Anton,sans-serif;color:#ffd23f;text-shadow:0 0 20px #ffb800,0 4px 0 #000;padding:16px 0}
+#cRev .crBtns{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:12px;right:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;opacity:0;transform:translateY(20px)}#cRev.open .crBtns{animation:btnin .4s .9s forwards}@keyframes btnin{to{opacity:1;transform:none}}
+#cRev .crBtns button{padding:11px 16px;border-radius:8px;border:0;font:400 20px Anton,sans-serif;letter-spacing:.06em;color:#fff}
+#cRev .crGo{background:linear-gradient(180deg,#9a4aff,#5a1ad8);box-shadow:0 0 18px rgba(154,74,255,.6)}#cRev .crEq{background:linear-gradient(180deg,#3a9ad8,#1a5a98)}#cRev .crAg{background:linear-gradient(180deg,#ffdd55,#e89a00);color:#1a1208!important}
+#cRev .crFx i{position:absolute;left:50%;top:50%;width:10px;height:10px;border-radius:2px;animation:pop 1.2s ease-out forwards}@keyframes pop{0%{transform:translate(0,0) scale(1) rotate(0)}100%{transform:translate(var(--x),var(--y)) scale(.2) rotate(540deg);opacity:0}}
+#cRev.out{animation:fout .3s forwards}@keyframes fout{to{opacity:0}}@keyframes fin{from{opacity:0}}
+.shopt{min-height:128px}.shopt b{font-size:24px}.shopt::after{content:"›";position:absolute;right:12px;bottom:6px;font:400 30px Anton,sans-serif;color:#b08aff}
+.shopt svg{right:30px;width:70px;height:70px;filter:drop-shadow(0 0 10px var(--c))}
 </style>
 </head>
 <body>
@@ -715,7 +747,7 @@ const cleanNick = n => String(n||'').replace(/[^\p{L}\p{N}_ .-]/gu,'').trim().sl
 const SAVE_KEY = 'zomblast_v1';
 const DEF = {v:1,nick:'',uid:'',xp:0,lvl:1,money:0,gems:0,outfit:'superv',weapon:'pistola',wOwned:{pistola:1},oOwned:['superv'],best:0,bestWave:0,runs:0,time:0,kills:0,bosses:0,ach:{},
   stats:{grenades:0,coins:0},daily:{date:'',best:0,streak:0,last:''},missions:{date:'',prog:{},done:{}},chest:'',
-  map:'afueras',settings:{v3:1,fireMode:'auto',sfx:1,music:1,vib:1,vs:.85,vm:.6,quality:2,outline:1,shake:0,fps:0,mouseAim:1,aimPC:'auto',v4:1,lowfx:matchMedia('(prefers-reduced-motion: reduce)').matches?1:0},history:[],tut:0,bossGem:null,adDay:null,admin:0,adminH:'',acc:{own:['none'],eq:'none'},radio:{vol:.8,tr:0}};
+  map:'afueras',settings:{v3:1,fireMode:'auto',sfx:1,music:1,vib:1,vs:.85,vm:.6,quality:2,outline:1,shake:0,fps:0,mouseAim:1,aimPC:'auto',v4:1,lowfx:matchMedia('(prefers-reduced-motion: reduce)').matches?1:0},history:[],tut:0,bossGem:null,adDay:null,admin:0,adminH:'',wMods:{},acc:{own:['none'],eq:'none'},radio:{vol:.8,tr:0}};
 let S;
 function load(){
   let o = null; try { o = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch(e){}
@@ -728,6 +760,7 @@ function loadFrom(o){
   if (!S.nick) S.nick = 'Superviviente' + Math.floor(100+Math.random()*900);
   if (!S.settings.v3) { S.settings.shake = 0; S.settings.quality = 2; S.settings.v3 = 1; }
   if (!S.settings.v4) { S.settings.aimPC = 'auto'; S.settings.v4 = 1; }
+  if (!S.wMods) S.wMods = {};
   if (!S.map || !['afueras','ciudad','noche','desierto','base','nieve'].includes(S.map)) S.map = 'afueras'; if (S.gems == null) S.gems = 0;
 }
 function save(){ adminFill(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e){} try { Acc.dirty(); } catch(e){} }
@@ -1074,8 +1107,11 @@ const MPOOL = [
 const W = id => WEAPONS.find(w => w.id === id) || WEAPONS[0];
 const O = id => OUTFITS.find(o => o.id === id) || OUTFITS[0];
 const xpNeed = l => 250 + l*200;
-const UPC_U = [150000, 350000, 750000, 1500000];
-const upCost = (w, l) => w.r === 'u' ? UPC_U[Math.max(0, Math.min(3, l - 1))] : Math.round(Math.max(150, w.price*.35)*l);
+const MAXL = 10, GROW = {c:.36, e:.3, p:.22, l:.16, m:.12, u:.1}, UPB = {c:150, e:300, p:700, l:1600, m:3500, u:60000};
+const upMult = (w, l) => 1 + (GROW[w.r] || .15)*((l || 1) - 1);
+const upCost = (w, l) => Math.round(UPB[w.r]*Math.pow(l, 1.7)/50)*50;
+const MODS = [{id:'cg', n:'Cargador ampliado', d:'+15% cadencia', ic:'🔋'}, {id:'cn', n:'Cañón reforzado', d:'+12% daño · +15% alcance', ic:'🔩'}, {id:'mira', n:'Mira láser', d:'+8% golpe crítico', ic:'🎯'}, {id:'perf', n:'Balas perforantes', d:'Atraviesan 1 zombi más', ic:'➶'}];
+const MODC = {c:400, e:800, p:1800, l:4000, m:8000, u:25000}; const modCost = (w, m) => MODC[w.r];
 const CHEST_PRICE = 1000;
 const CHEST_ODDS = [['c',.45],['e',.30],['p',.16],['l',.07],['m',.02]];
 function todaysMissions(){
@@ -1212,11 +1248,11 @@ function resize(){ DPR = Math.min(devicePixelRatio || 1, S.settings.lowfx ? 1.25
 addEventListener('resize', resize); resize();
 
 function stats(g){
-  const w = W(S.weapon), ul = S.wOwned[S.weapon] || 1, o = O(S.outfit).b, k = g.perks;
+  const w = W(S.weapon), ul = S.wOwned[S.weapon] || 1, o = O(S.outfit).b, k = g.perks, md = (S.wMods || {})[S.weapon] || {};
   return {
-    dmg: w.dmg*(1 + .22*(ul-1))*(1 + (o.dmg||0) + .2*(k.dmg||0)), rate: w.rate*(1 + (o.rate||0) + .15*(k.rate||0)), n: w.n + (k.multi||0), spread: w.spread + (k.multi||0)*.08,
-    spd: w.spd, range: w.range, pierce: w.pierce + (k.pierce||0), kind: w.kind, aoe: w.aoe||0, move: 200*(1 + (o.spd||0) + .1*(k.spd||0)),
-    magnet: 95*(1 + (o.magnet||0) + .6*(k.magnet||0)), regen: 1.5*(k.regen||0), crit: .05 + .1*(k.crit||0), armor: o.armor||0, coin: 1 + (o.coin||0) + ((PH(S.acc && S.acc.eq) || {}).coin || 0),
+    dmg: w.dmg*upMult(w, ul)*(md.cn ? 1.12 : 1)*(1 + (o.dmg||0) + .2*(k.dmg||0)), rate: w.rate*(md.cg ? 1.15 : 1)*(1 + (o.rate||0) + .15*(k.rate||0)), n: w.n + (k.multi||0), spread: w.spread + (k.multi||0)*.08,
+    spd: w.spd, range: w.range*(md.cn ? 1.15 : 1), pierce: w.pierce + (k.pierce||0) + (md.perf ? 1 : 0), kind: w.kind, aoe: w.aoe||0, move: 200*(1 + (o.spd||0) + .1*(k.spd||0)),
+    magnet: 95*(1 + (o.magnet||0) + .6*(k.magnet||0)), regen: 1.5*(k.regen||0), crit: .05 + .1*(k.crit||0) + (md.mira ? .08 : 0), armor: o.armor||0, coin: 1 + (o.coin||0) + ((PH(S.acc && S.acc.eq) || {}).coin || 0),
     grenCD: 10*Math.pow(.82, k.gren||0), grenDmg: 70*(1 + .4*(k.gren||0)), boom: k.boom||0, vamp: .1*(k.vamp||0), orbit: k.orbit||0, drone: k.drone||0,
   };
 }
@@ -3004,6 +3040,7 @@ function openShop(){
   const gem = '<svg viewBox="0 0 24 24" width="16" height="16" style="vertical-align:-2px"><path d="M6 3h12l4 6-10 12L2 9z" fill="#c84aff"/></svg>';
   showModal(`<div class="mh"><h2>Tienda</h2><button class="x" data-close>×</button></div><p class="note">Dinero <b style="color:var(--yel)">$${fmt(S.money)}</b> · Gemas <b style="color:#e08aff">${fmt(S.gems||0)}</b> ${gem}</p>
   <div class="shopg">
+    <button class="shopt" style="--c:#ffd23f;grid-column:1/-1" data-s="arsenal"><b>TUS ARMAS</b><span>Mejora tus armas hasta nivel 10 y ponles modificaciones</span><em>🔧 ${Object.keys(S.wOwned).length} armas</em><svg viewBox="0 0 64 64" fill="#fff"><path d="M6 22h40l4-4h8v10h-6l-4 4H30l-4 16H14l4-16H6z"/><circle cx="50" cy="48" r="9" fill="none" stroke="#ffd23f" stroke-width="4"/><path d="M50 36v6M50 54v6M38 48h6M56 48h6" stroke="#ffd23f" stroke-width="4"/></svg></button>
     <button class="shopt" style="--c:#e0252e" data-s="arms"><b>ARMAS</b><span>Compra y mejora tus armas</span><svg viewBox="0 0 64 64" fill="#fff"><path d="M6 22h40l4-4h8v10h-6l-4 4H30l-4 16H14l4-16H6z"/></svg></button>
     <button class="shopt" style="--c:#3a9ad8" data-s="clothes"><b>ROPA</b><span>Conjuntos con bonus</span><svg viewBox="0 0 64 64" fill="#fff"><path d="M22 6l10 6 10-6 16 10-6 12-6-3v33H18V25l-6 3-6-12z"/></svg></button>
     <button class="shopt" style="--c:#ffc21a" data-s="chest"><b>COFRE DE ARMAS</b><span>Arma aleatoria</span><em>$${fmt(CHEST_PRICE)}</em><svg viewBox="0 0 64 64" fill="#fff"><path d="M8 26h48v30H8zM10 12h44l2 12H8z"/><rect x="28" y="30" width="8" height="10" fill="#000"/></svg></button>
@@ -3011,9 +3048,68 @@ function openShop(){
     <button class="shopt" style="--c:#3de1ff;grid-column:1/-1" data-s="phones"><b>AURICULARES · RADIO</b><span>Cascos y pods para escuchar la radio del juego mientras juegas</span><em>🎧 ${PHONES.length} modelos</em><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2.5" y="14" width="5" height="7" rx="2" fill="#fff"/><rect x="16.5" y="14" width="5" height="7" rx="2" fill="#fff"/></svg></button>
     <button class="shopt" style="--c:#ff4ae0;grid-column:1/-1;box-shadow:0 0 18px rgba(255,74,224,.4)" data-s="gems"><b>TIENDA DE GEMAS · ULTRAMÍTICO</b><span>Armas y skins exclusivas que solo se consiguen con gemas</span><em>💎 desde 15</em><svg viewBox="0 0 64 64"><path d="M16 6h32l12 18-28 34L4 24z" fill="#ff4ae0" stroke="#fff" stroke-width="2"/><path d="M4 24h56M22 6l10 18 10-18M32 24v34" stroke="#fff" stroke-width="1.5" fill="none"/></svg></button>
     <button class="shopt" style="--c:#c84aff;grid-column:1/-1" data-s="leg"><b>COFRE LEGENDARIO</b><span>Arma o ropa Épica, Legendaria o Mítica garantizada</span><em>${LEG_PRICE} ${gem}</em><svg viewBox="0 0 64 64"><path d="M16 6h32l12 18-28 34L4 24z" fill="#c84aff" stroke="#fff" stroke-width="2"/></svg></button>
-  </div>`);
-  $('#mbox').querySelectorAll('.shopt').forEach(b => b.onclick = () => { Snd.play('ui'); const s = b.dataset.s; if (s === 'arms') openArmory(); else if (s === 'clothes') openClothes(); else if (s === 'chest') openArmory('chest'); else if (s === 'daily') $('#bChest').click(); else if (s === 'gems') openGemShop(); else if (s === 'phones') openPhones(); else openLegChest(); });
+  </div><div class="gshop" style="margin-top:14px">${getGemsHTML()}</div>`);
+  $('#mbox').querySelectorAll('[data-pack]').forEach(b => b.onclick = () => buyPack(b.dataset.pack)); { const ba = $('#bAd'); if (ba) ba.onclick = () => watchAd(() => openShop()); }
+  $('#mbox').querySelectorAll('.shopt').forEach(b => b.onclick = () => { Snd.play('ui'); const s = b.dataset.s; if (s === 'arms') openArmory(); else if (s === 'clothes') openClothes(); else if (s === 'chest') openArmory('chest'); else if (s === 'daily') $('#bChest').click(); else if (s === 'gems') openGemShop(); else if (s === 'arsenal') openArsenal(); else if (s === 'phones') openPhones(); else openLegChest(); });
 }
+/* ---------- TUS ARMAS: mejoras (Nv.1-10) y modificaciones ---------- */
+function weaponDPS(w, l, md){ md = md || {}; return Math.round(w.dmg*upMult(w, l)*(md.cn ? 1.12 : 1)*w.n*w.rate*(md.cg ? 1.15 : 1)); }
+function openArsenal(sel){
+  const own = WEAPONS.filter(w => S.wOwned[w.id]).sort((a, b) => RORD.concat(['u']).indexOf(b.r) - RORD.concat(['u']).indexOf(a.r));
+  const cur = W(sel && S.wOwned[sel] ? sel : S.weapon), l = S.wOwned[cur.id] || 1, md = S.wMods[cur.id] || {}, rc = RAR[cur.r].col, dps = weaponDPS(cur, l, md), dpsMax = Math.max(...own.map(w => weaponDPS(w, MAXL, {cn:1, cg:1})), 1);
+  const nxt = l < MAXL ? weaponDPS(cur, l + 1, md) : 0, cost = l < MAXL ? upCost(cur, l) : 0;
+  showModal(`<div class="mh"><h2>Tus armas</h2><button class="x" data-close>×</button></div>
+    <div class="ars">
+      <div class="arsMain" style="--rc:${rc}"><canvas id="arsCv" width="520" height="260"></canvas><span class="rar" style="background:${rc}">${RAR[cur.r].n}</span>
+        <b class="an">${esc(cur.name)}</b><div class="lvls">${Array.from({length:MAXL}, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}<em>Nv.${l}/${MAXL}</em></div>
+        <div class="pw"><span>Poder</span><div class="pwb"><i style="width:${Math.round(dps/dpsMax*100)}%"></i>${nxt ? `<u style="width:${Math.round((nxt - dps)/dpsMax*100)}%"></u>` : ''}</div><b>${fmt(dps)}${nxt ? ` <small>→ ${fmt(nxt)}</small>` : ''}</b></div>
+        <div class="row2">${S.weapon === cur.id ? '<button class="btn" disabled>Equipada</button>' : `<button class="btn cy" id="arsEq">Equipar</button>`}
+          ${l < MAXL ? `<button class="btn pri" id="arsUp" ${S.money < cost ? 'disabled' : ''}>Mejorar · $${fmt(cost)}</button>` : '<button class="btn" disabled>★ NIVEL MÁXIMO</button>'}</div>
+        <h4 class="mods-h">MODIFICACIONES</h4>
+        <div class="mods">${MODS.map(m => { const has = !!md[m.id], c = modCost(cur, m); return `<button class="mod ${has ? 'on' : ''}" data-mod="${m.id}" ${!has && S.money < c ? 'disabled' : ''}><i>${m.ic}</i><b>${m.n}</b><small>${m.d}</small><em>${has ? 'INSTALADO ✓' : '$' + fmt(c)}</em></button>`; }).join('')}</div>
+      </div>
+      <p class="note">Las armas comunes y especiales suben más por nivel: a nivel 10 pegan como una mítica sin mejorar. Una mítica o legendaria a nivel 10 pega el doble.</p>
+      <div class="arsList">${own.map(w => `<button class="arsIt ${w.id === cur.id ? 'cur' : ''}" data-w="${w.id}" style="--rc:${RAR[w.r].col}"><canvas width="160" height="90" data-gw="${w.id}"></canvas><b>${esc(w.name)}</b><small>Nv.${S.wOwned[w.id]} · ⚡${fmt(weaponDPS(w, S.wOwned[w.id], S.wMods[w.id]))}</small></button>`).join('')}</div>
+    </div>`);
+  try { gunThumb($('#arsCv'), cur); } catch(e) {}
+  $('#mbox').querySelectorAll('canvas[data-gw]').forEach(c => { try { gunThumb(c, W(c.dataset.gw)); } catch(e) {} });
+  $('#mbox').querySelectorAll('[data-w]').forEach(b => b.onclick = () => { Snd.play('ui'); openArsenal(b.dataset.w); });
+  const eq = $('#arsEq'); if (eq) eq.onclick = () => { S.weapon = cur.id; save(); refreshMenu(); Snd.play('pick'); openArsenal(cur.id); };
+  const up = $('#arsUp'); if (up) up.onclick = () => { if (S.money < cost || l >= MAXL) return Snd.play('err'); S.money -= cost; S.wOwned[cur.id] = l + 1; checkOwnAch(); save(); refreshMenu(); Snd.play('lvl'); vib([20, 30, 20]);
+    const box = $('.arsMain'); box.classList.remove('upfx'); void box.offsetWidth; box.classList.add('upfx'); toast('¡' + cur.name + ' Nv.' + (l + 1) + '!', 'Poder ' + fmt(dps) + ' → ' + fmt(nxt)); setTimeout(() => openArsenal(cur.id), 650); };
+  $('#mbox').querySelectorAll('[data-mod]').forEach(b => b.onclick = () => { const m = MODS.find(x => x.id === b.dataset.mod), c = modCost(cur, m); if (md[m.id]) return; if (S.money < c) return Snd.play('err');
+    S.money -= c; S.wMods[cur.id] = Object.assign({}, md, {[m.id]:1}); save(); refreshMenu(); Snd.play('buy'); toast('Modificación instalada', m.n + ' · ' + cur.name); openArsenal(cur.id); });
+}
+/* ---------- ANIMACIÓN DE COFRES ---------- */
+function chestReveal(o){
+  // o: {rar, title, msg, gun?, outfit?, amount?, again?:{t, fn}, equip?:fn}
+  const rc = RAR[o.rar].col, big = ['l', 'm', 'u'].includes(o.rar);
+  const d = document.createElement('div'); d.id = 'cRev'; d.style.setProperty('--rc', rc);
+  d.innerHTML = `<div class="crBg"></div><div class="crRays"></div><div class="crStage"><canvas width="360" height="250"></canvas><div class="crTap">Toca para abrir</div></div>
+    <div class="crCard"><span class="rar">${RAR[o.rar].n}</span><div class="crImg"></div><b>${esc(o.title)}</b><em>${esc(o.msg || '')}</em></div>
+    <div class="crBtns"><button class="crGo">CONTINUAR</button>${o.equip ? '<button class="crEq">Equipar</button>' : ''}${o.again ? `<button class="crAg">${esc(o.again.t)}</button>` : ''}</div><div class="crFx"></div>`;
+  document.body.appendChild(d);
+  const cv = d.querySelector('canvas'), st = d.querySelector('.crStage'); let phase = 0, t0 = performance.now(), opened = false;
+  const pops = n => { const fx = d.querySelector('.crFx'); for (let i=0;i<n;i++) { const s = document.createElement('i'); const a = Math.random()*6.283, r = 160 + Math.random()*260; s.style.setProperty('--x', Math.cos(a)*r + 'px'); s.style.setProperty('--y', Math.sin(a)*r - 80 + 'px'); s.style.background = i % 3 ? rc : '#fff'; s.style.animationDelay = Math.random()*.15 + 's'; fx.appendChild(s); } };
+  const open = () => { if (opened) return; opened = true; d.classList.add('open'); Snd.play(big ? 'hype' : 'buy'); vib(big ? [30, 40, 30, 40, 80] : [30]); pops(big ? 60 : 30);
+    const img = d.querySelector('.crImg');
+    try { if (o.gun) { const t = thumb(() => { const g = buildGun(o.gun.kind, rc); g.rotation.y = -.35; return g; }, 300, 160, [.15, .55, 1], .9); if (t) { const c2 = document.createElement('canvas'); c2.width = 300; c2.height = 160; c2.getContext('2d').drawImage(t, 0, 0); img.appendChild(c2); } }
+      else if (o.outfit) { const t = thumb(() => buildChar(o.outfit, W(S.weapon)), 200, 240, [1, .3, .8], .95); if (t) { const c2 = document.createElement('canvas'); c2.width = 200; c2.height = 240; c2.getContext('2d').drawImage(t, 0, 0); img.appendChild(c2); } }
+      else img.innerHTML = `<div class="crMoney">$${fmt(o.amount || 0)}</div>`; } catch(e) {}
+  };
+  const loop = now => { if (!document.body.contains(d)) return; const k = (now - t0)/1000;
+    try { drawChest(cv, opened ? 1 : Math.min(.92, k/1.6*.9), opened ? o.rar : (k > 1 ? o.rar : null)); } catch(e) {}
+    if (!opened) { const sh = Math.min(1, k/1.6); st.style.transform = `translate(${(Math.random() - .5)*sh*14}px, ${(Math.random() - .5)*sh*8}px) scale(${1 + sh*.08})`; d.style.setProperty('--glow', sh); if (Math.random() < .08 + sh*.2) Snd.play('tick'); if (k > 1.9) open(); }
+    else st.style.transform = 'scale(1.05)';
+    requestAnimationFrame(loop); };
+  requestAnimationFrame(loop); Snd.play('throw');
+  d.addEventListener('pointerdown', e => { if (!opened && !e.target.closest('button')) open(); });
+  const close = () => { d.classList.add('out'); setTimeout(() => d.remove(), 300); };
+  d.querySelector('.crGo').onclick = () => { Snd.play('ui'); close(); o.done && o.done(); };
+  const eb = d.querySelector('.crEq'); if (eb) eb.onclick = () => { o.equip(); Snd.play('pick'); close(); o.done && o.done(); };
+  const ab = d.querySelector('.crAg'); if (ab) ab.onclick = () => { close(); setTimeout(o.again.fn, 320); };
+}
+
 const LEG_PRICE = 5;
 /* ---------- gemas: compras (Stripe) y anuncios con premio ---------- */
 const MONEY = {shop:null, ads:null, adsDay:5, adGems:2, busy:false};
@@ -3057,16 +3153,16 @@ function getGemsHTML(){
 function openGemShop(){
   const GW = WEAPONS.filter(w => w.gem), GO = OUTFITS.filter(o => o.gem), gems = S.gems||0;
   const card = (it, isW) => { const own = isW ? !!S.wOwned[it.id] : S.oOwned.includes(it.id), eq = isW ? S.weapon === it.id : S.outfit === it.id;
-    const ul = isW ? (S.wOwned[it.id] || 0) : 0, upB = isW && own && ul < 5 ? `<button class="btn gd" data-gup="${it.id}" ${S.money < upCost(it, ul) ? 'disabled' : ''} style="margin-top:6px;width:100%">Mejorar Nv.${ul} → ${ul + 1} · $${fmt(upCost(it, ul))}</button>` : isW && own ? '<small style="color:#ffd23f">Nivel máximo ★5</small>' : '';
+    const ul = isW ? (S.wOwned[it.id] || 0) : 0, upB = isW && own && ul < MAXL ? `<button class="btn gd" data-gup="${it.id}" ${S.money < upCost(it, ul) ? 'disabled' : ''} style="margin-top:6px;width:100%">Mejorar Nv.${ul} → ${ul + 1} · $${fmt(upCost(it, ul))}</button>` : isW && own ? '<small style="color:#ffd23f">Nivel máximo ★10</small>' : '';
     const btn = (eq ? '<button class="btn" disabled>Equipado</button>' : own ? `<button class="btn cy" data-geq="${it.id}" data-k="${isW ? 'w' : 'o'}">Equipar</button>` : `<button class="btn pri" data-gbuy="${it.id}" data-k="${isW ? 'w' : 'o'}" ${gems < it.gem ? 'disabled' : ''}>Comprar · ${it.gem} 💎</button>`) + upB;
-    return `<div class="gitem"><canvas data-${isW ? 'gw' : 'go'}="${it.id}" width="240" height="${isW ? 130 : 200}"></canvas><div><span class="ur">Ultramítico</span><b>${esc(it.name)}</b><p>${esc(it.desc)}${isW ? ` · Daño ${Math.round(it.dmg*(1 + .22*((S.wOwned[it.id] || 1) - 1)))}×${it.n}` : ''}</p>${btn}</div></div>`; };
+    return `<div class="gitem"><canvas data-${isW ? 'gw' : 'go'}="${it.id}" width="240" height="${isW ? 130 : 200}"></canvas><div><span class="ur">Ultramítico</span><b>${esc(it.name)}</b><p>${esc(it.desc)}${isW ? ` · Daño ${Math.round(it.dmg*upMult(it, S.wOwned[it.id] || 1))}×${it.n}` : ''}</p>${btn}</div></div>`; };
   showModal(`<div class="mh"><h2>Tienda de gemas</h2><button class="x" data-close>×</button></div><p class="note">Tienes <b style="color:#ff8af0">${gems} 💎</b>. Gratis: jefes +2 (hasta 15 al día) y logros +2.</p>
     <div class="gshop">${getGemsHTML()}<h4>SKINS EXCLUSIVAS</h4>${GO.map(o => card(o, false)).join('')}<h4>ARMAS ULTRAMÍTICAS</h4>${GW.map(w => card(w, true)).join('')}</div>`);
   const box = $('#mbox');
   box.querySelectorAll('[data-pack]').forEach(b => b.onclick = () => buyPack(b.dataset.pack)); const ba = $('#bAd'); if (ba) ba.onclick = () => watchAd(() => openGemShop());
   box.querySelectorAll('canvas[data-go]').forEach(c => charThumb(c, O(c.dataset.go), W(S.weapon)));
   box.querySelectorAll('canvas[data-gw]').forEach(c => gunThumb(c, W(c.dataset.gw)));
-  box.querySelectorAll('[data-gup]').forEach(b => b.onclick = () => { const w = W(b.dataset.gup), l = S.wOwned[w.id] || 1; if (l >= 5 || S.money < upCost(w, l)) return Snd.play('err'); S.money -= upCost(w, l); S.wOwned[w.id] = l + 1; save(); Snd.play('lvl'); toast('¡' + w.name + ' Nv.' + (l + 1) + '!', '+22% de daño'); refreshMenu(); openGemShop(); });
+  box.querySelectorAll('[data-gup]').forEach(b => b.onclick = () => { const w = W(b.dataset.gup), l = S.wOwned[w.id] || 1; if (l >= MAXL || S.money < upCost(w, l)) return Snd.play('err'); S.money -= upCost(w, l); S.wOwned[w.id] = l + 1; save(); Snd.play('lvl'); toast('¡' + w.name + ' Nv.' + (l + 1) + '!', 'Más daño'); refreshMenu(); openGemShop(); });
   box.querySelectorAll('[data-geq]').forEach(b => b.onclick = () => { if (b.dataset.k === 'w') S.weapon = b.dataset.geq; else S.outfit = b.dataset.geq; save(); Snd.play('pick'); refreshMenu(); openGemShop(); });
   box.querySelectorAll('[data-gbuy]').forEach(b => b.onclick = () => { const isW = b.dataset.k === 'w', it = isW ? W(b.dataset.gbuy) : O(b.dataset.gbuy); if ((S.gems||0) < it.gem) return Snd.play('err'); S.gems -= it.gem;
     if (isW) { grantWeapon(it.id); S.weapon = it.id; } else { S.oOwned.push(it.id); S.outfit = it.id; } save(); Snd.play('hype'); vib([30,40,30]); toast('¡ULTRAMÍTICO!', it.name); refreshMenu(); openGemShop(); });
@@ -3080,13 +3176,8 @@ function openLegChest(){
     let item, msg, kind = isW && poolW.length || !poolO.length ? 'w' : 'o';
     if (kind === 'w') { item = poolW[Math.floor(Math.random()*poolW.length)] || WEAPONS[WEAPONS.length-1]; if (!S.wOwned[item.id]) { grantWeapon(item.id); msg = '¡NUEVA ARMA!'; } else if (S.wOwned[item.id] < 5) { S.wOwned[item.id]++; msg = 'Mejorada a nivel ' + S.wOwned[item.id]; } else { S.money += 1500; msg = 'Repetida · +$1.500'; } }
     else { item = poolO[Math.floor(Math.random()*poolO.length)]; if (!S.oOwned.includes(item.id)) { S.oOwned.push(item.id); msg = '¡NUEVA ROPA!'; } else { S.money += 1500; msg = 'Repetida · +$1.500'; } }
-    try { checkOwnAch(); } catch(e){} save(); refreshMenu(); const t0 = performance.now(); Snd.play('throw');
-    const anim = now => { const k = (now - t0)/1500; if (!document.body.contains(c)) return; try { drawChest(c, Math.min(1, k), rar); } catch(e){} if (k < 1) return requestAnimationFrame(anim);
-      Snd.play('hype'); vib([30,40,30]); const t = thumb(() => { if (kind === 'w') { const gg = buildGun(item.kind, RAR[rar].col); gg.rotation.y = -.3; return gg; } return buildChar(item, W(S.weapon)); }, kind === 'w' ? 200 : 140, kind === 'w' ? 110 : 160, kind === 'w' ? [.15,.55,1] : [1,.3,.8], .9); if (t) c.getContext('2d').drawImage(t, kind === 'w' ? 60 : 90, kind === 'w' ? 10 : 0);
-      const res = document.createElement('div'); res.className = 'chestRes'; res.style.setProperty('--rc', RAR[rar].col); res.innerHTML = `<span class="rar">${RAR[rar].n}</span><b>${esc(item.name || item.n)}</b><em>${esc(msg)}</em><div class="row2" style="margin-top:8px"><button class="btn cy" id="cEq">Equipar</button><button class="btn pri" id="cAgain" ${(S.gems||0) < LEG_PRICE ? 'disabled' : ''}>Otro · ${LEG_PRICE} 💎</button></div>`;
-      c.parentElement.querySelector('.odds').before(res); toast('¡' + RAR[rar].n.toUpperCase() + '!', item.name || item.n);
-      $('#cEq').onclick = () => { if (kind === 'w') S.weapon = item.id; else S.outfit = item.id; save(); refreshMenu(); Snd.play('pick'); hideModal(); }; $('#cAgain').onclick = () => openLegChest(); };
-    requestAnimationFrame(anim); };
+    try { checkOwnAch(); } catch(e){} save(); refreshMenu();
+    chestReveal({rar, title:item.name || item.n, msg, gun:kind === 'w' ? item : null, outfit:kind === 'o' ? item : null, equip:() => { if (kind === 'w') S.weapon = item.id; else S.outfit = item.id; save(); refreshMenu(); }, again:(S.gems||0) >= LEG_PRICE ? {t:'Otro · ' + LEG_PRICE + ' 💎', fn:() => { openLegChest(); setTimeout(() => $('#bLeg') && $('#bLeg').click(), 50); }} : null, done:() => openShop()}); };
 }
 $('#bShop').onclick = () => { Snd.init(); openShop(); };
 function openPhones(){
@@ -3151,7 +3242,7 @@ function openArmory(tab='shop'){
   L.innerHTML = RORD.map(r => `<h4 class="rarh" style="color:${RAR[r].col}">${RAR[r].n}</h4>` + WEAPONS.filter(w => w.r === r).map(w => {
     const own = S.wOwned[w.id], eq = S.weapon === w.id, lock = S.lvl < w.lvl, ul = own || 0;
     let btn;
-    if (eq && ul < 5) btn = `<button class="btn pri" data-up="${w.id}" ${S.money < upCost(w, ul) ? 'disabled' : ''}>Mejorar · $${fmt(upCost(w, ul))}</button>`;
+    if (eq && ul < MAXL) btn = `<button class="btn pri" data-up="${w.id}" ${S.money < upCost(w, ul) ? 'disabled' : ''}>Mejorar · $${fmt(upCost(w, ul))}</button>`;
     else if (eq) btn = `<button class="btn" disabled>Equipada · MAX</button>`;
     else if (own) btn = `<button class="btn cy" data-eq="${w.id}">Equipar</button>`;
     else if (lock) btn = `<button class="btn" disabled>Nivel ${w.lvl} necesario</button>`;
@@ -3162,7 +3253,7 @@ function openArmory(tab='shop'){
   L.querySelectorAll('canvas[data-w]').forEach(c => gunThumb(c, W(c.dataset.w)));
   L.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { S.weapon = b.dataset.eq; save(); Snd.play('pick'); refreshMenu(); openArmory(); });
   L.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { const w = W(b.dataset.buy); if (S.money < w.price || S.lvl < w.lvl) return Snd.play('err'); S.money -= w.price; grantWeapon(w.id); S.weapon = w.id; save(); Snd.play('buy'); toast('¡Arma nueva!', w.name + ' · ' + RAR[w.r].n); refreshMenu(); openArmory(); });
-  L.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const w = W(b.dataset.up), l = S.wOwned[w.id]; if (S.money < upCost(w, l) || l >= 5) return Snd.play('err'); S.money -= upCost(w, l); S.wOwned[w.id] = l + 1; checkOwnAch(); save(); Snd.play('buy'); toast('¡Mejorada!', w.name + ' a nivel ' + (l+1) + ' (+22% daño)'); refreshMenu(); openArmory(); });
+  L.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const w = W(b.dataset.up), l = S.wOwned[w.id]; if (S.money < upCost(w, l) || l >= MAXL) return Snd.play('err'); S.money -= upCost(w, l); S.wOwned[w.id] = l + 1; checkOwnAch(); save(); Snd.play('buy'); toast('¡Mejorada!', w.name + ' a nivel ' + (l+1) + ' (+22% daño)'); refreshMenu(); openArmory(); });
 }
 function drawChest(c, k, rar){
   const x = c.getContext('2d'), w = c.width, h = c.height; x.clearRect(0,0,w,h); x.lineJoin = 'round';
@@ -3181,21 +3272,11 @@ function openWeaponChest(){
   S.money -= CHEST_PRICE; let r = Math.random(), rar = 'c'; for (const [k,p] of CHEST_ODDS) { if (r < p) { rar = k; break; } r -= p; }
   const pool = WEAPONS.filter(w => w.r === rar), w = pool[Math.floor(Math.random()*pool.length)];
   let msg; const had = !!S.wOwned[w.id];
-  if (!had) { grantWeapon(w.id); msg = '¡NUEVA!'; } else if (S.wOwned[w.id] < 5) { S.wOwned[w.id]++; checkOwnAch(); msg = 'Mejorada a nivel ' + S.wOwned[w.id]; } else { S.money += 400; msg = 'Repetida · +$400'; }
+  if (!had) { grantWeapon(w.id); msg = '¡NUEVA!'; } else if (S.wOwned[w.id] < MAXL) { S.wOwned[w.id]++; checkOwnAch(); msg = 'Repetida · ¡sube a nivel ' + S.wOwned[w.id] + '!'; } else { S.money += 400; msg = 'Repetida · +$400'; }
   if (!S.ach.chest) { S.ach.chest = Date.now(); S.money += 60; toast('Logro: Suerte', 'Abre un cofre de armas · +$60'); }
   save(); refreshMenu();
-  const btn = $('#bOpenChest'); btn.disabled = true; const c = $('#chestCv'); const t0 = performance.now(); Snd.play('throw');
-  const anim = now => { const k = (now - t0)/1400; if (!document.body.contains(c)) return; drawChest(c, Math.min(1, k), rar);
-    if (k < 1) { if (Math.random() < .12) Snd.play('ui'); requestAnimationFrame(anim); return; }
-    if (!anim.done) { anim.done = 1; Snd.play(rar === 'm' || rar === 'l' ? 'hype' : 'buy'); vib([20,40,20]);
-      const gsrc = () => { const t = thumb(() => { const gg = buildGun(w.kind, RAR[rar].col); gg.rotation.y = -.3; return gg; }, 200, 110, [0.15,.55,1], .9); if (t) c.getContext('2d').drawImage(t, 60, 10); }; gsrc();
-      const box = c.parentElement; const res = document.createElement('div'); res.className = 'chestRes'; res.style.setProperty('--rc', RAR[rar].col);
-      res.innerHTML = `<span class="rar">${RAR[rar].n}</span><b>${esc(w.name)}</b><em>${esc(msg)}</em><div class="row2" style="margin-top:8px"><button class="btn cy" id="cEq">Equipar</button><button class="btn pri" id="cAgain" ${S.money < CHEST_PRICE ? 'disabled' : ''}>Otro · $${fmt(CHEST_PRICE)}</button></div>`;
-      box.querySelector('.odds').before(res); $('#cEq').onclick = () => { S.weapon = w.id; save(); refreshMenu(); Snd.play('pick'); openArmory(); }; $('#cAgain').onclick = () => openArmory('chest');
-      if (rar === 'm' || rar === 'l') toast('¡' + RAR[rar].n.toUpperCase() + '!', w.name);
-      const spin = t => { if (!document.body.contains(c) || t - t0 > 7000) return; drawChest(c, 1, rar); gsrc(); requestAnimationFrame(spin); }; requestAnimationFrame(spin); }
-  };
-  requestAnimationFrame(anim);
+  chestReveal({rar, title:w.name, msg, gun:w, equip:() => { S.weapon = w.id; save(); refreshMenu(); }, again:S.money >= CHEST_PRICE ? {t:'Otro · $' + fmt(CHEST_PRICE), fn:() => openWeaponChest()} : null, done:() => openArmory('chest')});
+  if (rar === 'm' || rar === 'l') toast('¡' + RAR[rar].n.toUpperCase() + '!', w.name);
 }
 function openClothes(){
   showModal(`<div class="mh"><h2>Ropa</h2><button class="x" data-close>×</button></div><p class="note">Dinero: <b style="color:var(--y)">$${fmt(S.money)}</b> · Cada conjunto da un bonus</p><div class="skins" id="cloth"></div>`);
@@ -3216,11 +3297,7 @@ $('#bChest').onclick = () => { Snd.init(); Snd.play('ui');
   drawChest($('#chestCv'), 0, null);
   $('#bDaily2').onclick = () => { if (S.chest === dayKey()) return; S.chest = dayKey(); let r = Math.random(), rar = 'c'; for (const [k,p] of [['c',.55],['e',.27],['p',.12],['l',.05],['m',.01]]) { if (r < p) { rar = k; break; } r -= p; }
     const amt = {c:80 + Math.floor(Math.random()*70), e:200 + Math.floor(Math.random()*100), p:450, l:1000, m:2000}[rar]; S.money += amt; save(); refreshMenu();
-    const c = $('#chestCv'), t0 = performance.now(); $('#bDaily2').disabled = true;
-    const an = now => { const k = (now - t0)/1200; if (!document.body.contains(c)) return; drawChest(c, Math.min(1, k), rar); if (k < 1) return requestAnimationFrame(an);
-      Snd.play(rar === 'l' || rar === 'm' ? 'hype' : 'buy'); const x = c.getContext('2d'); x.font = "400 44px 'Lilita One','Arial Black',sans-serif"; x.textAlign = 'center'; x.lineJoin = 'round'; x.strokeStyle = OUT; x.lineWidth = 10; x.strokeText('$' + amt, 160, 60); x.fillStyle = '#ffd23f'; x.fillText('$' + amt, 160, 60);
-      $('#bDaily2').textContent = RAR[rar].n + ' · +$' + amt; };
-    requestAnimationFrame(an); };
+    hideModal(true); chestReveal({rar, title:'Cofre diario', msg:'+$' + fmt(amt) + ' · vuelve mañana', amount:amt}); };
 };
 $('#bMiss').onclick = () => { Snd.init(); Snd.play('ui'); const ms = todaysMissions();
   showModal(`<div class="mh"><h2>Misiones</h2><button class="x" data-close>×</button></div><p class="note">Se renuevan cada día. Recompensa en dinero y XP.</p><div class="mlist">` + ms.map(m => { const v = Math.min(m.n, S.missions.prog[m.k]||0), d = S.missions.done[m.k]; return `<div class="mrow ${d?'done':''}"><span>${esc(m.t)}</span><em>${d ? '¡Hecha!' : '+$' + m.r}</em><div class="bar"><i style="width:${v/m.n*100}%"></i></div><small style="grid-column:1/-1;color:var(--dim)">${fmt(v)} / ${fmt(m.n)}</small></div>`; }).join('') + `</div><button class="play" data-close style="margin-top:14px;width:100%" onclick="">¡A JUGAR!</button>`);
@@ -3394,7 +3471,7 @@ function enterGame(){
 }
 $('#lStart').onclick = enterGame; $('#scrLoad').addEventListener('pointerdown', e => { if (!$('#lStart').classList.contains('hidden')) enterGame(); });
 boot();
-window.__ZB = {welcomeGate, phoneOpen, get CINE(){ return CINE; }, adminTry, Radio, openPhones, openRadio, Net, CO, coJoin, coHostStart, coLobby, transform, O, W, openGemShop, setMap, reroll, levelUp, props:propsChunk, solid, eachProp, get R(){return R}, get G(){return G}, get S(){return S}, joy, keys, newRun, get state(){return state}, choose, throwGrenade, gameOver, openWeaponChest};
+window.__ZB = {openArsenal, chestReveal, openWeaponChest, openShop, welcomeGate, phoneOpen, get CINE(){ return CINE; }, adminTry, Radio, openPhones, openRadio, Net, CO, coJoin, coHostStart, coLobby, transform, O, W, openGemShop, setMap, reroll, levelUp, props:propsChunk, solid, eachProp, get R(){return R}, get G(){return G}, get S(){return S}, joy, keys, newRun, get state(){return state}, choose, throwGrenade, gameOver, openWeaponChest};
 
 }
 </script>
