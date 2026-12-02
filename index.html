@@ -592,6 +592,9 @@ body{font-family:var(--cond)}
 .spot .vol{display:flex;align-items:center;gap:8px;margin:12px 6px 6px;font-size:14px}.spot .vol input{flex:1;accent-color:#1ed760}
 .spot .lst{text-align:left;margin-top:10px}.spot .lst button{display:flex;align-items:center;gap:10px;width:100%;padding:6px;border:0;border-radius:8px;background:none;color:#fff;text-align:left}
 .spot .lst button.cur{background:rgba(255,255,255,.08)}.spot .lst button.cur b{color:#1ed760}.spot .lst img{width:40px;height:40px;border-radius:4px;object-fit:cover}.spot .lst b{display:block;font:700 15px var(--cond)}.spot .lst small{font:600 12px var(--cond);color:#b3b3b3}
+
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px;border-radius:8px;background:#fff;color:#1f1f1f;border:0;font:700 17px var(--cond);margin-top:6px}
+.guestw{margin-top:14px;padding-top:12px;border-top:1px solid #2e2a3e;text-align:center}.guestw button{background:none;border:0;color:#a8a2c0;font:600 15px var(--cond);text-decoration:underline}.guestw small{display:block;margin-top:6px;font:500 13px/1.3 var(--cond);color:#ff8a9a}
 </style>
 </head>
 <body>
@@ -785,6 +788,7 @@ const Acc = {
     if (j && j.access_token) { this.username = username; this.setSes(j); await this.afterLogin(true); return 'ok'; }
     return 'confirm'; },
   async login(email, pass){ const j = await this.req('/auth/v1/token?grant_type=password', {method:'POST', body:{email, password:pass}}, false); this.username = ''; this.setSes(j); await this.afterLogin(false); },
+  google(){ location.href = SUPA.url.replace(/\/$/, '') + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.href.split('#')[0].split('?')[0]); },
   async recover(email){ await this.req('/auth/v1/recover', {method:'POST', body:{email, redirect_to:location.href.split('#')[0].split('?')[0]}}, false); },
   async afterLogin(isNew){
     const rows = await this.req('/rest/v1/profiles?id=eq.' + this.user.id + '&select=username,save,updated_at');
@@ -2363,10 +2367,12 @@ function renderCine(dt){
   const listening = typeof Radio !== 'undefined' && Radio.playing;
   if (U.phones && C.equipT > 0) { C.equipT = Math.max(0, C.equipT - dt*1.4); const e = C.equipT; U.phones.position.y = e*e*22; U.phones.scale.setScalar(1 + Math.sin(e*Math.PI)*.25); } else if (U.phones) { U.phones.position.y = 0; U.phones.scale.setScalar(1); }
   if (listening && !C.phoneM) { const ph = new THREE.Group(); addO(ph, BOX(1.2, 7.4, 3.8), '#15151c', .3); const scr = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 6.4), new THREE.MeshBasicMaterial({color:'#1ed760'})); scr.rotation.y = Math.PI/2; scr.position.x = .65; ph.add(scr); const dot = new THREE.Mesh(new THREE.CircleGeometry(1.1, 16), new THREE.MeshBasicMaterial({color:'#111'})); dot.rotation.y = Math.PI/2; dot.position.set(.7, 1.2, 0); ph.add(dot); ph.position.set(O(S.outfit).ex ? 16 : 12.6, 0, 0); ph.rotation.x = .3; (C.LA === 'R' ? U.armR : U.armL).add(ph); C.phoneM = ph; }
-  if (C.phoneM) C.phoneM.visible = !!listening;
+
   if (!C.arm0) C.arm0 = {l:U.armL.rotation.clone(), r:U.armR.rotation.clone()};
-  if (listening) { (C.LA === 'R' ? U.armR : U.armL).rotation.set(C.LP ? C.LP[0] : .4, C.LP ? C.LP[1] : -.8, C.LP ? C.LP[2] : .65); U.armR.rotation.z = C.LA === 'R' ? U.armR.rotation.z : -.9; U.gun.visible = false; U.head.rotation.set(Math.sin(t*7.5)*.06, .25, Math.sin(t*7.5)*.1 - .18); C.shootT = Math.max(C.shootT, .5); H.rotation.y += ((C.LY ?? -.75) - H.rotation.y)*Math.min(1, dt*3); }
-  else if (C.wasL) { U.head.rotation.set(0, 0, 0); U.armL.rotation.copy(C.arm0.l); U.armR.rotation.copy(C.arm0.r); U.gun.visible = true; }
+  C.lk = clamp((C.lk || 0) + (listening ? dt/1.2 : -dt/.8), 0, 1); const lk = C.lk*C.lk*(3 - 2*C.lk);
+  if (C.lk > 0) { const l0 = C.arm0.l, F = [.4, -.8, .65]; U.armL.rotation.set(l0.x + (F[0] - l0.x)*lk, l0.y + (F[1] - l0.y)*lk, l0.z + (F[2] - l0.z)*lk); U.armR.rotation.z = C.arm0.r.z + (-.9 - C.arm0.r.z)*lk; U.gun.visible = lk < .4; if (C.phoneM) { C.phoneM.visible = lk > .35; C.phoneM.scale.setScalar(.3 + .7*lk); } }
+  if (listening) { U.head.rotation.set(Math.sin(t*7.5)*.06, .25, Math.sin(t*7.5)*.1 - .18); C.shootT = Math.max(C.shootT, .5); H.rotation.y += ((C.LY ?? -.75) - H.rotation.y)*Math.min(1, dt*3); }
+  else if (C.lk <= 0 && C.wasL !== false) { U.head.rotation.set(0, 0, 0); U.armL.rotation.copy(C.arm0.l); U.armR.rotation.copy(C.arm0.r); U.gun.visible = true; if (C.phoneM) C.phoneM.visible = false; }
   if (!C.armL0) C.armL0 = 1; C.wasL = listening;
   C.shootT -= dt; U.fl.visible = false; U.gun.position.x += (12.8 - U.gun.position.x)*.25;
   if (C.shootT <= 0 && tgt) { C.shootT = .9 + Math.random()*1.2; U.fl.visible = true; U.gun.position.x = 9.5; Snd.play('tick');
@@ -2576,6 +2582,7 @@ function render3D(dt){
   else if (state === 'over') { R.camA += dt*.18; tilt = .75; dist = R.d*.55; lookY = 14; }
   else { let d = R.camA % (Math.PI*2); if (d > Math.PI) d -= Math.PI*2; if (d < -Math.PI) d += Math.PI*2; R.camA = d*(1 - Math.min(1, dt*3)); }
   if (R.intro > 0) { R.intro = Math.max(0, R.intro - dt*.55); const e = R.intro*R.intro; tilt += (1.35 - tilt)*e; dist += (1600 - dist)*e; }
+  if (g.phoneK > 0) { const e = g.phoneK*g.phoneK*(3 - 2*g.phoneK); tilt += (.36 - tilt)*e; dist *= 1 - .66*e; lookY += 22*e; let ta = Math.atan2(Math.cos(p.aim), Math.sin(p.aim)); R.camA = ta*e; }
   let tx = p.x, tz = p.y; const bIn = g.zs.find(z => z.type === 'boss' && z.intro > 0); if (bIn && g.mode !== 'demo') { tx += (bIn.x - p.x)*.7; tz += (bIn.y - p.y)*.7; dist *= .5; tilt = .5; lookY = 40; }
   R.tilt += (tilt - R.tilt)*Math.min(1, dt*3); R.dd += (dist - R.dd)*Math.min(1, dt*3);
   const hz = Math.cos(R.tilt)*R.dd;
@@ -2600,9 +2607,18 @@ function render3D(dt){
   u.torso.rotation.z = (moving ? -.08 : Math.sin(now*2)*.02) + (u.leanBase||0); u.head.position.y = 26.2 + (moving ? Math.abs(Math.sin(p.walk))*.8 : Math.sin(now*2)*.35); pl.position.y = moving ? Math.abs(Math.cos(p.walk))*1.2 : 0;
   if (g.dead) { pl.rotation.z = Math.min(Math.PI/2, (g.deadT||0)*6)*.95; pl.position.y = 4; }
   pl.visible = !(p.inv > 0 && Math.floor(now*20) % 2) || g.dead;
-  if (g.phone) { if (!u.arm0) u.arm0 = {l:u.armL.rotation.clone(), r:u.armR.rotation.clone()}; if (!u.phoneM) { const ph = new THREE.Group(); addO(ph, BOX(1.2, 7.4, 3.8), '#15151c', .3); const scr = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 6.4), new THREE.MeshBasicMaterial({color:'#1ed760'})); scr.rotation.y = Math.PI/2; scr.position.x = .65; ph.add(scr); ph.position.set(O(S.outfit).ex ? 16 : 12.6, 0, 0); ph.rotation.x = .3; u.armL.add(ph); u.phoneM = ph; }
-    u.phoneM.visible = true; u.gun.visible = false; u.armL.rotation.set(.4, -.8, .65); u.armR.rotation.z = -.9; u.head.rotation.set(Math.sin(now*7)*.05, .2, -.25); }
-  else if (u.phoneM && u.phoneM.visible) { u.phoneM.visible = false; u.gun.visible = true; u.head.rotation.set(0, 0, 0); if (u.arm0) { u.armL.rotation.copy(u.arm0.l); u.armR.rotation.copy(u.arm0.r); } }
+  g.phoneK = clamp((g.phoneK || 0) + (g.phone ? dt/1.1 : -dt/.7), 0, 1);
+  if (g.phoneK > 0 || g.phone) { if (!u.arm0) u.arm0 = {l:u.armL.rotation.clone(), r:u.armR.rotation.clone()};
+    if (!u.phoneM) { const ph = new THREE.Group(); addO(ph, BOX(1.2, 7.4, 3.8), '#15151c', .3); const scr = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 6.4), new THREE.MeshBasicMaterial({color:'#1ed760'})); scr.rotation.y = Math.PI/2; scr.position.x = .65; ph.add(scr); ph.position.set(O(S.outfit).ex ? 16 : 12.6, 0, 0); ph.rotation.x = .3; u.armL.add(ph); u.phoneM = ph; }
+    const k = g.phoneK, e = k*k*(3 - 2*k), a1 = clamp((k - .15)/.45, 0, 1), a2 = clamp((k - .5)/.5, 0, 1), e1 = a1*a1*(3 - 2*a1), e2 = a2*a2*(3 - 2*a2);
+    // 1) baja el brazo al bolsillo  2) saca el móvil  3) lo sube a la cara
+    const pocket = [-.2, -.2, -1.1], face = [.4, -.8, .65], l0 = u.arm0.l;
+    const mid = [l0.x + (pocket[0] - l0.x)*e1, l0.y + (pocket[1] - l0.y)*e1, l0.z + (pocket[2] - l0.z)*e1];
+    u.armL.rotation.set(mid[0] + (face[0] - mid[0])*e2, mid[1] + (face[1] - mid[1])*e2, mid[2] + (face[2] - mid[2])*e2);
+    u.armR.rotation.z = u.arm0.r.z + (-.9 - u.arm0.r.z)*e1; u.gun.visible = e1 < .5;
+    u.phoneM.visible = e1 > .55; u.phoneM.scale.setScalar(.4 + .6*e2 + .001);
+    u.head.rotation.set(Math.sin(now*7)*.05*e2, .2*e2, -.25*e2); }
+  if (!g.phone && g.phoneK <= 0 && u.phoneM && u.phoneM.visible !== false && u.arm0) { u.phoneM.visible = false; u.gun.visible = true; u.head.rotation.set(0, 0, 0); u.armL.rotation.copy(u.arm0.l); u.armR.rotation.copy(u.arm0.r); }
   if (u.tail) u.tail.rotation.x = Math.sin(now*(moving ? 12 : 4))*.4; if (u.wingL) { const f = Math.sin(now*(moving ? 9 : 3))*.25; u.wingL.rotation.x = .5 + f; u.wingR.rotation.x = -.5 - f; } if (u.arms2) u.arms2.forEach((a, i) => { a.rotation.z = .25 + Math.sin(now*6 + i*3)*.15 + (p.flash > 0 ? -.2 : 0); });
   if (g.coop) coRenderOthers(dt, now); else if (CO.others.size) coClearOthers();
   if (g.coop && p.down) { pl.rotation.z = 1.4; pl.position.y = 4; pl.visible = true; }
@@ -2947,7 +2963,7 @@ let onClose = null;
 let modalAt = 0;
 function showModal(html, close){ $('#mbox').innerHTML = html; if ($('#modal').classList.contains('hidden')) modalAt = performance.now(); $('#modal').classList.remove('hidden'); onClose = close || null; }
 function hideModal(silent){ if ($('#modal').classList.contains('hidden')) return; $('#modal').classList.add('hidden'); const f = onClose; onClose = null; if (f && !silent) f(); }
-$('#modal').addEventListener('click', e => { if (e.target.id === 'modal' && performance.now() - modalAt < 400) return; if (e.target.id === 'modal' || e.target.closest('[data-close]')) { Snd.play('ui'); hideModal(); } });
+$('#modal').addEventListener('click', e => { if ($('#modal').dataset.lock && !e.target.closest('button')) return; if (e.target.id === 'modal' && performance.now() - modalAt < 400) return; if (e.target.id === 'modal' || e.target.closest('[data-close]')) { Snd.play('ui'); hideModal(); } });
 $('#bChange').onclick = () => { Snd.init(); Snd.play('ui'); openArmory(); };
 $('#bMap').onclick = () => { Snd.init(); Snd.play('ui'); openMaps(); };
 let mapIdx = 0;
@@ -3088,7 +3104,7 @@ function openRadio(onEnd){
   draw();
 }
 $('#mRadio').onclick = () => { Snd.init(); openRadio(); };
-function phoneOpen(){ if (state !== 'play' || !G || G.dead) return openRadio(); const g = G; g.phone = true; g.phoneInv = g.p.inv; g.p.inv = 1e9; if (!g.coop) paused = true; joy.on = false; Snd.play('pick'); openRadio(() => { g.phone = false; g.p.inv = 1.2; if (!g.coop) paused = false; }); }
+function phoneOpen(){ if (state !== 'play' || !G || G.dead || G.phone) return state !== 'play' ? openRadio() : null; const g = G; g.phone = true; g.p.inv = 1e9; if (!g.coop) paused = true; joy.on = false; Snd.play('pick'); setTimeout(() => { if (G === g && g.phone) openRadio(() => { g.phone = false; setTimeout(() => { if (G === g) { g.p.inv = 1.2; if (!g.coop && !g.phone) paused = false; } }, 650); }); }, 1150); }
 $('#bRadio').addEventListener('pointerdown', e => { e.stopPropagation(); });
 $('#bRadio').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); Snd.init(); phoneOpen(); });
 $('#mGemBtn').onclick = () => { Snd.init(); Snd.play('ui'); openGemShop(); };
@@ -3335,15 +3351,30 @@ async function boot(){
   await wait(400); $('.lbar').classList.add('hidden'); $('#lStart').classList.remove('hidden'); $('#scrLoad').classList.add('ready');
 }
 let entered = false;
+function welcomeGate(done){
+  if (!Acc.on() || Acc.ses || localStorage.getItem('zomblast_guest_ok') === '1') return done();
+  const ggl = '<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+  showModal(`<div class="mh"><h2>Bienvenido</h2></div><p class="note">Crea tu cuenta o inicia sesión para que se guarden tus partidas, tus armas, tus skins y lo que te toque en los cofres, en cualquier móvil u ordenador.</p>
+    <button class="gbtn" id="wG">${ggl}<span>Continuar con Google</span></button>
+    <button class="cont" id="wMail" style="margin-top:10px">✉ ENTRAR CON CORREO »</button>
+    <button class="btn" id="wReg" style="width:100%;margin-top:8px">Crear cuenta nueva</button>
+    <div class="guestw"><button id="wGuest">Jugar sin cuenta</button><small>⚠️ No se guardará nada en la nube y puedes <b>perder todo tu progreso</b> si cambias de móvil o se borra el navegador.</small></div>`);
+  $('#modal').dataset.lock = '1';
+  const fin = () => { delete $('#modal').dataset.lock; hideModal(true); done(); };
+  $('#wG').onclick = () => { Snd.play('ui'); Acc.google(); };
+  $('#wMail').onclick = () => { Snd.play('ui'); delete $('#modal').dataset.lock; openAccount('login'); onClose = () => { if (Acc.ses) done(); else welcomeGate(done); }; };
+  $('#wReg').onclick = () => { Snd.play('ui'); delete $('#modal').dataset.lock; openAccount('register'); onClose = () => { if (Acc.ses) done(); else welcomeGate(done); }; };
+  $('#wGuest').onclick = () => { Snd.play('ui'); if (!$('#wGuest').dataset.arm) { $('#wGuest').dataset.arm = 1; $('#wGuest').textContent = '¿Seguro? Toca otra vez para jugar sin guardar'; return; } try { localStorage.setItem('zomblast_guest_ok', '1'); } catch(e) {} fin(); };
+}
 function enterGame(){
   if (entered) return; entered = true; if (CINE) CINE.go = 1; Snd.init(); Snd.play('start'); vib(30);
   clearInterval(tipT); $('#scrLoad').classList.add('out'); setTimeout(() => { $('#scrLoad').classList.add('hidden'); }, 650);
   if (R) R.intro = 1; Snd.mode = 'menu';
-  setTimeout(() => { $('#scrMenu').classList.remove('hidden'); refreshMenu(); }, 1100);
+  setTimeout(() => { $('#scrMenu').classList.remove('hidden'); refreshMenu(); setTimeout(() => { if (state === 'menu' && $('#modal').classList.contains('hidden')) welcomeGate(() => {}); }, 900); }, 1100);
 }
 $('#lStart').onclick = enterGame; $('#scrLoad').addEventListener('pointerdown', e => { if (!$('#lStart').classList.contains('hidden')) enterGame(); });
 boot();
-window.__ZB = {phoneOpen, get CINE(){ return CINE; }, adminTry, Radio, openPhones, openRadio, Net, CO, coJoin, coHostStart, coLobby, transform, O, W, openGemShop, setMap, reroll, levelUp, props:propsChunk, solid, eachProp, get R(){return R}, get G(){return G}, get S(){return S}, joy, keys, newRun, get state(){return state}, choose, throwGrenade, gameOver, openWeaponChest};
+window.__ZB = {welcomeGate, phoneOpen, get CINE(){ return CINE; }, adminTry, Radio, openPhones, openRadio, Net, CO, coJoin, coHostStart, coLobby, transform, O, W, openGemShop, setMap, reroll, levelUp, props:propsChunk, solid, eachProp, get R(){return R}, get G(){return G}, get S(){return S}, joy, keys, newRun, get state(){return state}, choose, throwGrenade, gameOver, openWeaponChest};
 
 }
 </script>
