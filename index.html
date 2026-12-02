@@ -590,6 +590,8 @@ body{font-family:var(--cond)}
 .spot .ctl{display:flex;justify-content:center;align-items:center;gap:22px}.spot .ctl button{background:none;border:0;color:#fff;font:400 26px sans-serif}
 .spot .ctl .pp{width:62px;height:62px;border-radius:50%;background:#1ed760;color:#000;font-size:24px;display:flex;align-items:center;justify-content:center}
 .spot .vol{display:flex;align-items:center;gap:8px;margin:12px 6px 6px;font-size:14px}.spot .vol input{flex:1;accent-color:#1ed760}
+.vsl{display:flex;align-items:center;gap:10px;margin:14px 4px 8px}.vsl button{width:40px;height:40px;flex:none;border-radius:50%;background:#2a2a2a;color:#fff;font:700 22px var(--cond);display:flex;align-items:center;justify-content:center}.vsl button:active{background:#1ed760;color:#000}
+.vtr{position:relative;flex:1;height:40px;touch-action:none;cursor:pointer}.vtr::before{content:"";position:absolute;left:0;right:0;top:17px;height:6px;border-radius:3px;background:#4a4a4a}.vtr i{position:absolute;left:0;top:17px;height:6px;border-radius:3px;background:#1ed760}.vtr b{position:absolute;top:10px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.5)}.vsl em{width:38px;font:700 13px var(--cond);font-style:normal;color:#b3b3b3;text-align:right}
 .spot .lst{text-align:left;margin-top:10px}.spot .lst button{display:flex;align-items:center;gap:10px;width:100%;padding:6px;border:0;border-radius:8px;background:none;color:#fff;text-align:left}
 .spot .lst button.cur{background:rgba(255,255,255,.08)}.spot .lst button.cur b{color:#1ed760}.spot .lst img{width:40px;height:40px;border-radius:4px;object-fit:cover}.spot .lst b{display:block;font:700 15px var(--cond)}.spot .lst small{font:600 12px var(--cond);color:#b3b3b3}
 
@@ -628,6 +630,7 @@ body{font-family:var(--cond)}
 .shopt{min-height:128px}.shopt b{font-size:24px}.shopt::after{content:"›";position:absolute;right:12px;bottom:6px;font:400 30px Anton,sans-serif;color:#b08aff}
 .shopt svg{right:30px;width:70px;height:70px;filter:drop-shadow(0 0 10px var(--c))}
 .rLock{margin:0 0 8px;padding:6px 10px;border-radius:8px;background:rgba(255,210,63,.12);border:1px solid #ffd23f;font:600 13px var(--cond);color:#ffd23f;text-align:center}.spot button[disabled]{opacity:.4}
+.aname{display:flex;align-items:center;gap:6px;padding:0;background:none;border:0;color:#fff;font:400 22px Anton,sans-serif;letter-spacing:.02em;text-align:left}.aname span{font-size:15px;opacity:.85}
 </style>
 </head>
 <body>
@@ -817,16 +820,19 @@ const Radio = {
     if (jump || (isFinite(a.duration) && Math.abs(a.currentTime - want) > 4)) { try { a.currentTime = want; } catch(e) {} }
     if (!this.playing) this._play(); },
   rd(){ const a = this.el; return [S.radio.tr || 0, this.playing ? 1 : 0, a ? Math.round(a.currentTime || 0) : 0, Date.now()]; },
-  get(){ if (!this.el) { this.el = new Audio(); this.el.preload = 'auto'; this.el.addEventListener('ended', () => this.next()); this.el.addEventListener('error', () => { this.playing = false; toast('Radio', 'No se pudo cargar la canción'); this.sync(); }); } return this.el; },
+  get(){ if (!this.el) { this.el = new Audio(); this.el.crossOrigin = 'anonymous'; this.el.preload = 'auto'; this.el.addEventListener('ended', () => this.next()); this.el.addEventListener('error', () => { this.playing = false; toast('Radio', 'No se pudo cargar la canción'); this.sync(); }); } return this.el; },
   load(i){ const n = TRACKS.length; S.radio.tr = ((i % n) + n) % n; const a = this.get(), tr = TRACKS[S.radio.tr]; if (!a.src.endsWith(tr.src)) a.src = tr.src; },
   play(){ if (this.lockMsg()) return; if (!this.own()) { toast('Necesitas unos cascos', 'Cómpralos en TIENDA → AURICULARES (desde $800)'); return; } this.load(S.radio.tr || 0); this._play(); },
-  _play(){ try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e) {} const a = this.get(); a.volume = S.radio.vol ?? .8;
+  // el volumen va por Web Audio: en iPhone el volumen del <audio> no se puede cambiar
+  route(){ const a = this.get(); try { Snd.init(); const ac = Snd.ac; if (ac && !this.g) { this.src = ac.createMediaElementSource(a); this.g = ac.createGain(); this.src.connect(this.g); this.g.connect(ac.destination); } if (ac && ac.state === 'suspended') ac.resume(); } catch(e) {} this.applyVol(); },
+  applyVol(){ const v = Math.max(0, Math.min(1, S.radio.vol ?? .8)); if (this.g) { this.g.gain.value = v; if (this.el) this.el.volume = 1; } else if (this.el) this.el.volume = v; },
+  _play(){ try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e) {} const a = this.get(); this.route();
     a.play().then(() => { this.playing = true; this.mini(); this.sync(); }).catch(() => { this.playing = false; this.sync(); }); },
   pause(){ if (this.el) this.el.pause(); this.playing = false; this.sync(); },
   toggle(){ if (this.lockMsg()) return; this.playing ? this.pause() : this.play(); },
   next(d=1){ if (this.guest()) return; const was = this.playing || d === 1; this.load((S.radio.tr || 0) + d); if (this.el) this.el.currentTime = 0; save(); if (was) this.play(); else this.sync(); },
   mini(){ try { const tr = TRACKS[S.radio.tr || 0], m = document.getElementById('rMini'); if (!m) return; m.querySelector('img').src = tr.img; m.querySelector('b').textContent = tr.t; m.querySelector('small').textContent = tr.a; m.classList.remove('hidden'); m.classList.add('show'); clearTimeout(this.mt); this.mt = setTimeout(() => m.classList.remove('show'), 4500); } catch(e) {} },
-  vol(v){ S.radio.vol = v; if (this.el) this.el.volume = v; save(); },
+  vol(v){ S.radio.vol = Math.max(0, Math.min(1, v)); this.applyVol(); clearTimeout(this.vt); this.vt = setTimeout(save, 400); },
   sync(){ try { Snd.apply(); } catch(e) {} try { const b = document.getElementById('bRadio'), m = document.getElementById('mRadio'); for (const x of [b, m]) if (x) { x.classList.toggle('on', this.playing); x.classList.toggle('hidden', x === b && !this.can()); } } catch(e) {} if (!this.can() && this.playing) this.pause(); try { if (CO.on && this.amDJ()) coSend(); } catch(e) {} },
 };
 /* ---------- CUENTAS: usuario + correo + contraseña, guardado en la nube (Supabase) ---------- */
@@ -858,8 +864,11 @@ const Acc = {
     if (rows && rows[0]) { this.username = rows[0].username; this.ses.username = this.username; this.store();
       const cloud = rows[0].save; if (cloud && typeof cloud === 'object' && Object.keys(cloud).length) { const keepSet = S.settings; loadFrom(cloud); S.settings = Object.assign(S.settings, keepSet); S.nick = this.username; try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e) {} }
       else { S.nick = this.username; await this.upload(); } }
-    else { const un = this.username || (this.user.meta && this.user.meta.username) || ('Jugador' + Math.floor(1000 + Math.random()*9000)); this.username = un; this.ses.username = un; this.store(); S.nick = un;
-      await this.req('/rest/v1/profiles', {method:'POST', headers:{Prefer:'return=minimal'}, body:{id:this.user.id, username:un, save:S, updated_at:new Date().toISOString()}}); }
+    else { let un = this.username || (this.user.meta && this.user.meta.username) || '', auto = !un;
+      for (let t=0; t<5; t++) { if (!un || t > 0) un = 'Superviviente' + Math.floor(100 + Math.random()*900);
+        try { await this.req('/rest/v1/profiles', {method:'POST', headers:{Prefer:'return=minimal'}, body:{id:this.user.id, username:un, save:Object.assign({}, S, {nick:un}), updated_at:new Date().toISOString()}}); break; }
+        catch(e) { if (!(e.code === '23505' || /duplicate|unique/i.test(e.message || '')) || t === 4) throw e; auto = true; } }
+      this.username = un; this.ses.username = un; this.store(); S.nick = un; if (auto) this.needName = true; }
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e) {}
     try { refreshMenu(); } catch(e) {}
   },
@@ -868,12 +877,19 @@ const Acc = {
     this.busy = false; },
   dirty(){ if (!this.ses || !this.on()) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.upload(), 2500); },
   logout(silent){ const s = this.ses; this.ses = null; this.user = null; this.username = ''; this.store(); if (s && !silent) { try { fetch(SUPA.url.replace(/\/$/, '') + '/auth/v1/logout', {method:'POST', headers:{apikey:SUPA.key, Authorization:'Bearer ' + s.access_token}}); } catch(e) {} } },
+  async rename(name){ name = String(name || '').trim();
+    if (!/^[A-Za-z0-9_ñÑ.]{3,16}$/.test(name)) throw new Error('El nombre debe tener de 3 a 16 letras, números, _ o .');
+    if (name.toLowerCase() !== (this.username || '').toLowerCase() && !(await this.libre(name))) throw new Error('Ese nombre ya lo tiene otro jugador');
+    if (!(await this.fresh())) throw new Error('Vuelve a iniciar sesión');
+    try { await this.req('/rest/v1/profiles?id=eq.' + this.user.id, {method:'PATCH', headers:{Prefer:'return=minimal'}, body:{username:name}}); }
+    catch(e) { if (e.code === '23505' || /duplicate|unique/i.test(e.message || '')) throw new Error('Ese nombre ya lo tiene otro jugador'); throw e; }
+    this.username = name; this.ses.username = name; this.store(); S.nick = name; this.needName = false; save(); },
   async boot(){ if (!this.on()) return; this.load();
     // vuelta desde el correo de confirmación / recuperación
     const h = location.hash; if (/access_token=/.test(h)) { const q = new URLSearchParams(h.slice(1)); history.replaceState(null, '', location.pathname + location.search);
       try { const at = q.get('access_token'), rt = q.get('refresh_token'), u = await (await fetch(SUPA.url.replace(/\/$/, '') + '/auth/v1/user', {headers:{apikey:SUPA.key, Authorization:'Bearer ' + at}})).json();
         this.setSes({access_token:at, refresh_token:rt, expires_in:+q.get('expires_in') || 3600, user:u}); await this.afterLogin(false);
-        if (q.get('type') === 'recovery') setTimeout(() => openAccount('newpass'), 1500); else setTimeout(() => toast('¡Cuenta confirmada!', 'Bienvenido, ' + this.username), 1500); } catch(e) {} return; }
+        if (q.get('type') === 'recovery') setTimeout(() => openAccount('newpass'), 1500); else if (this.needName) setTimeout(() => openAccount('name'), 1200); else setTimeout(() => toast('¡Hola, ' + this.username + '!', 'Tu progreso está guardado en la nube'), 1500); } catch(e) {} return; }
     if (this.ses && await this.fresh()) { try { await this.afterLogin(false); } catch(e) {} } },
 };
 load();
@@ -3230,11 +3246,16 @@ function openRadio(onEnd){
         <h3>${esc(tr.t)}</h3><div class="art">${esc(tr.a)}</div>
         <div class="bar"><i id="rBar"></i></div><div class="tm"><span id="rCur">0:00</span><span id="rDur">0:00</span></div>
         <div class="ctl"><button id="rPrev" ${dis}>⏮</button><button class="pp" id="rPP" ${dis}>${Radio.playing ? '❚❚' : '▶'}</button><button id="rNext" ${dis}>⏭</button></div>
-        <div class="vol">🔈<input type="range" id="rVol" min="0" max="1" step=".05" value="${S.radio.vol ?? .8}">🔊</div>
+        <div class="vsl"><button id="rVd">−</button><div class="vtr" id="rVol"><i></i><b></b></div><button id="rVu">+</button><em id="rVp"></em></div>
         <div class="lst">${TRACKS.map((t, i) => `<button data-tr="${i}" ${dis} class="${i === (S.radio.tr||0) ? 'cur' : ''}"><img src="${t.img}" alt=""><span><b>${esc(t.t)}</b><small>${esc(t.a)}</small></span></button>`).join('')}</div>
       </div></div>`, onEnd);
     $('#rPP').onclick = () => { Radio.toggle(); setTimeout(draw, 700); }; $('#rNext').onclick = () => { Radio.next(1); setTimeout(draw, 700); }; $('#rPrev').onclick = () => { Radio.next(-1); setTimeout(draw, 700); };
-    $('#rVol').oninput = e => Radio.vol(+e.target.value);
+    { const tr = $('#rVol'), show = () => { const v = S.radio.vol ?? .8; tr.querySelector('i').style.width = v*100 + '%'; tr.querySelector('b').style.left = v*100 + '%'; $('#rVp').textContent = Math.round(v*100) + '%'; };
+      const at = e => { const r = tr.getBoundingClientRect(); Radio.vol(Math.round((e.clientX - r.left)/r.width*20)/20); show(); };
+      tr.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { tr.setPointerCapture(e.pointerId); } catch(_) {} tr.dragging = true; at(e); });
+      tr.addEventListener('pointermove', e => { if (tr.dragging) { e.preventDefault(); at(e); } });
+      const end = () => { tr.dragging = false; }; tr.addEventListener('pointerup', end); tr.addEventListener('pointercancel', end);
+      $('#rVd').onclick = () => { Radio.vol((S.radio.vol ?? .8) - .1); show(); }; $('#rVu').onclick = () => { Radio.vol((S.radio.vol ?? .8) + .1); show(); }; show(); }
     $('#mbox').querySelectorAll('[data-tr]').forEach(b => b.onclick = () => { Radio.load(+b.dataset.tr); if (Radio.el) Radio.el.currentTime = 0; save(); Radio.play(); setTimeout(draw, 700); });
     const upd = () => { const bar = $('#rBar'); if (!bar) return; const a = Radio.el; if (a) { bar.style.width = (a.duration ? a.currentTime/a.duration*100 : 0) + '%'; $('#rCur').textContent = fm(a.currentTime); $('#rDur').textContent = fm(a.duration); } requestAnimationFrame(upd); }; upd(); };
   draw();
@@ -3337,7 +3358,7 @@ function openAccount(view){
   const head = t => `<div class="mh"><h2>${t}</h2><button class="x" data-close>×</button></div>`;
   const field = (id, ph, type='text', extra='') => `<input id="${id}" class="ainp" type="${type}" placeholder="${ph}" autocomplete="${extra}">`;
   let html = '';
-  if (v === 'me') html = head('Tu cuenta') + `<div class="acard"><canvas id="aAv" width="96" height="96"></canvas><div><b>${esc(Acc.username)}</b><small>${esc(Acc.user.email || '')}</small><small>Nivel ${S.lvl} · ${fmt(S.money)} $ · ${S.gems || 0} 💎</small></div></div>
+  if (v === 'me') html = head('Tu cuenta') + `<div class="acard"><canvas id="aAv" width="96" height="96"></canvas><div><button class="aname" id="aName">${esc(Acc.username)} <span>✏️</span></button><small>${esc(Acc.user.email || '')}</small><small>Nivel ${S.lvl} · ${fmt(S.money)} $ · ${S.gems || 0} 💎</small></div></div>
     <p class="note">☁️ Tu progreso se guarda en la nube solo: partidas, monedas, gemas, armas, skins, cofres y logros. Entra con tu correo en cualquier móvil u ordenador y lo tendrás todo.${Acc.lastUp ? '<br>Último guardado: ' + new Date(Acc.lastUp).toLocaleTimeString() : ''}${Acc.err ? '<br><span style="color:#ff6a7a">' + esc(Acc.err) + '</span>' : ''}</p>
     <div class="row2"><button class="btn cy" id="aSync">Guardar ahora</button><button class="btn" id="aRank">Mis récords</button></div><button class="btn" id="aOut" style="width:100%;margin-top:10px">Cerrar sesión</button>`;
   else if (v === 'login') html = head('Iniciar sesión') + `<p class="note">Entra para guardar tus partidas y lo que te toque en los cofres.</p>${field('aMail', 'Correo', 'email', 'email')}${field('aPass', 'Contraseña', 'password', 'current-password')}
@@ -3345,6 +3366,8 @@ function openAccount(view){
   else if (v === 'register') html = head('Crear cuenta') + `<p class="note">Elige tu nombre de usuario: es el que verán tus amigos y el ranking.</p>${field('aUser', 'Nombre de usuario (3-16)', 'text', 'username')}${field('aMail', 'Correo', 'email', 'email')}${field('aPass', 'Contraseña (mínimo 6)', 'password', 'new-password')}${field('aPass2', 'Repite la contraseña', 'password', 'new-password')}
     <p class="note" style="font-size:13px">Tu progreso actual como invitado pasa a tu cuenta.</p><button class="cont" id="aGo">CREAR CUENTA »</button><div class="alinks"><button id="aToLog">Ya tengo cuenta</button></div>`;
   else if (v === 'recover') html = head('Recuperar contraseña') + `<p class="note">Te mandamos un correo con un enlace para poner una contraseña nueva.</p>${field('aMail', 'Correo', 'email', 'email')}<button class="cont" id="aGo">ENVIAR CORREO »</button><div class="alinks"><button id="aToLog">Volver</button></div>`;
+  else if (v === 'name') html = head('Tu nombre de jugador') + `<p class="note">Este es el nombre que verán tus amigos en el grupo y en el ranking. Puedes cambiarlo cuando quieras tocando tu nombre.</p>${field('aUser', 'Nombre de usuario (3-16)', 'text', 'username')}
+    <button class="cont" id="aGo">GUARDAR NOMBRE »</button><div class="alinks"><button id="aKeep">Dejar «${esc(Acc.username)}»</button></div>`;
   else if (v === 'newpass') html = head('Contraseña nueva') + `${field('aPass', 'Contraseña nueva (mínimo 6)', 'password', 'new-password')}<button class="cont" id="aGo">GUARDAR »</button>`;
   showModal(html + '<p class="note" id="aMsg" style="min-height:18px;color:#ff8a9a"></p>');
   const msg = t => { $('#aMsg').textContent = t || ''; }, val = id => (($('#' + id) || {}).value || '').trim();
@@ -3353,7 +3376,8 @@ function openAccount(view){
   link('aToReg', 'register'); link('aToRec', 'recover'); link('aToLog', 'login');
   const gb = $('#aGuest'); if (gb) gb.onclick = () => { hideModal(); };
   const busy = (on, t) => { const b = $('#aGo'); if (b) { b.disabled = on; if (t) b.textContent = t; } };
-  if (v === 'me') { try { headThumb($('#aAv'), O(S.outfit)); } catch(e) {}
+  if (v === 'name') { $('#aUser').value = Acc.username; setTimeout(() => { try { $('#aUser').focus(); $('#aUser').select(); } catch(e) {} }, 300); $('#aKeep').onclick = () => { Acc.needName = false; Snd.play('ui'); hideModal(); toast('¡Hola, ' + Acc.username + '!', 'Puedes cambiar tu nombre tocándolo'); }; }
+  if (v === 'me') { try { headThumb($('#aAv'), O(S.outfit)); } catch(e) {} $('#aName').onclick = () => { Snd.play('ui'); openAccount('name'); };
     $('#aSync').onclick = async () => { $('#aSync').disabled = true; await Acc.upload(); toast(Acc.err ? 'No se pudo guardar' : 'Guardado en la nube', Acc.err || 'Todo tu progreso está a salvo'); openAccount('me'); };
     $('#aRank').onclick = () => openBoard('mine'); $('#aOut').onclick = () => { Acc.logout(); toast('Sesión cerrada', 'Tu progreso sigue en la nube'); refreshMenu(); openAccount('login'); }; }
   const go = $('#aGo'); if (!go) return;
@@ -3365,8 +3389,9 @@ function openAccount(view){
         if (r === 'ok') { Snd.play('lvl'); toast('¡Cuenta creada!', 'Bienvenido, ' + Acc.username); openAccount('me'); }
         else { showModal(head('Revisa tu correo') + `<p class="note">Te hemos enviado un correo a <b>${esc(val('aMail'))}</b>. Pulsa el enlace para confirmar tu cuenta y vuelve aquí a iniciar sesión.</p><button class="cont" id="aOk">VALE</button>`); $('#aOk').onclick = () => openAccount('login'); } }
       else if (v === 'recover') { if (!val('aMail')) return msg('Escribe tu correo'); busy(true, 'ENVIANDO…'); await Acc.recover(val('aMail')); toast('Correo enviado', 'Mira tu bandeja de entrada'); openAccount('login'); }
+      else if (v === 'name') { busy(true, 'GUARDANDO…'); await Acc.rename(val('aUser')); refreshMenu(); Snd.play('lvl'); toast('¡Nombre cambiado!', 'Ahora eres ' + Acc.username); openAccount('me'); }
       else if (v === 'newpass') { if (val('aPass').length < 6) return msg('Mínimo 6 caracteres'); busy(true); await Acc.req('/auth/v1/user', {method:'PUT', body:{password:val('aPass')}}); toast('Contraseña cambiada', 'Ya puedes usarla'); openAccount('me'); }
-    } catch(e) { busy(false, v === 'login' ? 'ENTRAR »' : v === 'register' ? 'CREAR CUENTA »' : 'REINTENTAR »');
+    } catch(e) { busy(false, v === 'login' ? 'ENTRAR »' : v === 'register' ? 'CREAR CUENTA »' : v === 'name' ? 'GUARDAR NOMBRE »' : 'REINTENTAR »');
       const m = String(e.message || ''); msg(/Invalid login/i.test(m) ? 'Correo o contraseña incorrectos' : /not confirmed/i.test(m) ? 'Confirma tu cuenta con el enlace que te mandamos por correo' : /already registered|already been registered/i.test(m) ? 'Ese correo ya tiene cuenta: inicia sesión' : /rate limit/i.test(m) ? 'Demasiados intentos, espera un poco' : /duplicate|unique/i.test(m) ? 'Ese nombre de usuario ya está cogido' : m); }
   };
 }
@@ -3496,7 +3521,7 @@ function enterGame(){
 }
 $('#lStart').onclick = enterGame; $('#scrLoad').addEventListener('pointerdown', e => { if (!$('#lStart').classList.contains('hidden')) enterGame(); });
 boot();
-window.__ZB = {openArsenal, chestReveal, openWeaponChest, openShop, welcomeGate, phoneOpen, get CINE(){ return CINE; }, adminTry, Radio, openPhones, openRadio, Net, CO, coJoin, coHostStart, coLobby, transform, O, W, openGemShop, setMap, reroll, levelUp, props:propsChunk, solid, eachProp, get R(){return R}, get G(){return G}, get S(){return S}, joy, keys, newRun, get state(){return state}, choose, throwGrenade, gameOver, openWeaponChest};
+window.__ZB = {Acc, openAccount, openArsenal, chestReveal, openWeaponChest, openShop, welcomeGate, phoneOpen, get CINE(){ return CINE; }, adminTry, Radio, openPhones, openRadio, Net, CO, coJoin, coHostStart, coLobby, transform, O, W, openGemShop, setMap, reroll, levelUp, props:propsChunk, solid, eachProp, get R(){return R}, get G(){return G}, get S(){return S}, joy, keys, newRun, get state(){return state}, choose, throwGrenade, gameOver, openWeaponChest};
 
 }
 </script>
