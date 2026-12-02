@@ -637,7 +637,7 @@ body{font-family:var(--cond)}
     <div class="ltip"><span>CONSEJO</span><em id="lTip">Los zombis explosivos también dañan a otros zombis.</em></div>
     <button id="lStart" class="hidden"><span>TOCA PARA EMPEZAR</span><small>o pulsa cualquier tecla</small></button>
   </div>
-  <div class="lver">v4.0 · Gratis en tu navegador</div>
+  <div class="lver">v4.3 · Radio Flores · Gratis en tu navegador</div>
 </section>
 
 <section id="scrMenu" class="screen menu hidden">
@@ -754,14 +754,14 @@ const Radio = {
   can(){ return !!(S.acc && S.acc.eq && S.acc.eq !== 'none'); },
   get(){ if (!this.el) { this.el = new Audio(); this.el.preload = 'auto'; this.el.addEventListener('ended', () => this.next()); this.el.addEventListener('error', () => { this.playing = false; toast('Radio', 'No se pudo cargar la canción'); this.sync(); }); } return this.el; },
   load(i){ const n = TRACKS.length; S.radio.tr = ((i % n) + n) % n; const a = this.get(), tr = TRACKS[S.radio.tr]; if (!a.src.endsWith(tr.src)) a.src = tr.src; },
-  play(){ if (!this.can()) { toast('Necesitas unos cascos', 'Cómpralos en TIENDA → AURICULARES'); return; } this.load(S.radio.tr || 0); const a = this.get(); a.volume = S.radio.vol ?? .8;
+  play(){ try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e) {} if (!this.can()) { toast('Necesitas unos cascos', 'Cómpralos en TIENDA → AURICULARES'); return; } this.load(S.radio.tr || 0); const a = this.get(); a.volume = S.radio.vol ?? .8;
     a.play().then(() => { this.playing = true; this.mini(); this.sync(); }).catch(() => { this.playing = false; this.sync(); }); },
   pause(){ if (this.el) this.el.pause(); this.playing = false; this.sync(); },
   toggle(){ this.playing ? this.pause() : this.play(); },
   next(d=1){ const was = this.playing || d === 1; this.load((S.radio.tr || 0) + d); if (this.el) this.el.currentTime = 0; save(); if (was) this.play(); else this.sync(); },
   mini(){ try { const tr = TRACKS[S.radio.tr || 0], m = document.getElementById('rMini'); if (!m) return; m.querySelector('img').src = tr.img; m.querySelector('b').textContent = tr.t; m.querySelector('small').textContent = tr.a; m.classList.remove('hidden'); m.classList.add('show'); clearTimeout(this.mt); this.mt = setTimeout(() => m.classList.remove('show'), 4500); } catch(e) {} },
   vol(v){ S.radio.vol = v; if (this.el) this.el.volume = v; save(); },
-  sync(){ try { Snd.apply(); } catch(e) {} try { const b = document.getElementById('bRadio'), m = document.getElementById('mRadio'); for (const x of [b, m]) if (x) { x.classList.toggle('on', this.playing); x.classList.toggle('hidden', !this.can()); } } catch(e) {} if (!this.can() && this.playing) this.pause(); },
+  sync(){ try { Snd.apply(); } catch(e) {} try { const b = document.getElementById('bRadio'), m = document.getElementById('mRadio'); for (const x of [b, m]) if (x) { x.classList.toggle('on', this.playing); x.classList.toggle('hidden', x === b && !this.can()); } } catch(e) {} if (!this.can() && this.playing) this.pause(); },
 };
 /* ---------- CUENTAS: usuario + correo + contraseña, guardado en la nube (Supabase) ---------- */
 const SUPA = window.ZB_SUPA || {url:'', key:''};   // ← Project URL y clave "anon public" de Supabase
@@ -3045,7 +3045,7 @@ function openLegChest(){
 $('#bShop').onclick = () => { Snd.init(); openShop(); };
 function openPhones(){
   const own = S.acc.own;
-  showModal(`<div class="mh"><h2>Auriculares</h2><button class="x" data-close>×</button></div><p class="note">Con unos auriculares puestos se desbloquea la <b>RADIO</b> 🎧 y puedes jugar escuchando música. Se ven en tu personaje, con cualquier skin.</p>
+  showModal(`<div class="mh"><h2>Auriculares</h2><button class="x" data-close>×</button></div><p class="note">${Radio.can() ? '' : '<b style="color:#1ed760">🎧 Para escuchar Radio Flores ponte unos auriculares.</b><br>'}Con unos auriculares puestos se desbloquea la <b>RADIO</b> 🎧 y puedes jugar escuchando música. Se ven en tu personaje, con cualquier skin.</p>
     <div id="phL">${PHONES.map(P => { const has = own.includes(P.id), eq = S.acc.eq === P.id, lock = !P.gem && S.lvl < (P.lvl || 1), rc = RAR[P.r].col;
       const btn = eq ? '<button class="btn" data-unq="1">Quitar</button>' : has ? `<button class="btn cy" data-peq="${P.id}">Ponerme</button>` : lock ? `<button class="btn" disabled>🔒 Nivel ${P.lvl}</button>` : P.gem ? `<button class="btn pri" data-pbuy="${P.id}" ${(S.gems||0) < P.gem ? 'disabled' : ''}>${P.gem} 💎</button>` : `<button class="btn pri" data-pbuy="${P.id}" ${S.money < P.price ? 'disabled' : ''}>$${fmt(P.price)}</button>`;
       return `<div class="gitem" style="box-shadow:0 0 0 2px ${rc},0 0 14px ${rc}55"><canvas data-ph="${P.id}" width="240" height="200"></canvas><div><span class="ur" style="background:${rc}">${RAR[P.r].n}${P.gem ? ' · Exclusivo' : ''}</span><b>${esc(P.name)}</b><p>${esc(P.desc)}</p>${btn}</div></div>`; }).join('')}</div>`);
