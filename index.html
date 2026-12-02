@@ -3494,6 +3494,7 @@ function openSettings(){
     <div class="set" style="flex-direction:column;align-items:stretch"><label for="nick">Tu nombre</label><input class="t" id="nick" maxlength="16" value="${esc(S.nick)}"></div>
     <div class="set"><span>Conexión</span><span style="color:var(--dim)">${Net.mode==='claude'?'Claude (online)':Net.mode==='server'?'Servidor (online)':'Local'}</span></div>
     <div class="set"><span>Código</span><span style="display:flex;gap:6px"><input id="sAdm" class="ainp" style="margin:0;width:150px;padding:6px 10px;font-size:14px" placeholder="${S.admin ? 'ADMIN ✓' : 'Introduce código'}"><button class="btn" id="bAdm">OK</button></span></div>
+    ${S.admin ? `<div class="set"><span>Modo admin activo<br><small style="color:var(--dim)">Quitarlo te deja con $5.000 y 0 gemas, pero conservas todas tus armas, skins, cascos y niveles</small></span><button class="btn" id="bAdmOff">Quitar admin</button></div>` : ''}
     <div class="set"><span>Borrar todo el progreso</span><button class="btn" id="bReset">Borrar</button></div>
     <button class="btn hidden" id="bReload" style="width:100%;margin-top:10px">Reiniciar para aplicar</button>`);
   $('#oSeg').querySelectorAll('button').forEach(b => b.onclick = () => { setOrient(b.dataset.o); $('#oSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
@@ -3504,6 +3505,8 @@ function openSettings(){
   $('#mbox').querySelectorAll('.rng').forEach(r => r.oninput = () => { S.settings[r.dataset.v] = r.value/100; Snd.apply(); save(); });
   $('#bReload').onclick = () => location.reload();
   const ni = $('#nick'); ni.onchange = ni.onblur = () => { const v = cleanNick(ni.value); if (v.length >= 2) { S.nick = v; save(); refreshMenu(); } ni.value = S.nick; };
+  { const bo = $('#bAdmOff'); if (bo) bo.onclick = () => { if (!bo.dataset.arm) { bo.dataset.arm = 1; bo.textContent = '¿Seguro? Toca otra vez'; return; }
+    S.admin = 0; S.adminH = ''; S.money = 5000; S.gems = 0; save(); try { Acc.upload(); } catch(e) {} refreshMenu(); Snd.play('ui'); toast('Modo admin quitado', 'Conservas tus armas, skins y niveles'); openSettings(); }; }
   $('#sAdm').onkeydown = e => e.stopPropagation(); $('#bAdm').onclick = async () => { const ok = await adminTry($('#sAdm').value); if (ok) { Snd.play('hype'); toast('Modo ADMIN', 'Dinero y gemas infinitos ∞'); refreshMenu(); } else { Snd.play('err'); toast('Código incorrecto', ''); } $('#sAdm').value = ''; };
   let arm = false; $('#bReset').onclick = e => { if (!arm) { arm = true; e.target.textContent = '¿Seguro? Toca otra vez'; return; } try { localStorage.removeItem(SAVE_KEY); } catch(x){} const uid = S.uid; load(); S.uid = uid; save(); hideModal(); refreshMenu(); toast('Progreso borrado', 'Empiezas de cero'); };
 }
