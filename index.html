@@ -991,10 +991,10 @@ const WEAPONS = [
   {id:'cohetes',name:'Lanzacohetes',r:'l',lvl:16,price:8500,dmg:70,rate:.9,n:1,spread:0,spd:520,range:480,pierce:0,kind:'rocket',aoe:90},
   {id:'minigun',name:'Minigun dorada',r:'m',lvl:22,price:16000,dmg:11,rate:24,n:1,spread:.12,spd:900,range:430,pierce:1,kind:'minigun'},
   {id:'plasma',name:'Cañón de plasma',r:'m',lvl:26,price:24000,dmg:45,rate:3.5,n:3,spread:.2,spd:900,range:520,pierce:99,kind:'plasma'},
-  {id:'u_tormenta',name:'Tormenta Infernal',r:'u',lvl:999,price:0,gem:20,dmg:22,rate:30,n:2,spread:.12,spd:1000,range:470,pierce:3,kind:'minigun',desc:'Minigun doble que lo arrasa todo'},
-  {id:'u_juicio',name:'Rayo del Juicio',r:'u',lvl:999,price:0,gem:25,dmg:320,rate:1.8,n:1,spread:0,spd:1800,range:720,pierce:99,kind:'sniper',desc:'Atraviesa la horda entera de un disparo'},
-  {id:'u_estelar',name:'Aniquilador Estelar',r:'u',lvl:999,price:0,gem:30,dmg:75,rate:4.5,n:5,spread:.3,spd:1000,range:560,pierce:99,kind:'plasma',desc:'5 orbes de plasma que lo atraviesan todo'},
-  {id:'u_apocalipsis',name:'Devastador',r:'u',lvl:999,price:0,gem:35,dmg:150,rate:1.7,n:3,spread:.22,spd:620,range:520,pierce:0,kind:'rocket',aoe:140,desc:'3 cohetes gigantes por disparo'},
+  {id:'u_tormenta',name:'Tormenta Infernal',r:'u',lvl:999,price:0,gem:20,dmg:9,rate:24,n:2,spread:.12,spd:1000,range:470,pierce:2,kind:'minigun',desc:'Minigun doble de cadencia brutal'},
+  {id:'u_juicio',name:'Rayo del Juicio',r:'u',lvl:999,price:0,gem:25,dmg:180,rate:1.4,n:1,spread:0,spd:1800,range:720,pierce:99,kind:'sniper',desc:'Atraviesa la horda entera de un disparo'},
+  {id:'u_estelar',name:'Aniquilador Estelar',r:'u',lvl:999,price:0,gem:30,dmg:36,rate:3.6,n:4,spread:.28,spd:1000,range:540,pierce:99,kind:'plasma',desc:'4 orbes de plasma que lo atraviesan todo'},
+  {id:'u_apocalipsis',name:'Devastador',r:'u',lvl:999,price:0,gem:35,dmg:105,rate:1.3,n:2,spread:.2,spd:620,range:520,pierce:0,kind:'rocket',aoe:130,desc:'2 cohetes gigantes por disparo'},
 ];
 const OUTFITS = [
   {id:'superv',name:'Superviviente',r:'c',lvl:1,price:0,shirt:'#5d86b8',skin:'#ffcf9e',hat:'cap',hatCol:'#e04b4b',b:{},desc:'El de siempre'},
@@ -1007,11 +1007,11 @@ const OUTFITS = [
   {id:'cowboy',name:'Cowboy dorado',r:'l',lvl:14,price:5500,shirt:'#b07a3a',skin:'#e0a874',hat:'cowboy',hatCol:'#ffc93d',b:{coin:.2},desc:'+20% dinero'},
   {id:'reyz',name:'Rey Zombi',r:'m',lvl:20,price:11000,shirt:'#5a2a8a',skin:'#8fd46f',hat:'crown',hatCol:'#ffd23f',b:{coin:.25,dmg:.1},desc:'+25% dinero, +10% daño'},
   {id:'cyborg',name:'Cyborg',r:'m',lvl:24,price:14000,shirt:'#3a4a5c',skin:'#c0c8d8',hat:'visor',hatCol:'#ff3d5a',b:{rate:.15,hp:20},desc:'+15% cadencia, +20 vida'},
-  {id:'x_mutante',name:'Cambiaformas',r:'u',lvl:999,price:0,gem:25,ex:1,shirt:'#ff7a1a',skin:'#f0b888',hat:'ex',hatCol:'#1a2a5a',b:{hp:60,dmg:.15},desc:'Amuleto mutante: pulsa TRANSFORMAR (T) para convertirte en Golem de Chatarra o Bestia Sombra · +60 vida, +15% daño'},
-  {id:'x_meca',name:'Meca-Titán',r:'u',lvl:999,price:0,gem:15,ex:1,shirt:'#3a4458',skin:'#c8d0dc',hat:'ex',hatCol:'#c8d0dc',b:{hp:150,armor:.2,rate:.15},desc:'Armadura robótica de 4 brazos · +150 vida, -20% daño recibido, +15% cadencia'},
-  {id:'x_oni',name:'Samurái Oni',r:'u',lvl:999,price:0,gem:18,ex:1,shirt:'#8a1a24',skin:'#d9a070',hat:'ex',hatCol:'#1a1420',b:{hp:80,dmg:.3,spd:.15},desc:'Kabuto, máscara de demonio y katana · +80 vida, +30% daño, +15% velocidad'},
-  {id:'x_lobo',name:'Lobo Astral',r:'u',lvl:999,price:0,gem:22,ex:1,shirt:'#241e50',skin:'#5a4ac8',hat:'ex',hatCol:'#6a5ad8',b:{hp:120,spd:.25,magnet:1,coin:.3},desc:'Guerrero lobo con capa estelar · +120 vida, +25% velocidad, +30% dinero'},
-  {id:'x_dragon',name:'Rey Dragón',r:'u',lvl:999,price:0,gem:30,ex:1,shirt:'#1e5a3a',skin:'#2a8a4a',hat:'ex',hatCol:'#2a8a4a',b:{hp:220,dmg:.35,armor:.25,rate:.2},desc:'Caballero dragón con alas y cola · +220 vida, +35% daño, -25% daño recibido, +20% cadencia'},
+  {id:'x_mutante',name:'Cambiaformas',r:'u',lvl:999,price:0,gem:25,ex:1,shirt:'#ff7a1a',skin:'#f0b888',hat:'ex',hatCol:'#1a2a5a',b:{hp:50,dmg:.1},desc:'Amuleto mutante: pulsa TRANSFORMAR (T) para convertirte en Golem de Chatarra o Bestia Sombra · +50 vida, +10% daño'},
+  {id:'x_meca',name:'Meca-Titán',r:'u',lvl:999,price:0,gem:15,ex:1,shirt:'#3a4458',skin:'#c8d0dc',hat:'ex',hatCol:'#c8d0dc',b:{hp:110,armor:.15,rate:.1},desc:'Armadura robótica de 4 brazos · +110 vida, -15% daño recibido, +10% cadencia'},
+  {id:'x_oni',name:'Samurái Oni',r:'u',lvl:999,price:0,gem:18,ex:1,shirt:'#8a1a24',skin:'#d9a070',hat:'ex',hatCol:'#1a1420',b:{hp:60,dmg:.2,spd:.12},desc:'Kabuto, máscara de demonio y katana · +60 vida, +20% daño, +12% velocidad'},
+  {id:'x_lobo',name:'Lobo Astral',r:'u',lvl:999,price:0,gem:22,ex:1,shirt:'#241e50',skin:'#5a4ac8',hat:'ex',hatCol:'#6a5ad8',b:{hp:90,spd:.18,magnet:1,coin:.25},desc:'Guerrero lobo con capa estelar · +90 vida, +18% velocidad, +25% dinero'},
+  {id:'x_dragon',name:'Rey Dragón',r:'u',lvl:999,price:0,gem:30,ex:1,shirt:'#1e5a3a',skin:'#2a8a4a',hat:'ex',hatCol:'#2a8a4a',b:{hp:150,dmg:.2,armor:.15,rate:.1},desc:'Caballero dragón con alas y cola · +150 vida, +20% daño, -15% daño recibido, +10% cadencia'},
 ];
 const ZT = {
   walker:{r:14,hp:26,spd:58,dmg:12,coin:3,xp:1,col:'#7bc96f'},
@@ -1066,7 +1066,8 @@ const MPOOL = [
 const W = id => WEAPONS.find(w => w.id === id) || WEAPONS[0];
 const O = id => OUTFITS.find(o => o.id === id) || OUTFITS[0];
 const xpNeed = l => 250 + l*200;
-const upCost = (w, l) => Math.round(Math.max(150, w.price*.35)*l);
+const UPC_U = [150000, 350000, 750000, 1500000];
+const upCost = (w, l) => w.r === 'u' ? UPC_U[Math.max(0, Math.min(3, l - 1))] : Math.round(Math.max(150, w.price*.35)*l);
 const CHEST_PRICE = 1000;
 const CHEST_ODDS = [['c',.45],['e',.30],['p',.16],['l',.07],['m',.02]];
 function todaysMissions(){
@@ -1218,6 +1219,7 @@ function newRun(mode, opt={}){
     streak:0, streakT:0, maxStreak:0, grenUsed:0, cam:{x:0, y:0, shake:0}, pick:null, dead:false, deadT:0, droneT:0, orbitA:0, zid:0, tut:S.tut < 1 ? 0 : 9};
   G.st = stats(G); G.p.maxHp = G.p.hp = 100 + (O(S.outfit).b.hp||0);
   if (mode === 'coop') { G.coop = true; CO.ev = []; CO.evSeq = CO.host ? CO.evSeq : 0; CO.mir.clear(); coClearOthers(); }
+  G.introT = 2.6; G.p.inv = 3.2;
   if (mode !== 'coop' || CO.host) for (let i=0;i<6;i++) spawnZ('walker', 230);
   parts.length = 0; texts.length = 0; joy.on = false; Snd.level = 1;
   if (mode === 'demo') { G.p.maxHp = G.p.hp = 1e9; G.perks = {orbit:1}; G.st = stats(G); return; }
@@ -1541,6 +1543,10 @@ function update(dt){
   const g = G, p = g.p, s = g.st, mirror = g.coop && !CO.host;
   if (g.pick && !g.coop) return; if (g.pick) p.inv = Math.max(p.inv, .3);
   if (g.coop) coTick(dt);
+  if (g.introT > 0) { const was = g.introT; g.introT -= dt; if (was > .75 && g.introT <= .75) { g.booms.push({x:p.x, y:p.y, r:150, t:0}); burst(p.x, p.y, 46, '#cfc4b0', 360, .9, 8); burst(p.x, p.y, 20, '#ffd23f', 240, .5, 5); Snd.play('boom'); g.cam.shake = 14; vib([40, 30, 60]);
+      for (const z of g.zs) { const d = Math.hypot(z.x - p.x, z.y - p.y); if (d < 260 && z.type !== 'boss') { z.kx += (z.x - p.x)/d*420; z.ky += (z.y - p.y)/d*420; } } }
+    if (was > .35 && g.introT <= .35) { banner('', g.mode === 'coop' ? '¡A SOBREVIVIR, EQUIPO!' : '¡A SOBREVIVIR!'); Snd.play('wave'); }
+    for (const b of g.booms) b.t += dt; g.booms = g.booms.filter(b => b.t < .35); for (const z of g.zs) { z.x += z.kx*dt; z.y += z.ky*dt; z.kx *= .88; z.ky *= .88; } g.cam.shake *= .9; return; }
   g.t += dt;
   if (g.dead) { g.deadT += dt; return; }
   // oleadas
@@ -2369,8 +2375,8 @@ function renderCine(dt){
   if (listening && !C.phoneM) { const ph = new THREE.Group(); addO(ph, BOX(1.2, 7.4, 3.8), '#15151c', .3); const scr = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 6.4), new THREE.MeshBasicMaterial({color:'#1ed760'})); scr.rotation.y = Math.PI/2; scr.position.x = .65; ph.add(scr); const dot = new THREE.Mesh(new THREE.CircleGeometry(1.1, 16), new THREE.MeshBasicMaterial({color:'#111'})); dot.rotation.y = Math.PI/2; dot.position.set(.7, 1.2, 0); ph.add(dot); ph.position.set(O(S.outfit).ex ? 16 : 12.6, 0, 0); ph.rotation.x = .3; (C.LA === 'R' ? U.armR : U.armL).add(ph); C.phoneM = ph; }
 
   if (!C.arm0) C.arm0 = {l:U.armL.rotation.clone(), r:U.armR.rotation.clone()};
-  C.lk = clamp((C.lk || 0) + (listening ? dt/1.2 : -dt/.8), 0, 1); const lk = C.lk*C.lk*(3 - 2*C.lk);
-  if (C.lk > 0) { const l0 = C.arm0.l, F = [.4, -.8, .65]; U.armL.rotation.set(l0.x + (F[0] - l0.x)*lk, l0.y + (F[1] - l0.y)*lk, l0.z + (F[2] - l0.z)*lk); U.armR.rotation.z = C.arm0.r.z + (-.9 - C.arm0.r.z)*lk; U.gun.visible = lk < .4; if (C.phoneM) { C.phoneM.visible = lk > .35; C.phoneM.scale.setScalar(.3 + .7*lk); } }
+  C.lk = clamp((C.lk || 0) + (listening ? dt/1.7 : -dt/1), 0, 1); const lk = C.lk*C.lk*(3 - 2*C.lk);
+  if (C.lk > 0) { const l0 = C.arm0.l, F = [.25, -.62, .3]; U.armL.rotation.set(l0.x + (F[0] - l0.x)*lk, l0.y + (F[1] - l0.y)*lk, l0.z + (F[2] - l0.z)*lk); U.armR.rotation.z = C.arm0.r.z + (-.9 - C.arm0.r.z)*lk; U.gun.visible = lk < .4; if (C.phoneM) { C.phoneM.visible = lk > .35; C.phoneM.scale.setScalar(.3 + .7*lk); } }
   if (listening) { U.head.rotation.set(Math.sin(t*7.5)*.06, .25, Math.sin(t*7.5)*.1 - .18); C.shootT = Math.max(C.shootT, .5); H.rotation.y += ((C.LY ?? -.75) - H.rotation.y)*Math.min(1, dt*3); }
   else if (C.lk <= 0 && C.wasL !== false) { U.head.rotation.set(0, 0, 0); U.armL.rotation.copy(C.arm0.l); U.armR.rotation.copy(C.arm0.r); U.gun.visible = true; if (C.phoneM) C.phoneM.visible = false; }
   if (!C.armL0) C.armL0 = 1; C.wasL = listening;
@@ -2553,8 +2559,8 @@ function coRenderOthers(dt, now){
   const keep = new Set();
   for (const q of coPlayers()) { keep.add(q.key); const key = (q.sk || 'superv') + '|' + (q.w || 'pistola') + '|' + (q.tf || 0) + '|' + S.settings.outline + '|' + (q.ph || '');
     let o = CO.others.get(q.key); if (!o || o.k !== key) { if (o) R.scene.remove(o.g); const oo = O(q.sk) || O('superv'), ww = W(q.w) || W('pistola'); o = {k:key, g:buildChar(oo, ww, q.tf || 0, PH(q.ph) ? q.ph : 'none'), walk:0}; R.scene.add(o.g); CO.others.set(q.key, o); }
-    const m = o.g, u = m.userData; m.position.set(q.rx, 0, q.ry); m.rotation.set(0, -(q.a || 0), q.dn ? 1.4 : 0);
-    if (q.mv && !q.dn) { o.walk += dt*12; m.position.y = Math.abs(Math.cos(o.walk))*1.2; } else m.position.y = q.dn ? 4 : 0;
+    const m = o.g, u = m.userData; m.position.set(q.rx, 0, q.ry); m.rotation.set(0, -(q.a || 0), q.dn ? 1.4 : 0); if (G.introT > 0) { const k = clamp((G.introT - .75)/1.85, 0, 1); m.position.y = k*k*260; m.rotation.y += k*k*9; }
+    if (G.introT > 0) {} else if (q.mv && !q.dn) { o.walk += dt*12; m.position.y = Math.abs(Math.cos(o.walk))*1.2; } else m.position.y = q.dn ? 4 : 0;
     const sw = q.mv && !q.dn ? Math.sin(o.walk)*.75 : 0; u.legL.rotation.z += (sw - u.legL.rotation.z)*.4; u.legR.rotation.z += (-sw - u.legR.rotation.z)*.4;
     u.fl.visible = !!q.f && Math.sin(now*40) > 0; if (u.tail) u.tail.rotation.x = Math.sin(now*6)*.4; if (u.gun.userData.spin) u.gun.userData.spin.rotation.x += dt*(q.f ? 40 : 2); }
   for (const [k, o] of CO.others) if (!keep.has(k)) { R.scene.remove(o.g); CO.others.delete(k); }
@@ -2582,6 +2588,7 @@ function render3D(dt){
   else if (state === 'over') { R.camA += dt*.18; tilt = .75; dist = R.d*.55; lookY = 14; }
   else { let d = R.camA % (Math.PI*2); if (d > Math.PI) d -= Math.PI*2; if (d < -Math.PI) d += Math.PI*2; R.camA = d*(1 - Math.min(1, dt*3)); }
   if (R.intro > 0) { R.intro = Math.max(0, R.intro - dt*.55); const e = R.intro*R.intro; tilt += (1.35 - tilt)*e; dist += (1600 - dist)*e; }
+  if (g.introT > 0) { const k = clamp((g.introT - .75)/1.85, 0, 1); tilt += (.62 - tilt)*.85; dist *= .62 + k*.5; lookY += 60*k*k; }
   if (g.phoneK > 0) { const e = g.phoneK*g.phoneK*(3 - 2*g.phoneK); tilt += (.36 - tilt)*e; dist *= 1 - .66*e; lookY += 22*e; let ta = Math.atan2(Math.cos(p.aim), Math.sin(p.aim)); R.camA = ta*e; }
   let tx = p.x, tz = p.y; const bIn = g.zs.find(z => z.type === 'boss' && z.intro > 0); if (bIn && g.mode !== 'demo') { tx += (bIn.x - p.x)*.7; tz += (bIn.y - p.y)*.7; dist *= .5; tilt = .5; lookY = 40; }
   R.tilt += (tilt - R.tilt)*Math.min(1, dt*3); R.dd += (dist - R.dd)*Math.min(1, dt*3);
@@ -2606,13 +2613,16 @@ function render3D(dt){
   if (u.gun.userData.spin) u.gun.userData.spin.rotation.x += dt*(p.firing ? 40 : 2);
   u.torso.rotation.z = (moving ? -.08 : Math.sin(now*2)*.02) + (u.leanBase||0); u.head.position.y = 26.2 + (moving ? Math.abs(Math.sin(p.walk))*.8 : Math.sin(now*2)*.35); pl.position.y = moving ? Math.abs(Math.cos(p.walk))*1.2 : 0;
   if (g.dead) { pl.rotation.z = Math.min(Math.PI/2, (g.deadT||0)*6)*.95; pl.position.y = 4; }
+  if (g.introT > 0) { const k = clamp((g.introT - .75)/1.85, 0, 1), land = clamp(1 - (g.introT)/.75, 0, 1); pl.position.y = k*k*260; pl.rotation.y = -p.aim + k*k*9; pl.rotation.z = Math.sin(k*Math.PI)*.25;
+    const sq = g.introT < .75 ? Math.sin(land*Math.PI) : 0; pl.scale.set(1 + sq*.18, 1 - sq*.28, 1 + sq*.18); u.armL.rotation.z = (u.arm0i || (u.arm0i = u.armL.rotation.z)) + (k > 0 ? 1.6*k : sq*.8); u.head.rotation.x = k > 0 ? Math.sin(now*14)*.15 : 0; }
+  else if (pl.scale.y !== 1) { pl.scale.set(1, 1, 1); if (u.arm0i != null) u.armL.rotation.z = u.arm0i; }
   pl.visible = !(p.inv > 0 && Math.floor(now*20) % 2) || g.dead;
-  g.phoneK = clamp((g.phoneK || 0) + (g.phone ? dt/1.1 : -dt/.7), 0, 1);
+  g.phoneK = clamp((g.phoneK || 0) + (g.phone ? dt/1.6 : -dt/.9), 0, 1);
   if (g.phoneK > 0 || g.phone) { if (!u.arm0) u.arm0 = {l:u.armL.rotation.clone(), r:u.armR.rotation.clone()};
     if (!u.phoneM) { const ph = new THREE.Group(); addO(ph, BOX(1.2, 7.4, 3.8), '#15151c', .3); const scr = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 6.4), new THREE.MeshBasicMaterial({color:'#1ed760'})); scr.rotation.y = Math.PI/2; scr.position.x = .65; ph.add(scr); ph.position.set(O(S.outfit).ex ? 16 : 12.6, 0, 0); ph.rotation.x = .3; u.armL.add(ph); u.phoneM = ph; }
     const k = g.phoneK, e = k*k*(3 - 2*k), a1 = clamp((k - .15)/.45, 0, 1), a2 = clamp((k - .5)/.5, 0, 1), e1 = a1*a1*(3 - 2*a1), e2 = a2*a2*(3 - 2*a2);
     // 1) baja el brazo al bolsillo  2) saca el móvil  3) lo sube a la cara
-    const pocket = [-.2, -.2, -1.1], face = [.4, -.8, .65], l0 = u.arm0.l;
+    const pocket = [-.2, -.2, -1.1], face = [.25, -.62, .3], l0 = u.arm0.l;
     const mid = [l0.x + (pocket[0] - l0.x)*e1, l0.y + (pocket[1] - l0.y)*e1, l0.z + (pocket[2] - l0.z)*e1];
     u.armL.rotation.set(mid[0] + (face[0] - mid[0])*e2, mid[1] + (face[1] - mid[1])*e2, mid[2] + (face[2] - mid[2])*e2);
     u.armR.rotation.z = u.arm0.r.z + (-.9 - u.arm0.r.z)*e1; u.gun.visible = e1 < .5;
@@ -3039,14 +3049,16 @@ function getGemsHTML(){
 function openGemShop(){
   const GW = WEAPONS.filter(w => w.gem), GO = OUTFITS.filter(o => o.gem), gems = S.gems||0;
   const card = (it, isW) => { const own = isW ? !!S.wOwned[it.id] : S.oOwned.includes(it.id), eq = isW ? S.weapon === it.id : S.outfit === it.id;
-    const btn = eq ? '<button class="btn" disabled>Equipado</button>' : own ? `<button class="btn cy" data-geq="${it.id}" data-k="${isW ? 'w' : 'o'}">Equipar</button>` : `<button class="btn pri" data-gbuy="${it.id}" data-k="${isW ? 'w' : 'o'}" ${gems < it.gem ? 'disabled' : ''}>Comprar · ${it.gem} 💎</button>`;
-    return `<div class="gitem"><canvas data-${isW ? 'gw' : 'go'}="${it.id}" width="240" height="${isW ? 130 : 200}"></canvas><div><span class="ur">Ultramítico</span><b>${esc(it.name)}</b><p>${esc(it.desc)}${isW ? ` · Daño ${it.dmg}×${it.n}` : ''}</p>${btn}</div></div>`; };
+    const ul = isW ? (S.wOwned[it.id] || 0) : 0, upB = isW && own && ul < 5 ? `<button class="btn gd" data-gup="${it.id}" ${S.money < upCost(it, ul) ? 'disabled' : ''} style="margin-top:6px;width:100%">Mejorar Nv.${ul} → ${ul + 1} · $${fmt(upCost(it, ul))}</button>` : isW && own ? '<small style="color:#ffd23f">Nivel máximo ★5</small>' : '';
+    const btn = (eq ? '<button class="btn" disabled>Equipado</button>' : own ? `<button class="btn cy" data-geq="${it.id}" data-k="${isW ? 'w' : 'o'}">Equipar</button>` : `<button class="btn pri" data-gbuy="${it.id}" data-k="${isW ? 'w' : 'o'}" ${gems < it.gem ? 'disabled' : ''}>Comprar · ${it.gem} 💎</button>`) + upB;
+    return `<div class="gitem"><canvas data-${isW ? 'gw' : 'go'}="${it.id}" width="240" height="${isW ? 130 : 200}"></canvas><div><span class="ur">Ultramítico</span><b>${esc(it.name)}</b><p>${esc(it.desc)}${isW ? ` · Daño ${Math.round(it.dmg*(1 + .22*((S.wOwned[it.id] || 1) - 1)))}×${it.n}` : ''}</p>${btn}</div></div>`; };
   showModal(`<div class="mh"><h2>Tienda de gemas</h2><button class="x" data-close>×</button></div><p class="note">Tienes <b style="color:#ff8af0">${gems} 💎</b>. Gratis: jefes +2 (hasta 15 al día) y logros +2.</p>
     <div class="gshop">${getGemsHTML()}<h4>SKINS EXCLUSIVAS</h4>${GO.map(o => card(o, false)).join('')}<h4>ARMAS ULTRAMÍTICAS</h4>${GW.map(w => card(w, true)).join('')}</div>`);
   const box = $('#mbox');
   box.querySelectorAll('[data-pack]').forEach(b => b.onclick = () => buyPack(b.dataset.pack)); const ba = $('#bAd'); if (ba) ba.onclick = () => watchAd(() => openGemShop());
   box.querySelectorAll('canvas[data-go]').forEach(c => charThumb(c, O(c.dataset.go), W(S.weapon)));
   box.querySelectorAll('canvas[data-gw]').forEach(c => gunThumb(c, W(c.dataset.gw)));
+  box.querySelectorAll('[data-gup]').forEach(b => b.onclick = () => { const w = W(b.dataset.gup), l = S.wOwned[w.id] || 1; if (l >= 5 || S.money < upCost(w, l)) return Snd.play('err'); S.money -= upCost(w, l); S.wOwned[w.id] = l + 1; save(); Snd.play('lvl'); toast('¡' + w.name + ' Nv.' + (l + 1) + '!', '+22% de daño'); refreshMenu(); openGemShop(); });
   box.querySelectorAll('[data-geq]').forEach(b => b.onclick = () => { if (b.dataset.k === 'w') S.weapon = b.dataset.geq; else S.outfit = b.dataset.geq; save(); Snd.play('pick'); refreshMenu(); openGemShop(); });
   box.querySelectorAll('[data-gbuy]').forEach(b => b.onclick = () => { const isW = b.dataset.k === 'w', it = isW ? W(b.dataset.gbuy) : O(b.dataset.gbuy); if ((S.gems||0) < it.gem) return Snd.play('err'); S.gems -= it.gem;
     if (isW) { grantWeapon(it.id); S.weapon = it.id; } else { S.oOwned.push(it.id); S.outfit = it.id; } save(); Snd.play('hype'); vib([30,40,30]); toast('¡ULTRAMÍTICO!', it.name); refreshMenu(); openGemShop(); });
@@ -3104,7 +3116,7 @@ function openRadio(onEnd){
   draw();
 }
 $('#mRadio').onclick = () => { Snd.init(); openRadio(); };
-function phoneOpen(){ if (state !== 'play' || !G || G.dead || G.phone) return state !== 'play' ? openRadio() : null; const g = G; g.phone = true; g.p.inv = 1e9; if (!g.coop) paused = true; joy.on = false; Snd.play('pick'); setTimeout(() => { if (G === g && g.phone) openRadio(() => { g.phone = false; setTimeout(() => { if (G === g) { g.p.inv = 1.2; if (!g.coop && !g.phone) paused = false; } }, 650); }); }, 1150); }
+function phoneOpen(){ if (state !== 'play' || !G || G.dead || G.phone) return state !== 'play' ? openRadio() : null; const g = G; g.phone = true; g.p.inv = 1e9; if (!g.coop) paused = true; joy.on = false; Snd.play('pick'); setTimeout(() => { if (G === g && g.phone) openRadio(() => { g.phone = false; setTimeout(() => { if (G === g) { g.p.inv = 1.2; if (!g.coop && !g.phone) paused = false; } }, 650); }); }, 1700); }
 $('#bRadio').addEventListener('pointerdown', e => { e.stopPropagation(); });
 $('#bRadio').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); Snd.init(); phoneOpen(); });
 $('#mGemBtn').onclick = () => { Snd.init(); Snd.play('ui'); openGemShop(); };
