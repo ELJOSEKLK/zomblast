@@ -631,6 +631,66 @@ body{font-family:var(--cond)}
 .shopt svg{right:30px;width:70px;height:70px;filter:drop-shadow(0 0 10px var(--c))}
 .rLock{margin:0 0 8px;padding:6px 10px;border-radius:8px;background:rgba(255,210,63,.12);border:1px solid #ffd23f;font:600 13px var(--cond);color:#ffd23f;text-align:center}.spot button[disabled]{opacity:.4}
 .aname{display:flex;align-items:center;gap:6px;padding:0;background:none;border:0;color:#fff;font:400 22px Anton,sans-serif;letter-spacing:.02em;text-align:left}.aname span{font-size:15px;opacity:.85}
+
+/* ---- modo horizontal forzado (el móvil no gira o está en la app) ---- */
+body.rot{position:fixed!important;top:0;left:0;overflow:hidden;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}
+#mRot{display:none}body.touch.port #mRot,body.touch.rot #mRot{display:flex}#mRot svg{width:24px;height:24px}body.rot #mRot{background:rgba(255,210,63,.25);border-color:#ffd23f}
+body.rot #scrLoad{padding:max(8px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))!important}
+body.rot .ltop{font-size:clamp(7px,2.4vh,11px);margin-top:4px}
+body.rot #lLoad{font-size:24px}
+body.rot .lbottom{gap:5px!important}
+body.rot .ltip{display:none!important}
+body.rot #lStart{font-size:20px!important;padding:8px 26px 6px!important}
+body.rot .mlogo{font-size:7px!important;top:max(4px,env(safe-area-inset-top))!important;left:40%!important}
+body.rot .mtop{position:relative;z-index:3}
+body.rot .mside{top:auto!important;bottom:max(8px,env(safe-area-inset-bottom));transform:none!important;width:min(40vw,300px)!important;gap:6px!important;right:max(14px,env(safe-area-inset-right))!important}
+body.rot .mb{padding:7px 16px!important}
+body.rot .mb span{font-size:19px!important}
+body.rot .mb small{font-size:12px!important}
+body.rot .mb svg{width:22px!important;height:22px!important}
+body.rot .mb.play{padding:9px 16px!important}
+body.rot .mb.play span{font-size:28px!important}
+body.rot .mb.play svg{width:28px!important;height:28px!important}
+body.rot .mb.sm{padding:6px 10px!important}
+body.rot .mb.sm span{font-size:14px!important}
+body.rot .mrow2{gap:6px!important}
+body.rot .mhero{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 26px)!important;left:max(14px,env(safe-area-inset-left))!important}
+body.rot .mtag{font-size:14px!important;left:max(14px,env(safe-area-inset-left))!important}
+body.rot .prof canvas{width:40px!important;height:40px!important}
+body.rot #banner{top:calc(max(6px,env(safe-area-inset-top)) + 92px)!important;font-size:17px!important}
+body.rot #hype{top:122px!important}
+body.rot #bossBar{top:calc(max(4px,env(safe-area-inset-top)) + 54px)!important;width:min(40vw,320px)!important}
+body.rot #bossName{font-size:13px!important;letter-spacing:.08em!important}
+body.rot #bossBar .bb{height:8px!important;border-width:1px!important}
+body.rot .mside{display:grid!important;grid-template-columns:1fr 1fr;width:min(48vw,380px)!important;gap:5px!important}
+body.rot .mside .mb.play{grid-column:1/-1}
+body.rot .mrow2{display:contents!important}
+body.rot .mside .mb:not(.play) small{display:none}
+body.rot .mside .mb:not(.play) span{font-size:15px!important}
+body.rot .mside .mb{padding:6px 10px!important;gap:8px!important}
+body.rot .mb.play span{font-size:24px!important}
+body.rot .mb.play{padding:7px 14px!important}
+body.rot .mlogo{top:calc(max(4px,env(safe-area-inset-top)) + 54px)!important;left:max(14px,env(safe-area-inset-left))!important;transform:none!important;font-size:6px!important}
+body.rot .mtop .cur.onl{display:none}
+body.rot #scrLoad{padding-bottom:max(18vh,calc(env(safe-area-inset-bottom) + 46px))!important}
+body.rot #scrLoad .lbottom{width:min(56vw,420px)!important}
+body.rot #lLoad{font-size:22px!important}
+body.rot #lMsg{font-size:13px!important}
+body.rot .lbar{height:16px!important}
+body.rot #lPct{font-size:12px!important}
+body.rot .ltop{font-size:clamp(6px,2.2vh,9px)!important}
+body.rot #mbox{max-height:94vh!important}
+body.rot .wv #bossBar{width:min(34vw,300px)!important}
+body.rot .wv #bossBar b{font-size:13px!important}
+body.rot .wv #bossBar .bb{height:7px!important}
+body.rot #hint{bottom:12%!important;font-size:17px!important}
+body.rot #hint small{font-size:11px!important}
+body.rot #banner{top:calc(max(6px,env(safe-area-inset-top)) + 58px)!important;font-size:16px!important}
+body.rot #banner small{font-size:11px!important}
+body.rot #hype{top:62px!important}
+body.rot #hype span{font-size:24px!important}
+body.rot #bTrans{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 92px);width:54px;height:54px}
+body.rot .mside .mb.coopb{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -682,7 +742,7 @@ body{font-family:var(--cond)}
 <section id="scrMenu" class="screen menu hidden">
   <div class="mtop en" style="--d:0s">
     <button class="prof" id="mLvl"><canvas id="avatar" width="128" height="128"></canvas><span class="pinfo"><b id="mNick">Jugador</b><span class="lvrow"><span class="lvt">Nv.<b id="mLvlN">1</b></span><span class="xpbar"><i id="mXp"></i></span></span></span></button>
-    <div class="mtr"><span class="cur"><span class="coin"></span><b id="mDust">0</b></span><span class="cur gem" id="mGemBtn" style="cursor:pointer" title="Conseguir gemas"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 3h12l4 6-10 12L2 9z" fill="#c84aff" stroke="#fff" stroke-width="1.2"/><path d="M2 9h20M8 3l4 6 4-6M12 9v12" stroke="#f0c8ff" stroke-width="1" fill="none"/></svg><b id="mGems">0</b><i class="gplus">+</i></span><span class="cur onl" id="mOnline"><span class="dot" id="mDot"></span><span id="mOnTxt">…</span></span><button class="topbtn radiob hidden" id="mRadio" aria-label="Radio"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2.5" y="14" width="5" height="7" rx="2" fill="#fff"/><rect x="16.5" y="14" width="5" height="7" rx="2" fill="#fff"/></svg></button><button class="topbtn" id="bSet" aria-label="Ajustes"><svg viewBox="0 0 40 40" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><circle cx="20" cy="20" r="5"/><path d="M20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M8.7 31.3l3.5-3.5M27.8 12.2l3.5-3.5"/></svg></button></div>
+    <div class="mtr"><span class="cur"><span class="coin"></span><b id="mDust">0</b></span><span class="cur gem" id="mGemBtn" style="cursor:pointer" title="Conseguir gemas"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 3h12l4 6-10 12L2 9z" fill="#c84aff" stroke="#fff" stroke-width="1.2"/><path d="M2 9h20M8 3l4 6 4-6M12 9v12" stroke="#f0c8ff" stroke-width="1" fill="none"/></svg><b id="mGems">0</b><i class="gplus">+</i></span><span class="cur onl" id="mOnline"><span class="dot" id="mDot"></span><span id="mOnTxt">…</span></span><button class="topbtn" id="mRot" aria-label="Girar pantalla" title="Jugar en horizontal"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M8 4a8 8 0 0 1 9 1l1 1M18 3v3h-3"/></svg></button><button class="topbtn radiob hidden" id="mRadio" aria-label="Radio"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2.5" y="14" width="5" height="7" rx="2" fill="#fff"/><rect x="16.5" y="14" width="5" height="7" rx="2" fill="#fff"/></svg></button><button class="topbtn" id="bSet" aria-label="Ajustes"><svg viewBox="0 0 40 40" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><circle cx="20" cy="20" r="5"/><path d="M20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M8.7 31.3l3.5-3.5M27.8 12.2l3.5-3.5"/></svg></button></div>
   </div>
   <div class="mlogo en" style="--d:.1s"><div class="zl2"><svg class="zsplat" viewBox="0 0 600 220" preserveAspectRatio="none"><g fill="#07050c"><path d="M665 110 L578 117 L641 128 L565 131 L608 143 L661 160 L543 152 L575 168 L606 187 L522 177 L472 172 L461 180 L434 182 L435 202 L385 185 L372 201 L338 191 L314 198 L287 192 L254 207 L236 191 L206 194 L193 182 L97 219 L151 175 L74 192 L100 170 L33 177 L71 158 L-19 165 L48 145 L40 138 L26 132 L-64 129 L23 117 L27 110 L20 103 L-90 90 L32 89 L38 82 L46 75 L-17 55 L77 63 L64 50 L83 44 L114 43 L145 42 L130 19 L191 36 L181 4 L237 31 L236 -26 L287 27 L316 4 L349 6 L368 24 L385 35 L417 31 L429 41 L450 44 L498 38 L516 45 L505 58 L616 44 L553 66 L581 71 L572 80 L672 80 L569 96 L572 103Z"/><circle cx="133" cy="198" r="4"/><circle cx="404" cy="197" r="8"/><circle cx="268" cy="24" r="9"/><circle cx="285" cy="17" r="4"/><circle cx="544" cy="16" r="3"/><circle cx="326" cy="20" r="8"/><circle cx="392" cy="215" r="5"/><circle cx="122" cy="12" r="6"/><circle cx="241" cy="196" r="7"/><circle cx="41" cy="210" r="9"/><circle cx="126" cy="193" r="9"/><circle cx="244" cy="195" r="9"/><circle cx="380" cy="215" r="6"/><circle cx="451" cy="28" r="4"/></g></svg><svg class="zem2" viewBox="0 0 100 100"><path d="M50 4 90 27v46L50 96 10 73V27z" fill="#0d0a18" stroke="#3de1ff" stroke-width="5"/><path d="M30 32h40L36 68h34" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="M64 18 56 44M76 24 66 50" stroke="#ff2a3a" stroke-width="4" stroke-linecap="round"/></svg><div class="zt2"><b>ZOMB</b><b>LAST</b><svg class="zclaw2" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M20 95 L72 4 L76 8 L28 98Z M40 98 L88 14 L92 18 L48 99Z" fill="#fff" opacity=".85"/></svg></div><div class="zsub2"><i></i>SURVIVAL · 3D<i></i></div></div></div>
   <div class="chal hidden" id="mChal"><p id="mChalTxt"></p><button class="btn pri" id="bChal">¡Acepto!</button></div>
@@ -751,7 +811,7 @@ const cleanNick = n => String(n||'').replace(/[^\p{L}\p{N}_ .-]/gu,'').trim().sl
 const SAVE_KEY = 'zomblast_v1';
 const DEF = {v:1,nick:'',uid:'',xp:0,lvl:1,money:0,gems:0,outfit:'superv',weapon:'pistola',wOwned:{pistola:1},oOwned:['superv'],best:0,bestWave:0,runs:0,time:0,kills:0,bosses:0,ach:{},
   stats:{grenades:0,coins:0},daily:{date:'',best:0,streak:0,last:''},missions:{date:'',prog:{},done:{}},chest:'',
-  map:'afueras',settings:{v3:1,fireMode:'auto',sfx:1,music:1,vib:1,vs:.85,vm:.6,quality:2,outline:1,shake:0,fps:0,mouseAim:1,aimPC:'auto',v4:1,lowfx:matchMedia('(prefers-reduced-motion: reduce)').matches?1:0},history:[],tut:0,bossGem:null,adDay:null,admin:0,adminH:'',wMods:{},acc:{own:['none'],eq:'none'},radio:{vol:.8,tr:0}};
+  map:'afueras',settings:{v3:1,fireMode:'auto',sfx:1,music:1,vib:1,vs:.85,vm:.6,quality:2,outline:1,shake:0,fps:0,mouseAim:1,aimPC:'auto',v4:1,orient:'v',lowfx:matchMedia('(prefers-reduced-motion: reduce)').matches?1:0},history:[],tut:0,bossGem:null,adDay:null,admin:0,adminH:'',wMods:{},acc:{own:['none'],eq:'none'},radio:{vol:.8,tr:0}};
 let S;
 function load(){
   let o = null; try { o = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch(e){}
@@ -1282,8 +1342,13 @@ const cv = $('#cv'), cx = cv.getContext('2d');
 let WD = 0, HT = 0, DPR = 1, SC = 1, state = 'menu', paused = false, G = null;
 const parts = [], texts = [];
 const joy = {on:false, ox:0, oy:0, x:0, y:0, id:null}, keys = {}, aim = {mode:'auto', sx:0, sy:0, down:false, spread:0, over:false};
-function resize(){ DPR = Math.min(devicePixelRatio || 1, S.settings.lowfx ? 1.25 : 2); WD = innerWidth; HT = innerHeight; cv.width = Math.round(WD*DPR); cv.height = Math.round(HT*DPR); SC = clamp(Math.min(WD, HT)/270, 1.1, 1.8); }
-addEventListener('resize', resize); resize();
+function applyRot(){ const b = document.body, port = innerHeight > innerWidth, on = S.settings.orient === 'h' && port;
+  b.classList.toggle('port', port); b.classList.toggle('touch', matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window);
+  b.classList.toggle('rot', on); b.style.width = on ? innerHeight + 'px' : ''; b.style.height = on ? innerWidth + 'px' : ''; return on; }
+// coordenadas del dedo dentro del juego (en horizontal forzado la pantalla va girada 90°)
+const PT = e => document.body.classList.contains('rot') ? {x:e.clientY, y:innerWidth - e.clientX} : {x:e.clientX, y:e.clientY};
+function resize(){ const rot = applyRot(); DPR = Math.min(devicePixelRatio || 1, S.settings.lowfx ? 1.25 : 2); WD = rot ? innerHeight : innerWidth; HT = rot ? innerWidth : innerHeight; cv.width = Math.round(WD*DPR); cv.height = Math.round(HT*DPR); SC = clamp(Math.min(WD, HT)/270, 1.1, 1.8); }
+addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(() => { resize(); try { resize3D(); } catch(e) {} }, 250)); resize();
 
 function stats(g){
   const w = W(S.weapon), ul = S.wOwned[S.weapon] || 1, o = O(S.outfit).b, k = g.perks, md = (S.wMods || {})[S.weapon] || {};
@@ -2901,8 +2966,8 @@ const aimPC = () => S.settings.aimPC || 'auto';
 const isMouse = e => e.pointerType === 'mouse' && aimPC() !== 'auto';
 cv.addEventListener('pointerdown', e => { if (state !== 'play' || paused || (G && G.pick)) return; e.preventDefault(); Snd.init();
   if (isMouse(e)) { aim.mode = 'mouse'; document.body.classList.add('aiming'); aim.sx = e.clientX; aim.sy = e.clientY; if (e.button === 2) throwGrenade(); else aim.down = true; return; }
-  aim.mode = 'auto'; document.body.classList.remove('aiming'); joy.on = true; joy.touch = true; joy.id = e.pointerId; joy.ox = joy.x = e.clientX; joy.oy = joy.y = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch(x){} });
-addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { aim.sx = e.clientX; aim.sy = e.clientY; aim.lastMove = performance.now(); if (state === 'play' && aimPC() !== 'auto' && aim.mode !== 'mouse') { aim.mode = 'mouse'; document.body.classList.add('aiming'); } } if (joy.on && e.pointerId === joy.id) { joy.x = e.clientX; joy.y = e.clientY; } });
+  aim.mode = 'auto'; document.body.classList.remove('aiming'); joy.on = true; joy.touch = true; joy.id = e.pointerId; { const t = PT(e); joy.ox = joy.x = t.x; joy.oy = joy.y = t.y; } try { cv.setPointerCapture(e.pointerId); } catch(x){} });
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { aim.sx = e.clientX; aim.sy = e.clientY; aim.lastMove = performance.now(); if (state === 'play' && aimPC() !== 'auto' && aim.mode !== 'mouse') { aim.mode = 'mouse'; document.body.classList.add('aiming'); } } if (joy.on && e.pointerId === joy.id) { const t = PT(e); joy.x = t.x; joy.y = t.y; } });
 const jEnd = e => { if (e.pointerId === joy.id) joy.on = false; if (e.pointerType === 'mouse') aim.down = false; };
 addEventListener('pointerup', jEnd); addEventListener('pointercancel', jEnd);
 addEventListener('contextmenu', e => e.preventDefault());
@@ -3251,7 +3316,7 @@ function openRadio(onEnd){
       </div></div>`, onEnd);
     $('#rPP').onclick = () => { Radio.toggle(); setTimeout(draw, 700); }; $('#rNext').onclick = () => { Radio.next(1); setTimeout(draw, 700); }; $('#rPrev').onclick = () => { Radio.next(-1); setTimeout(draw, 700); };
     { const tr = $('#rVol'), show = () => { const v = S.radio.vol ?? .8; tr.querySelector('i').style.width = v*100 + '%'; tr.querySelector('b').style.left = v*100 + '%'; $('#rVp').textContent = Math.round(v*100) + '%'; };
-      const at = e => { const r = tr.getBoundingClientRect(); Radio.vol(Math.round((e.clientX - r.left)/r.width*20)/20); show(); };
+      const at = e => { const r = tr.getBoundingClientRect(), rot = document.body.classList.contains('rot'); Radio.vol(Math.round((rot ? (e.clientY - r.top)/r.height : (e.clientX - r.left)/r.width)*20)/20); show(); };
       tr.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { tr.setPointerCapture(e.pointerId); } catch(_) {} tr.dragging = true; at(e); });
       tr.addEventListener('pointermove', e => { if (tr.dragging) { e.preventDefault(); at(e); } });
       const end = () => { tr.dragging = false; }; tr.addEventListener('pointerup', end); tr.addEventListener('pointercancel', end);
@@ -3261,6 +3326,8 @@ function openRadio(onEnd){
   draw();
 }
 $('#mRadio').onclick = () => { Snd.init(); openRadio(); };
+function setOrient(o){ S.settings.orient = o; save(); resize(); try { resize3D(); } catch(e) {} Snd.play('ui'); }
+$('#mRot').onclick = () => { Snd.init(); const h = S.settings.orient !== 'h'; setOrient(h ? 'h' : 'v'); toast(h ? 'Modo horizontal' : 'Modo vertical', h ? 'Gira el móvil para jugar en horizontal' : 'Vuelve a tocar ↻ para horizontal'); };
 function phoneOpen(){ if (state !== 'play' || !G || G.dead || G.phone) return state !== 'play' ? openRadio() : null; const g = G; g.phone = true; g.p.inv = 1e9; if (!g.coop) paused = true; joy.on = false; Snd.play('pick'); setTimeout(() => { if (G === g && g.phone) openRadio(() => { g.phone = false; setTimeout(() => { if (G === g) { g.p.inv = 1.2; if (!g.coop && !g.phone) paused = false; } }, 650); }); }, 1700); }
 $('#bRadio').addEventListener('pointerdown', e => { e.stopPropagation(); });
 $('#bRadio').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); Snd.init(); phoneOpen(); });
@@ -3420,6 +3487,7 @@ function openSettings(){
     ${T('music','Música')}${T('sfx','Efectos de sonido')}${T('vib','Vibración (móvil)')}
     <h4 class="sech">Controles</h4>
     <div class="set" style="flex-direction:column;align-items:stretch"><span>Disparo</span><div class="seg" id="fSeg"><button data-f="auto" class="${(S.settings.fireMode||'auto')==='auto'?'on':''}">Automático</button><button data-f="click" class="${S.settings.fireMode==='click'?'on':''}">Al hacer clic</button></div><small style="color:var(--dim)">Automático: dispara solo cuando hay zombis cerca, tú solo apuntas</small></div>
+    <div class="set" style="flex-direction:column;align-items:stretch"><span>Pantalla en el móvil<br><small style="color:var(--dim)">Horizontal gira el juego aunque tu móvil tenga el giro bloqueado</small></span><div class="seg" id="oSeg">${[['v','Vertical'],['h','Horizontal']].map(([k, l]) => `<button data-o="${k}" class="${(S.settings.orient || 'v') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
     <div class="set" style="flex-direction:column;align-items:stretch"><span>Apuntar en PC<br><small style="color:var(--dim)">Automático: gira solo hacia los zombis, solo mueves con las teclas (WASD) y la E para la granada</small></span><div class="seg" id="aSeg">${[['auto','Automático'],['mouse','Ratón'],['mix','Mixto']].map(([k, l]) => `<button data-a="${k}" class="${(S.settings.aimPC || 'auto') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
     <div class="keys"><kbd>WASD</kbd><span>Moverte (o flechas)</span><kbd>Ratón</kbd><span>Apuntar con la mirilla</span><kbd>Clic</kbd><span>Disparar (si el disparo está en «Al hacer clic»)</span><kbd>E</kbd><span>Granada (también clic derecho o Q)</span><kbd>Esc</kbd><span>Pausa</span><kbd>Móvil</kbd><span>Arrastra para moverte, disparas solo</span></div>
     <h4 class="sech">Cuenta</h4>
@@ -3428,6 +3496,7 @@ function openSettings(){
     <div class="set"><span>Código</span><span style="display:flex;gap:6px"><input id="sAdm" class="ainp" style="margin:0;width:150px;padding:6px 10px;font-size:14px" placeholder="${S.admin ? 'ADMIN ✓' : 'Introduce código'}"><button class="btn" id="bAdm">OK</button></span></div>
     <div class="set"><span>Borrar todo el progreso</span><button class="btn" id="bReset">Borrar</button></div>
     <button class="btn hidden" id="bReload" style="width:100%;margin-top:10px">Reiniciar para aplicar</button>`);
+  $('#oSeg').querySelectorAll('button').forEach(b => b.onclick = () => { setOrient(b.dataset.o); $('#oSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
   $('#aSeg').querySelectorAll('button').forEach(b => b.onclick = () => { S.settings.aimPC = b.dataset.a; if (b.dataset.a === 'auto') { aim.mode = 'auto'; document.body.classList.remove('aiming'); } save(); $('#aSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); Snd.play('ui'); });
   $('#fSeg').querySelectorAll('button').forEach(b => b.onclick = () => { S.settings.fireMode = b.dataset.f; save(); $('#fSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); Snd.play('ui'); });
   $('#qSeg').querySelectorAll('button').forEach(b => b.onclick = () => { S.settings.quality = +b.dataset.q; save(); $('#qSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); resize(); resize3D(); Snd.play('ui'); });
@@ -3521,7 +3590,7 @@ function enterGame(){
 }
 $('#lStart').onclick = enterGame; $('#scrLoad').addEventListener('pointerdown', e => { if (!$('#lStart').classList.contains('hidden')) enterGame(); });
 boot();
-window.__ZB = {Acc, openAccount, openArsenal, chestReveal, openWeaponChest, openShop, welcomeGate, phoneOpen, get CINE(){ return CINE; }, adminTry, Radio, openPhones, openRadio, Net, CO, coJoin, coHostStart, coLobby, transform, O, W, openGemShop, setMap, reroll, levelUp, props:propsChunk, solid, eachProp, get R(){return R}, get G(){return G}, get S(){return S}, joy, keys, newRun, get state(){return state}, choose, throwGrenade, gameOver, openWeaponChest};
+window.__ZB = {setOrient, Acc, openAccount, openArsenal, chestReveal, openWeaponChest, openShop, welcomeGate, phoneOpen, get CINE(){ return CINE; }, adminTry, Radio, openPhones, openRadio, Net, CO, coJoin, coHostStart, coLobby, transform, O, W, openGemShop, setMap, reroll, levelUp, props:propsChunk, solid, eachProp, get R(){return R}, get G(){return G}, get S(){return S}, joy, keys, newRun, get state(){return state}, choose, throwGrenade, gameOver, openWeaponChest};
 
 }
 </script>
