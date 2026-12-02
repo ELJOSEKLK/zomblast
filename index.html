@@ -697,6 +697,7 @@ const Net = {
       const staticHost = /github\.io$|netlify\.app$|pages\.dev$|vercel\.app$|githack\.com$|statically\.io$|jsdelivr\.net$/.test(location.hostname) || location.protocol === 'file:' || /[?&]p2p/.test(location.search);
       const url = SERVER_URL || (!staticHost && location.protocol.startsWith('http') ? (location.protocol==='https:'?'wss://':'ws://') + location.host + '/ws' : '');
       if (url) { const w = await WSNet(url); if (w) { this.impl = w; this.mode = 'server'; } }
+      if (!this.impl) { const mn = await MqttNet(); if (mn) { this.impl = mn; this.mode = 'relay'; } }
       if (!this.impl) { const pn = await PeerNet(); if (pn) { this.impl = pn; this.mode = 'p2p'; } }
     }
     if (this.impl) { this.impl.onLobby = n => { this.lobby = n; this.onChange && this.onChange(); }; this.impl.start && this.impl.start(); }
@@ -710,8 +711,8 @@ const Net = {
   join(name, cb){ return this.impl && this.impl.join ? timeout(this.impl.join(name, cb).catch(()=>null), 10000) : Promise.resolve(null); },
   p2p:null, p2pTried:false,
   async coopJoin(name, cb){
-    if (this.mode === 'server' || this.mode === 'p2p') return this.join(name, cb);
-    if (!this.p2pTried) { this.p2pTried = true; try { this.p2p = await PeerNet(); } catch(e) { this.p2p = null; } }
+    if (this.mode === 'server' || this.mode === 'relay' || this.mode === 'p2p') return this.join(name, cb);
+    if (!this.p2pTried) { this.p2pTried = true; try { this.p2p = await MqttNet(); } catch(e) { this.p2p = null; } if (!this.p2p) { try { this.p2p = await PeerNet(); } catch(e) { this.p2p = null; } } }
     if (this.p2p) { const r = await timeout(this.p2p.join(name, cb), 16000); if (r) return r; }
     return this.join(name, cb);
   },
@@ -748,6 +749,33 @@ function ClaudeNet(db, room, uid){
       return { set: o => r.presence(o).catch(()=>{}), leave: () => { try { off(); r.leave(); } catch(e){} } };
     } : null,
   };
+  return N;
+}
+/* ---------- online sin servidor propio: relevo por MQTT sobre WebSocket (funciona en cualquier red) ---------- */
+const MQTT_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+async function MqttNet(){
+  try { if (!window.mqtt) await timeout(loadJS('https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'), 8000); } catch(e) {}
+  if (!window.mqtt) { try { await timeout(loadJS('https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js'), 8000); } catch(e) {} }
+  if (!window.mqtt) return null;
+  const m = location.search.match(/[?&]mqtt=([^&]+)/), list = m ? [decodeURIComponent(m[1])] : MQTT_BROKERS;
+  let cli = null;
+  for (const url of list) { cli = await new Promise(res => { let c; try { c = mqtt.connect(url, {clientId:'zb_' + Math.random().toString(36).slice(2, 12), keepalive:20, reconnectPeriod:2000, connectTimeout:6000, clean:true}); } catch(e) { return res(null); }
+      const t = setTimeout(() => { try { c.end(true); } catch(e) {} res(null); }, 7000); c.once('connect', () => { clearTimeout(t); res(c); }); c.once('error', () => {}); }); if (cli) break; }
+  if (!cli) return null;
+  const subs = new Map();
+  cli.on('message', (topic, buf) => { const parts = topic.split('/'), room = parts[1], key = parts[2], h = subs.get(room); if (!h || key === h.myKey) return; let d; try { d = JSON.parse(buf.toString()); } catch(e) { return; } if (!d || typeof d !== 'object') return; if (d.bye) delete h.pres[key]; else h.pres[key] = {p:d, t:performance.now()}; });
+  const N = {me:S.uid, writable:false, mqtt:true};
+  N.join = (name, cb) => new Promise(res => {
+    const room = name.replace(/[^a-z0-9-]/g, ''), topic = 'zblast1/' + room, myKey = Math.random().toString(36).slice(2, 10), mine = {}, h = {myKey, pres:{}};
+    let dirty = true, lastPub = 0, left = false; subs.set(room, h);
+    const pub = () => { if (left) return; lastPub = performance.now(); dirty = false; try { cli.publish(topic + '/' + myKey, JSON.stringify(mine), {qos:0}); } catch(e) {} };
+    const tick = setInterval(() => { const now = performance.now(); if (dirty && now - lastPub >= 95) pub(); else if (now - lastPub > 1000) pub();
+      for (const k in h.pres) if (now - h.pres[k].t > 4500) delete h.pres[k];
+      cb([{...mine, key:myKey, me:true}, ...Object.entries(h.pres).map(([k, v]) => ({...v.p, key:k, me:false}))]); }, 100);
+    cli.subscribe(topic + '/+', {qos:0}, err => { if (err) { clearInterval(tick); subs.delete(room); return res(null); }
+      res({ set: o => { for (const [k, v] of Object.entries(o || {})) { if (v === null) delete mine[k]; else mine[k] = v; } dirty = true; },
+            leave: () => { left = true; clearInterval(tick); try { cli.publish(topic + '/' + myKey, JSON.stringify({bye:1})); cli.unsubscribe(topic + '/+'); } catch(e) {} subs.delete(room); } }); });
+  });
   return N;
 }
 /* ---------- online sin servidor: conexión directa entre navegadores (PeerJS / WebRTC) ---------- */
