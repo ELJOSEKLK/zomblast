@@ -715,7 +715,7 @@ const cleanNick = n => String(n||'').replace(/[^\p{L}\p{N}_ .-]/gu,'').trim().sl
 const SAVE_KEY = 'zomblast_v1';
 const DEF = {v:1,nick:'',uid:'',xp:0,lvl:1,money:0,gems:0,outfit:'superv',weapon:'pistola',wOwned:{pistola:1},oOwned:['superv'],best:0,bestWave:0,runs:0,time:0,kills:0,bosses:0,ach:{},
   stats:{grenades:0,coins:0},daily:{date:'',best:0,streak:0,last:''},missions:{date:'',prog:{},done:{}},chest:'',
-  map:'afueras',settings:{v3:1,fireMode:'auto',sfx:1,music:1,vib:1,vs:.85,vm:.6,quality:2,outline:1,shake:0,fps:0,mouseAim:1,aimPC:'auto',v4:1,lowfx:matchMedia('(prefers-reduced-motion: reduce)').matches?1:0},history:[],tut:0,bossGem:null,adDay:null,admin:0,acc:{own:['none'],eq:'none'},radio:{vol:.8,tr:0}};
+  map:'afueras',settings:{v3:1,fireMode:'auto',sfx:1,music:1,vib:1,vs:.85,vm:.6,quality:2,outline:1,shake:0,fps:0,mouseAim:1,aimPC:'auto',v4:1,lowfx:matchMedia('(prefers-reduced-motion: reduce)').matches?1:0},history:[],tut:0,bossGem:null,adDay:null,admin:0,adminH:'',acc:{own:['none'],eq:'none'},radio:{vol:.8,tr:0}};
 let S;
 function load(){
   let o = null; try { o = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch(e){}
@@ -741,9 +741,17 @@ const PHONES = [
   {id:'h_galaxy', name:'Pods Galaxia', r:'u', gem:25, kind:'pods', c1:'#5a2aff', c2:'#2a0a8a', glow:'#3de1ff', coin:.15, desc:'Ultramíticos · brillan como estrellas · +15% dinero'},
 ];
 const PH = id => PHONES.find(x => x.id === id);
-const ADMIN_H = 'a8f6c61e0ffe6e37a672a05311733a948c0c32ddce19849eb43a74a30767d5cb';
-async function adminTry(code){ try { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(code).trim().toUpperCase())); const h = [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join(''); if (h === ADMIN_H) { S.admin = 1; adminFill(); save(); return true; } } catch(e) {} return false; }
-function adminFill(){ if (!S || !S.admin) return; if (S.money < 9e8) S.money = 999999999; if ((S.gems || 0) < 9e8) S.gems = 999999999; }
+// Códigos admin válidos (hash). Para quitárselo a alguien, borra su línea.
+const ADMIN_HS = [
+  'a8f6c61e0ffe6e37a672a05311733a948c0c32ddce19849eb43a74a30767d5cb',  // dueño
+  '9be86f6c9748a2ff5a496e6b0a21e5347ba89be773588653fcc040e0db790545',  // AMIGO1
+  '57bb270f75e99dbb32d2709dedef1aaf0b0e6ba9c9670f737c788d4846d8bd09',  // AMIGO2
+  '95dd9666703853041ace1aecf9ffc53db4b48a1c9cf612f61b73782f49c9c015',  // AMIGO3
+  '725f045338676806a37abe184568d5db08f5cf2e370fc1c1267aa4bcaa8e7f5d',  // AMIGO4
+  'b05a9c286fdad15817d904aaf84265ae32cdc01adad7f7da7faef9ae0c72a9b4',  // AMIGO5
+];
+async function adminTry(code){ try { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(code).trim().toUpperCase())); const h = [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join(''); if (ADMIN_HS.includes(h)) { S.admin = 1; S.adminH = h; adminFill(); save(); return true; } } catch(e) {} return false; }
+function adminFill(){ if (!S || !S.admin) return; if (S.adminH && !ADMIN_HS.includes(S.adminH)) { S.admin = 0; S.adminH = ''; S.money = 5000; S.gems = 0; return; } if (S.money < 9e8) S.money = 999999999; if ((S.gems || 0) < 9e8) S.gems = 999999999; }
 const TRACKS = [
   {t:'El Camarón Enamorado', src:'music/el_camaron_enamorado.mp3', img:'music/covers/el_camaron_enamorado.jpg'},
   {t:'Sin Harsdeep', src:'music/sin_harsdeep.mp3', img:'music/covers/sin_harsdeep.jpg'},
@@ -2934,7 +2942,7 @@ function gameOver(){
     (S.lvl > lvl0 ? `<div style="color:var(--gr);font-family:var(--disp);font-size:18px">¡Subes a nivel ${S.lvl}!</div>` : '') + (nx ? `<div style="color:var(--y)">${esc(nx)}</div>` : '') + `<div id="oRank" style="color:var(--dim)">${Net.canBoard ? 'Calculando tu puesto mundial…' : ''}</div>`;
   if (S.lvl > lvl0) { Snd.play('lvl'); WEAPONS.filter(w => w.lvl > lvl0 && w.lvl <= S.lvl).forEach(w => toast('¡Arma disponible!', w.name + ' (' + RAR[w.r].n + ') ya está en la Armería')); }
   got.forEach(a => toast('Logro: ' + a[1], a[2] + ' · +$' + a[3])); mDone.forEach(m => toast('Misión cumplida', m.t + ' · +$' + m.r));
-  if (Net.impl && Net.impl.submit) Net.submit({mode:g.mode, score}).then(async ok => {
+  if (Net.impl && Net.impl.submit && !S.admin) Net.submit({mode:g.mode, score}).then(async ok => {
     if (G !== g) return; const kind = g.mode === 'daily' ? 'daily' : 'global'; const rows = await Net.board(kind); const e = $('#oRank'); if (!e) return;
     if (!rows) { e.textContent = ''; return; } rows.sort((a,b) => b.score - a.score); const i = rows.findIndex(r => r.id === Net.impl.me);
     e.textContent = i >= 0 ? (kind === 'daily' ? 'Puesto #' + (i+1) + ' en el reto de hoy' : 'Puesto #' + (i+1) + ' del ranking mundial') : (ok ? '' : 'Ranking en solo lectura para tu cuenta'); });
