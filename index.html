@@ -570,6 +570,28 @@ body{font-family:var(--cond)}
 .rlist{width:100%}.rlist button{display:flex;width:100%;justify-content:space-between;padding:10px 12px;margin:4px 0;border-radius:6px;background:#151220;border:1px solid #3d3852;color:#fff;font:600 16px var(--cond)}
 .rlist button.cur{border-color:#ff4ae0;background:#2a1438}
 .radio input[type=range]{width:80%}
+
+#rMini{position:absolute;left:max(12px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 70px);display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:14px;background:rgba(18,18,18,.92);border:1px solid #2a2a2a;box-shadow:0 8px 24px rgba(0,0,0,.5);transform:translateX(-130%);transition:transform .45s cubic-bezier(.2,1.3,.4,1);z-index:30;pointer-events:none;max-width:70vw}
+#rMini.show{transform:none}#rMini .rmd{width:46px;height:46px;border-radius:50%;overflow:hidden;border:3px solid #111;box-shadow:0 0 0 2px #1ed760;animation:spin 4s linear infinite}#rMini img{width:100%;height:100%;object-fit:cover}
+#rMini span{display:block;font:800 10px var(--cond);letter-spacing:.14em;color:#1ed760}#rMini b{display:block;font:400 16px Anton,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rMini small{font:600 12px var(--cond);color:#b3b3b3}
+.eq{display:flex;gap:2px;align-items:flex-end;height:18px}.eq u{width:3px;background:#1ed760;animation:eqb .8s ease-in-out infinite}.eq u:nth-child(2){animation-delay:.2s}.eq u:nth-child(3){animation-delay:.4s}@keyframes eqb{0%,100%{height:4px}50%{height:18px}}
+.phone{margin:0 auto;width:min(100%,340px);border-radius:34px;padding:12px 12px 16px;background:#000;border:3px solid #2a2a30;box-shadow:0 0 0 2px #111,0 20px 40px rgba(0,0,0,.6)}
+.phone .notch{width:90px;height:18px;margin:0 auto 8px;background:#111;border-radius:0 0 14px 14px}
+.spot{border-radius:22px;padding:14px;background:linear-gradient(180deg,#1e4a32 0%,#121212 55%);color:#fff;text-align:center}
+.spot .top{display:flex;justify-content:space-between;align-items:center;font:700 14px var(--cond);color:#b3b3b3}.spot .top b{font:800 12px var(--cond);color:#fff;letter-spacing:.14em}
+.spot .logo{display:inline-flex;align-items:center;gap:6px;color:#1ed760;font:800 18px var(--cond);letter-spacing:.04em;margin:6px 0 8px}
+.spot .vinyl{position:relative;width:200px;height:200px;margin:4px auto 12px;border-radius:50%;background:repeating-radial-gradient(circle,#0b0b0b 0 2px,#1a1a1a 2px 4px);box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.spot .vinyl img{position:absolute;left:36px;top:36px;width:128px;height:128px;border-radius:50%;object-fit:cover;border:3px solid #000}
+.spot .vinyl::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#121212;border:2px solid #333}
+.spot .vinyl.spin{animation:spin 3.5s linear infinite}
+.spot h3{margin:0;font:400 24px Anton,sans-serif;letter-spacing:.02em}.spot .art{font:600 14px var(--cond);color:#b3b3b3;margin-bottom:10px}
+.spot .bar{height:4px;border-radius:2px;background:#4d4d4d;overflow:hidden}.spot .bar i{display:block;height:100%;background:#fff;width:0}
+.spot .tm{display:flex;justify-content:space-between;font:600 11px var(--cond);color:#b3b3b3;margin:4px 0 8px}
+.spot .ctl{display:flex;justify-content:center;align-items:center;gap:22px}.spot .ctl button{background:none;border:0;color:#fff;font:400 26px sans-serif}
+.spot .ctl .pp{width:62px;height:62px;border-radius:50%;background:#1ed760;color:#000;font-size:24px;display:flex;align-items:center;justify-content:center}
+.spot .vol{display:flex;align-items:center;gap:8px;margin:12px 6px 6px;font-size:14px}.spot .vol input{flex:1;accent-color:#1ed760}
+.spot .lst{text-align:left;margin-top:10px}.spot .lst button{display:flex;align-items:center;gap:10px;width:100%;padding:6px;border:0;border-radius:8px;background:none;color:#fff;text-align:left}
+.spot .lst button.cur{background:rgba(255,255,255,.08)}.spot .lst button.cur b{color:#1ed760}.spot .lst img{width:40px;height:40px;border-radius:4px;object-fit:cover}.spot .lst b{display:block;font:700 15px var(--cond)}.spot .lst small{font:600 12px var(--cond);color:#b3b3b3}
 </style>
 </head>
 <body>
@@ -587,6 +609,7 @@ body{font-family:var(--cond)}
   <div id="hLvl">Nv 1</div>
   <div id="hStreak"></div>
   <button id="bPause" aria-label="Pausa"><svg viewBox="0 0 18 18"><rect x="3" y="2" width="4" height="14" rx="1.5"/><rect x="11" y="2" width="4" height="14" rx="1.5"/></svg></button>
+  <div id="rMini" class="hidden"><div class="rmd"><img alt=""></div><div><span>RADIO FLORES</span><b></b><small></small></div><i class="eq"><u></u><u></u><u></u></i></div>
   <button id="bRadio" class="hidden radiob" aria-label="Radio"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2.5" y="14" width="5" height="7" rx="2" fill="#fff"/><rect x="16.5" y="14" width="5" height="7" rx="2" fill="#fff"/></svg></button>
   <button id="bTrans" class="hidden" aria-label="Transformar"><svg viewBox="0 0 40 40"><path d="M20 3l7 10-7 24-7-24z" fill="#c84aff" stroke="#1a0838" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 13h14" stroke="#1a0838" stroke-width="2"/></svg><span>TRANSFORMAR</span><b id="trCd"></b><kbd class="pckey">T</kbd></button>
   <button id="bGren" aria-label="Granada"><svg viewBox="0 0 40 40"><circle cx="20" cy="23" r="12" fill="#4f6b3a" stroke="#1a0838" stroke-width="3"/><rect x="15" y="7" width="10" height="7" rx="2" fill="#bbb" stroke="#1a0838" stroke-width="3"/><path d="M25 10q8-4 8 4" stroke="#1a0838" stroke-width="3" fill="none"/><path d="M14 20h12M14 26h12" stroke="#2f4320" stroke-width="2.5"/></svg><b id="grenCd"></b><span>GRANADA</span><kbd class="pckey">E</kbd></button>
@@ -689,7 +712,7 @@ const cleanNick = n => String(n||'').replace(/[^\p{L}\p{N}_ .-]/gu,'').trim().sl
 const SAVE_KEY = 'zomblast_v1';
 const DEF = {v:1,nick:'',uid:'',xp:0,lvl:1,money:0,gems:0,outfit:'superv',weapon:'pistola',wOwned:{pistola:1},oOwned:['superv'],best:0,bestWave:0,runs:0,time:0,kills:0,bosses:0,ach:{},
   stats:{grenades:0,coins:0},daily:{date:'',best:0,streak:0,last:''},missions:{date:'',prog:{},done:{}},chest:'',
-  map:'afueras',settings:{v3:1,fireMode:'auto',sfx:1,music:1,vib:1,vs:.85,vm:.6,quality:2,outline:1,shake:0,fps:0,mouseAim:1,lowfx:matchMedia('(prefers-reduced-motion: reduce)').matches?1:0},history:[],tut:0,bossGem:null,adDay:null,acc:{own:['none'],eq:'none'},radio:{vol:.8,tr:0}};
+  map:'afueras',settings:{v3:1,fireMode:'auto',sfx:1,music:1,vib:1,vs:.85,vm:.6,quality:2,outline:1,shake:0,fps:0,mouseAim:1,aimPC:'auto',v4:1,lowfx:matchMedia('(prefers-reduced-motion: reduce)').matches?1:0},history:[],tut:0,bossGem:null,adDay:null,admin:0,acc:{own:['none'],eq:'none'},radio:{vol:.8,tr:0}};
 let S;
 function load(){
   let o = null; try { o = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch(e){}
@@ -701,9 +724,10 @@ function loadFrom(o){
   if (!S.uid) S.uid = 'z' + Math.random().toString(36).slice(2,12) + Date.now().toString(36);
   if (!S.nick) S.nick = 'Superviviente' + Math.floor(100+Math.random()*900);
   if (!S.settings.v3) { S.settings.shake = 0; S.settings.quality = 2; S.settings.v3 = 1; }
+  if (!S.settings.v4) { S.settings.aimPC = 'auto'; S.settings.v4 = 1; }
   if (!S.map || !['afueras','ciudad','noche','desierto','base','nieve'].includes(S.map)) S.map = 'afueras'; if (S.gems == null) S.gems = 0;
 }
-function save(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e){} try { Acc.dirty(); } catch(e){} }
+function save(){ adminFill(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e){} try { Acc.dirty(); } catch(e){} }
 /* ---------- AURICULARES Y RADIO ---------- */
 const PHONES = [
   {id:'h_basic', name:'Cascos Básicos', r:'c', price:800, lvl:1, kind:'over', c1:'#2a2a36', c2:'#6a6a7a', desc:'Para escuchar la radio mientras juegas'},
@@ -714,24 +738,28 @@ const PHONES = [
   {id:'h_galaxy', name:'Pods Galaxia', r:'u', gem:25, kind:'pods', c1:'#5a2aff', c2:'#2a0a8a', glow:'#3de1ff', coin:.15, desc:'Ultramíticos · brillan como estrellas · +15% dinero'},
 ];
 const PH = id => PHONES.find(x => x.id === id);
+const ADMIN_H = 'a8f6c61e0ffe6e37a672a05311733a948c0c32ddce19849eb43a74a30767d5cb';
+async function adminTry(code){ try { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(code).trim().toUpperCase())); const h = [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join(''); if (h === ADMIN_H) { S.admin = 1; adminFill(); save(); return true; } } catch(e) {} return false; }
+function adminFill(){ if (!S || !S.admin) return; if (S.money < 9e8) S.money = 999999999; if ((S.gems || 0) < 9e8) S.gems = 999999999; }
 const TRACKS = [
-  {t:'El Camarón Enamorado', a:'djjosefloreklk', src:'music/el_camaron_enamorado.mp3'},
-  {t:'Sin Harsdeep', a:'djjosefloreklk', src:'music/sin_harsdeep.mp3'},
-  {t:'Iaina y el Spiderman Tonto', a:'djjosefloreklk', src:'music/iaina_spiderman.mp3'},
-  {t:'Por Amar a un Kebab', a:'djjosefloreklk', src:'music/por_amar_kebab.mp3'},
-  {t:'El David Halal', a:'djjosefloreklk', src:'music/el_david_halal.mp3'},
-  {t:'El Rey y la Serpiente', a:'djjosefloreklk', src:'music/el_rey_serpiente.mp3'},
-];
+  {t:'El Camarón Enamorado', src:'music/el_camaron_enamorado.mp3', img:'music/covers/el_camaron_enamorado.jpg'},
+  {t:'Sin Harsdeep', src:'music/sin_harsdeep.mp3', img:'music/covers/sin_harsdeep.jpg'},
+  {t:'Iaina y el Spiderman Tonto', src:'music/iaina_spiderman.mp3', img:'music/covers/iaina_spiderman.jpg'},
+  {t:'Por Amar a un Kebab', src:'music/por_amar_kebab.mp3', img:'music/covers/por_amar_kebab.jpg'},
+  {t:'El David Halal', src:'music/el_david_halal.mp3', img:'music/covers/el_david_halal.jpg'},
+  {t:'El Rey y la Serpiente', src:'music/el_rey_serpiente.mp3', img:'music/covers/el_rey_serpiente.jpg'},
+].map(x => Object.assign({a:'DJ JOSEFLORES'}, x));
 const Radio = {
   el:null, playing:false,
   can(){ return !!(S.acc && S.acc.eq && S.acc.eq !== 'none'); },
   get(){ if (!this.el) { this.el = new Audio(); this.el.preload = 'auto'; this.el.addEventListener('ended', () => this.next()); this.el.addEventListener('error', () => { this.playing = false; toast('Radio', 'No se pudo cargar la canción'); this.sync(); }); } return this.el; },
   load(i){ const n = TRACKS.length; S.radio.tr = ((i % n) + n) % n; const a = this.get(), tr = TRACKS[S.radio.tr]; if (!a.src.endsWith(tr.src)) a.src = tr.src; },
   play(){ if (!this.can()) { toast('Necesitas unos cascos', 'Cómpralos en TIENDA → AURICULARES'); return; } this.load(S.radio.tr || 0); const a = this.get(); a.volume = S.radio.vol ?? .8;
-    a.play().then(() => { this.playing = true; const tr = TRACKS[S.radio.tr]; toast('🎧 ' + tr.t, tr.a); this.sync(); }).catch(() => { this.playing = false; this.sync(); }); },
+    a.play().then(() => { this.playing = true; this.mini(); this.sync(); }).catch(() => { this.playing = false; this.sync(); }); },
   pause(){ if (this.el) this.el.pause(); this.playing = false; this.sync(); },
   toggle(){ this.playing ? this.pause() : this.play(); },
   next(d=1){ const was = this.playing || d === 1; this.load((S.radio.tr || 0) + d); if (this.el) this.el.currentTime = 0; save(); if (was) this.play(); else this.sync(); },
+  mini(){ try { const tr = TRACKS[S.radio.tr || 0], m = document.getElementById('rMini'); if (!m) return; m.querySelector('img').src = tr.img; m.querySelector('b').textContent = tr.t; m.querySelector('small').textContent = tr.a; m.classList.remove('hidden'); m.classList.add('show'); clearTimeout(this.mt); this.mt = setTimeout(() => m.classList.remove('show'), 4500); } catch(e) {} },
   vol(v){ S.radio.vol = v; if (this.el) this.el.volume = v; save(); },
   sync(){ try { Snd.apply(); } catch(e) {} try { const b = document.getElementById('bRadio'), m = document.getElementById('mRadio'); for (const x of [b, m]) if (x) { x.classList.toggle('on', this.playing); x.classList.toggle('hidden', !this.can()); } } catch(e) {} if (!this.can() && this.playing) this.pause(); },
 };
@@ -1059,7 +1087,7 @@ const Snd = {
       this.apply(); this.next = a.currentTime + .1; setInterval(() => this.tick(), 25);
     } catch(e) { this.ac = null; }
   },
-  apply(){ if (!this.ac) return; const vs = S.settings.vs ?? .85, vm = S.settings.vm ?? .6; this.sfx.gain.value = S.settings.sfx ? .7*vs : 0; this.mus.gain.value = S.settings.music && !(window.Radio && Radio.playing) ? .45*vm : 0; },
+  apply(){ if (!this.ac) return; const vs = S.settings.vs ?? .85, vm = S.settings.vm ?? .6; this.sfx.gain.value = S.settings.sfx ? .7*vs : 0; this.mus.gain.value = S.settings.music && !(typeof Radio !== 'undefined' && Radio.playing) ? .45*vm : 0; },
   tone(f, dur, type='sine', vol=.3, when=0, f2=0, dest, att=.006){ if (!this.ac) return; const t = this.ac.currentTime + when; const o = this.ac.createOscillator(), g = this.ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t+dur); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+att); g.gain.exponentialRampToValueAtTime(.0001, t+dur); o.connect(g); g.connect(dest || this.sfx); o.start(t); o.stop(t+dur+.02); return g; },
   noise(dur, vol, type='bandpass', f0=1000, f1=0, when=0, dest, q=1){ if (!this.ac) return; const t = this.ac.currentTime + when; const s = this.ac.createBufferSource(); s.buffer = this.nb; s.loop = true; s.loopStart = Math.random(); const fl = this.ac.createBiquadFilter(); fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f0, t); if (f1) fl.frequency.exponentialRampToValueAtTime(f1, t+dur); const g = this.ac.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t+dur); s.connect(fl); fl.connect(g); g.connect(dest || this.sfx); s.start(t, Math.random()); s.stop(t+dur+.02); },
   // voz de zombi: sierra con tono inestable + respiración, distorsión ronca, 3 formantes y gorgoteo
@@ -1192,7 +1220,7 @@ function newRun(mode, opt={}){
   state = 'play'; paused = false;
   ['#scrMenu','#scrOver','#scrPause','#scrPick'].forEach(s => $(s).classList.add('hidden')); hideModal(true);
   $('#hud').classList.remove('hidden'); Snd.mode = 'game';
-  setHint(G.tut === 0 ? (matchMedia('(pointer: fine)').matches ? '¡WASD PARA MOVERTE!<small>Apunta con el ratón · disparas solo · E = granada</small>' : '¡ARRASTRA PARA MOVERTE!<small>Disparas solo · recoge las monedas · aguanta</small>') : '');
+  setHint(G.tut === 0 ? (matchMedia('(pointer: fine)').matches ? ((S.settings.aimPC || 'auto') === 'auto' ? '¡WASD PARA MOVERTE!<small>Apuntas y disparas solo · E = granada</small>' : '¡WASD PARA MOVERTE!<small>Apunta con el ratón · disparas solo · E = granada</small>') : '¡ARRASTRA PARA MOVERTE!<small>Disparas solo · recoge las monedas · aguanta</small>') : '');
   banner(mode === 'daily' ? 'Reto diario' : mode === 'duel' ? 'Duelo: supera ' + fmt(opt.target) : mode === 'coop' ? 'Cooperativo · ' + (CO_MODES[CO.max] || '') : '', 'OLEADA 1');
 }
 /* ---------- obstáculos sólidos ---------- */
@@ -1327,6 +1355,7 @@ function throwGrenade(){
   const g = G; if (!g || g.dead || g.pick || paused || g.p.gren > 0) return;
   let best = null, bd = 1e9; for (const z of g.zs) { if (z.dead) continue; const d = Math.hypot(z.x - g.p.x, z.y - g.p.y); if (d < 360 && d < bd) { bd = d; best = z; } }
   let tx = best ? best.x : g.p.x + Math.cos(g.p.aim)*160, ty = best ? best.y : g.p.y + Math.sin(g.p.aim)*160;
+  { const ap = S.settings.aimPC || 'auto'; if (aim.mode === 'mouse' && (ap === 'auto' || (ap === 'mix' && !aim.down && performance.now() - (aim.lastMove || 0) > 2500))) { aim.mode = 'auto'; document.body.classList.remove('aiming'); } }
   if (aim.mode === 'mouse' && aim.wx !== undefined) { const dx = aim.wx - g.p.x, dy = aim.wy - g.p.y, d = Math.hypot(dx, dy) || 1, k = Math.min(1, 380/d); tx = g.p.x + dx*k; ty = g.p.y + dy*k; }
   g.grens.push({x:g.p.x, y:g.p.y, sx:g.p.x, sy:g.p.y, tx, ty, t:0, dur:.55}); g.p.gren = g.st.grenCD; g.grenUsed++; Snd.play('throw');
   if (g.tut === 1) { g.tut = 2; setHint(''); S.tut = 1; save(); }
@@ -2312,7 +2341,7 @@ function initCine(){
 }
 function renderCine(dt){
   const C = CINE; if (!C || !R) return; C.t += dt; const t = C.t;
-  const key = S.outfit + '|' + S.weapon + '|' + ((S.acc && S.acc.eq) || ''); if (key !== C.heroKey) { C.sc.remove(C.hero); C.hero = buildChar(O(S.outfit), W(S.weapon)); C.hero.position.set(-38, 11, 30); C.sc.add(C.hero); C.heroKey = key; }
+  const eqNow = (S.acc && S.acc.eq) || 'none', key = S.outfit + '|' + S.weapon + '|' + eqNow; if (key !== C.heroKey) { const hadEq = C.heroEq; C.sc.remove(C.hero); C.hero = buildChar(O(S.outfit), W(S.weapon)); C.hero.position.set(-38, 11, 30); C.sc.add(C.hero); C.heroKey = key; C.phoneM = null; if (eqNow !== 'none' && eqNow !== hadEq && hadEq !== undefined) C.equipT = 1; C.heroEq = eqNow; }
   const H = C.hero, U = H.userData;
   // horda
   let tgt = null;
@@ -2324,7 +2353,15 @@ function renderCine(dt){
     m.position.x = z.x; m.position.z = z.z; }
   // héroe
   U.legL.rotation.z = 0; U.legR.rotation.z = 0; U.torso.rotation.z = Math.sin(t*1.8)*.02; U.head.position.y = 26.2 + Math.sin(t*1.8)*.3;
-  let aimY = Math.PI/2 + .25; if (tgt) aimY = -Math.atan2(tgt.z - H.position.z, tgt.x - H.position.x); H.rotation.y += (aimY - H.rotation.y)*Math.min(1, dt*4);
+  let aimY = Math.PI/2 + .25; if (tgt) aimY = -Math.atan2(tgt.z - H.position.z, tgt.x - H.position.x); if (!(typeof Radio !== 'undefined' && Radio.playing)) H.rotation.y += (aimY - H.rotation.y)*Math.min(1, dt*4);
+  const listening = typeof Radio !== 'undefined' && Radio.playing;
+  if (U.phones && C.equipT > 0) { C.equipT = Math.max(0, C.equipT - dt*1.4); const e = C.equipT; U.phones.position.y = e*e*22; U.phones.scale.setScalar(1 + Math.sin(e*Math.PI)*.25); } else if (U.phones) { U.phones.position.y = 0; U.phones.scale.setScalar(1); }
+  if (listening && !C.phoneM) { const ph = new THREE.Group(); addO(ph, BOX(1.2, 7.4, 3.8), '#15151c', .3); const scr = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 6.4), new THREE.MeshBasicMaterial({color:'#1ed760'})); scr.rotation.y = Math.PI/2; scr.position.x = .65; ph.add(scr); const dot = new THREE.Mesh(new THREE.CircleGeometry(1.1, 16), new THREE.MeshBasicMaterial({color:'#111'})); dot.rotation.y = Math.PI/2; dot.position.set(.7, 1.2, 0); ph.add(dot); ph.position.set(O(S.outfit).ex ? 16 : 12.6, 0, 0); ph.rotation.x = .3; (C.LA === 'R' ? U.armR : U.armL).add(ph); C.phoneM = ph; }
+  if (C.phoneM) C.phoneM.visible = !!listening;
+  if (!C.arm0) C.arm0 = {l:U.armL.rotation.clone(), r:U.armR.rotation.clone()};
+  if (listening) { (C.LA === 'R' ? U.armR : U.armL).rotation.set(C.LP ? C.LP[0] : .4, C.LP ? C.LP[1] : -.8, C.LP ? C.LP[2] : .65); U.armR.rotation.z = C.LA === 'R' ? U.armR.rotation.z : -.9; U.gun.visible = false; U.head.rotation.set(Math.sin(t*7.5)*.06, .25, Math.sin(t*7.5)*.1 - .18); C.shootT = Math.max(C.shootT, .5); H.rotation.y += ((C.LY ?? -.75) - H.rotation.y)*Math.min(1, dt*3); }
+  else if (C.wasL) { U.head.rotation.set(0, 0, 0); U.armL.rotation.copy(C.arm0.l); U.armR.rotation.copy(C.arm0.r); U.gun.visible = true; }
+  if (!C.armL0) C.armL0 = 1; C.wasL = listening;
   C.shootT -= dt; U.fl.visible = false; U.gun.position.x += (12.8 - U.gun.position.x)*.25;
   if (C.shootT <= 0 && tgt) { C.shootT = .9 + Math.random()*1.2; U.fl.visible = true; U.gun.position.x = 9.5; Snd.play('tick');
     const tr = C.trc.find(q => q.life <= 0); if (tr) { tr.life = .07; tr.m.visible = true; const sx = H.position.x, sz = H.position.z; tr.m.position.set((sx + tgt.x)/2, 26, (sz + tgt.z)/2); tr.m.lookAt(tgt.x, 26, tgt.z); tr.m.scale.set(1, 1, Math.hypot(tgt.x - sx, tgt.z - sz)/32); }
@@ -2741,11 +2778,12 @@ function hud(){
 requestAnimationFrame(frame);
 
 /* ====================== INPUT ====================== */
-const isMouse = e => e.pointerType === 'mouse' && S.settings.mouseAim !== 0;
+const aimPC = () => S.settings.aimPC || 'auto';
+const isMouse = e => e.pointerType === 'mouse' && aimPC() !== 'auto';
 cv.addEventListener('pointerdown', e => { if (state !== 'play' || paused || (G && G.pick)) return; e.preventDefault(); Snd.init();
   if (isMouse(e)) { aim.mode = 'mouse'; document.body.classList.add('aiming'); aim.sx = e.clientX; aim.sy = e.clientY; if (e.button === 2) throwGrenade(); else aim.down = true; return; }
   aim.mode = 'auto'; document.body.classList.remove('aiming'); joy.on = true; joy.touch = true; joy.id = e.pointerId; joy.ox = joy.x = e.clientX; joy.oy = joy.y = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch(x){} });
-addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { aim.sx = e.clientX; aim.sy = e.clientY; if (state === 'play' && S.settings.mouseAim !== 0 && aim.mode !== 'mouse') { aim.mode = 'mouse'; document.body.classList.add('aiming'); } } if (joy.on && e.pointerId === joy.id) { joy.x = e.clientX; joy.y = e.clientY; } });
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { aim.sx = e.clientX; aim.sy = e.clientY; aim.lastMove = performance.now(); if (state === 'play' && aimPC() !== 'auto' && aim.mode !== 'mouse') { aim.mode = 'mouse'; document.body.classList.add('aiming'); } } if (joy.on && e.pointerId === joy.id) { joy.x = e.clientX; joy.y = e.clientY; } });
 const jEnd = e => { if (e.pointerId === joy.id) joy.on = false; if (e.pointerType === 'mouse') aim.down = false; };
 addEventListener('pointerup', jEnd); addEventListener('pointercancel', jEnd);
 addEventListener('contextmenu', e => e.preventDefault());
@@ -2880,7 +2918,7 @@ function nextToast(){ const it = tq.shift(); if (!it) { tBusy = false; return; }
 /* ====================== MENU ====================== */
 function refreshMenu(){
   $('#mNick').textContent = S.nick; $('#mMapN').textContent = (MAPS[S.map] || MAPS.afueras).n; const w0 = W(S.weapon), ul0 = S.wOwned[S.weapon]||1; $('#mPow').textContent = '⚡ ' + fmt(Math.round(w0.dmg*w0.n*w0.rate*(1 + .22*(ul0-1))*(1 + (O(S.outfit).b.dmg||0))*10)); try { if (refreshMenu.av !== S.outfit + S.weapon) { headThumb($('#avatar'), O(S.outfit)); refreshMenu.av = S.outfit + S.weapon; } } catch(e){}
-  $('#mLvlN').textContent = S.lvl; $('#mXp').style.width = (S.xp/xpNeed(S.lvl)*100) + '%'; $('#mDust').textContent = fmt(S.money); try { Radio.sync(); } catch(e) {} $('#mGems').textContent = fmt(S.gems||0);
+  $('#mLvlN').textContent = S.lvl; $('#mXp').style.width = (S.xp/xpNeed(S.lvl)*100) + '%'; adminFill(); $('#mDust').textContent = S.admin ? '∞' : fmt(S.money); try { Radio.sync(); } catch(e) {} $('#mGems').textContent = S.admin ? '∞' : fmt(S.gems||0);
   const today = dayKey(); $('#mDailyBest').textContent = S.daily.date === today && S.daily.best ? fmt(S.daily.best) : 'Sin jugar'; $('#dailyNew').classList.toggle('hidden', S.daily.date === today); $('#mBest').textContent = S.best ? 'Récord ' + fmt(S.best) + ' · Oleada ' + S.bestWave : 'Supervivencia';
   const streak = S.daily.last === today || S.daily.last === dayKey(-1) ? S.daily.streak : 0; $('#mDailyInfo').textContent = streak ? 'Racha: ' + streak + (streak === 1 ? ' día' : ' días') : 'La misma horda para todos';
   const chestReady = S.chest !== today; $('#mChestBig').textContent = chestReady ? '¡ÁBRELO!' : 'Mañana'; $('#chestNew').classList.toggle('hidden', !chestReady);
@@ -3020,15 +3058,23 @@ function openPhones(){
 }
 function openRadio(){
   if (!Radio.can()) return openPhones();
+  const fm = s => isFinite(s) ? Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2, '0') : '0:00';
   const draw = () => { const tr = TRACKS[S.radio.tr || 0];
-    showModal(`<div class="mh"><h2>Radio</h2><button class="x" data-close>×</button></div><div class="radio"><div class="disc ${Radio.playing ? 'spin' : ''}"><i></i></div><b>${esc(tr.t)}</b><small>${esc(tr.a)}</small>
-      <div class="rctl"><button id="rPrev">⏮</button><button class="pp" id="rPP">${Radio.playing ? '❚❚' : '▶'}</button><button id="rNext">⏭</button></div>
-      <label class="note">Volumen <input type="range" id="rVol" min="0" max="1" step=".05" value="${S.radio.vol ?? .8}"></label>
-      <div class="rlist">${TRACKS.map((t, i) => `<button data-tr="${i}" class="${i === (S.radio.tr||0) ? 'cur' : ''}"><span>${i + 1}. ${esc(t.t)}</span><span>${esc(t.a)}</span></button>`).join('')}</div>
-      <p class="note" style="font-size:13px">Mientras suena la radio se apaga la música del juego. Los efectos de sonido siguen.</p></div>`);
+    showModal(`<div class="mh"><h2>Radio Flores</h2><button class="x" data-close>×</button></div>
+      <div class="phone"><div class="notch"></div><div class="spot">
+        <div class="top"><span>⌄</span><b>REPRODUCIENDO</b><span>⋯</span></div>
+        <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1ed760"/><path d="M6.5 9.5c3.8-1.2 8-.9 11.2.9M7.2 12.6c3.2-.9 6.5-.6 9.1.9M7.9 15.5c2.6-.6 5-.4 7.1.7" stroke="#000" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>Radio Flores</div>
+        <div class="vinyl ${Radio.playing ? 'spin' : ''}"><img src="${tr.img}" alt=""></div>
+        <h3>${esc(tr.t)}</h3><div class="art">${esc(tr.a)}</div>
+        <div class="bar"><i id="rBar"></i></div><div class="tm"><span id="rCur">0:00</span><span id="rDur">0:00</span></div>
+        <div class="ctl"><button id="rPrev">⏮</button><button class="pp" id="rPP">${Radio.playing ? '❚❚' : '▶'}</button><button id="rNext">⏭</button></div>
+        <div class="vol">🔈<input type="range" id="rVol" min="0" max="1" step=".05" value="${S.radio.vol ?? .8}">🔊</div>
+        <div class="lst">${TRACKS.map((t, i) => `<button data-tr="${i}" class="${i === (S.radio.tr||0) ? 'cur' : ''}"><img src="${t.img}" alt=""><span><b>${esc(t.t)}</b><small>${esc(t.a)}</small></span></button>`).join('')}</div>
+      </div></div>`);
     $('#rPP').onclick = () => { Radio.toggle(); setTimeout(draw, 700); }; $('#rNext').onclick = () => { Radio.next(1); setTimeout(draw, 700); }; $('#rPrev').onclick = () => { Radio.next(-1); setTimeout(draw, 700); };
     $('#rVol').oninput = e => Radio.vol(+e.target.value);
-    $('#mbox').querySelectorAll('[data-tr]').forEach(b => b.onclick = () => { Radio.load(+b.dataset.tr); if (Radio.el) Radio.el.currentTime = 0; save(); Radio.play(); setTimeout(draw, 700); }); };
+    $('#mbox').querySelectorAll('[data-tr]').forEach(b => b.onclick = () => { Radio.load(+b.dataset.tr); if (Radio.el) Radio.el.currentTime = 0; save(); Radio.play(); setTimeout(draw, 700); });
+    const upd = () => { const bar = $('#rBar'); if (!bar) return; const a = Radio.el; if (a) { bar.style.width = (a.duration ? a.currentTime/a.duration*100 : 0) + '%'; $('#rCur').textContent = fm(a.currentTime); $('#rDur').textContent = fm(a.duration); } requestAnimationFrame(upd); }; upd(); };
   draw();
 }
 $('#mRadio').onclick = () => { Snd.init(); openRadio(); };
@@ -3199,19 +3245,22 @@ function openSettings(){
     ${T('music','Música')}${T('sfx','Efectos de sonido')}${T('vib','Vibración (móvil)')}
     <h4 class="sech">Controles</h4>
     <div class="set" style="flex-direction:column;align-items:stretch"><span>Disparo</span><div class="seg" id="fSeg"><button data-f="auto" class="${(S.settings.fireMode||'auto')==='auto'?'on':''}">Automático</button><button data-f="click" class="${S.settings.fireMode==='click'?'on':''}">Al hacer clic</button></div><small style="color:var(--dim)">Automático: dispara solo cuando hay zombis cerca, tú solo apuntas</small></div>
-    ${T('mouseAim','Apuntar con el ratón (PC)','Si lo quitas, apunta solo como en móvil')}
+    <div class="set" style="flex-direction:column;align-items:stretch"><span>Apuntar en PC<br><small style="color:var(--dim)">Automático: gira solo hacia los zombis, solo mueves con las teclas (WASD) y la E para la granada</small></span><div class="seg" id="aSeg">${[['auto','Automático'],['mouse','Ratón'],['mix','Mixto']].map(([k, l]) => `<button data-a="${k}" class="${(S.settings.aimPC || 'auto') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
     <div class="keys"><kbd>WASD</kbd><span>Moverte (o flechas)</span><kbd>Ratón</kbd><span>Apuntar con la mirilla</span><kbd>Clic</kbd><span>Disparar (si el disparo está en «Al hacer clic»)</span><kbd>E</kbd><span>Granada (también clic derecho o Q)</span><kbd>Esc</kbd><span>Pausa</span><kbd>Móvil</kbd><span>Arrastra para moverte, disparas solo</span></div>
     <h4 class="sech">Cuenta</h4>
     <div class="set" style="flex-direction:column;align-items:stretch"><label for="nick">Tu nombre</label><input class="t" id="nick" maxlength="16" value="${esc(S.nick)}"></div>
     <div class="set"><span>Conexión</span><span style="color:var(--dim)">${Net.mode==='claude'?'Claude (online)':Net.mode==='server'?'Servidor (online)':'Local'}</span></div>
+    <div class="set"><span>Código</span><span style="display:flex;gap:6px"><input id="sAdm" class="ainp" style="margin:0;width:150px;padding:6px 10px;font-size:14px" placeholder="${S.admin ? 'ADMIN ✓' : 'Introduce código'}"><button class="btn" id="bAdm">OK</button></span></div>
     <div class="set"><span>Borrar todo el progreso</span><button class="btn" id="bReset">Borrar</button></div>
     <button class="btn hidden" id="bReload" style="width:100%;margin-top:10px">Reiniciar para aplicar</button>`);
+  $('#aSeg').querySelectorAll('button').forEach(b => b.onclick = () => { S.settings.aimPC = b.dataset.a; if (b.dataset.a === 'auto') { aim.mode = 'auto'; document.body.classList.remove('aiming'); } save(); $('#aSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); Snd.play('ui'); });
   $('#fSeg').querySelectorAll('button').forEach(b => b.onclick = () => { S.settings.fireMode = b.dataset.f; save(); $('#fSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); Snd.play('ui'); });
   $('#qSeg').querySelectorAll('button').forEach(b => b.onclick = () => { S.settings.quality = +b.dataset.q; save(); $('#qSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); resize(); resize3D(); Snd.play('ui'); });
   $('#mbox').querySelectorAll('.tog').forEach(b => b.onclick = () => { const k = b.dataset.k; S.settings[k] = S.settings[k] ? 0 : 1; b.classList.toggle('on'); save(); Snd.apply(); if (k === 'lowfx') resize(); if (k === 'outline') $('#bReload').classList.remove('hidden'); if (k === 'mouseAim' && !S.settings.mouseAim) { aim.mode = 'auto'; document.body.classList.remove('aiming'); } Snd.play('ui'); });
   $('#mbox').querySelectorAll('.rng').forEach(r => r.oninput = () => { S.settings[r.dataset.v] = r.value/100; Snd.apply(); save(); });
   $('#bReload').onclick = () => location.reload();
   const ni = $('#nick'); ni.onchange = ni.onblur = () => { const v = cleanNick(ni.value); if (v.length >= 2) { S.nick = v; save(); refreshMenu(); } ni.value = S.nick; };
+  $('#sAdm').onkeydown = e => e.stopPropagation(); $('#bAdm').onclick = async () => { const ok = await adminTry($('#sAdm').value); if (ok) { Snd.play('hype'); toast('Modo ADMIN', 'Dinero y gemas infinitos ∞'); refreshMenu(); } else { Snd.play('err'); toast('Código incorrecto', ''); } $('#sAdm').value = ''; };
   let arm = false; $('#bReset').onclick = e => { if (!arm) { arm = true; e.target.textContent = '¿Seguro? Toca otra vez'; return; } try { localStorage.removeItem(SAVE_KEY); } catch(x){} const uid = S.uid; load(); S.uid = uid; save(); hideModal(); refreshMenu(); toast('Progreso borrado', 'Empiezas de cero'); };
 }
 
@@ -3282,7 +3331,7 @@ function enterGame(){
 }
 $('#lStart').onclick = enterGame; $('#scrLoad').addEventListener('pointerdown', e => { if (!$('#lStart').classList.contains('hidden')) enterGame(); });
 boot();
-window.__ZB = {Radio, openPhones, openRadio, Net, CO, coJoin, coHostStart, coLobby, transform, O, W, openGemShop, setMap, reroll, levelUp, props:propsChunk, solid, eachProp, get R(){return R}, get G(){return G}, get S(){return S}, joy, keys, newRun, get state(){return state}, choose, throwGrenade, gameOver, openWeaponChest};
+window.__ZB = {get CINE(){ return CINE; }, adminTry, Radio, openPhones, openRadio, Net, CO, coJoin, coHostStart, coLobby, transform, O, W, openGemShop, setMap, reroll, levelUp, props:propsChunk, solid, eachProp, get R(){return R}, get G(){return G}, get S(){return S}, joy, keys, newRun, get state(){return state}, choose, throwGrenade, gameOver, openWeaponChest};
 
 }
 </script>
