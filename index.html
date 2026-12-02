@@ -627,6 +627,7 @@ body{font-family:var(--cond)}
 #cRev.out{animation:fout .3s forwards}@keyframes fout{to{opacity:0}}@keyframes fin{from{opacity:0}}
 .shopt{min-height:128px}.shopt b{font-size:24px}.shopt::after{content:"›";position:absolute;right:12px;bottom:6px;font:400 30px Anton,sans-serif;color:#b08aff}
 .shopt svg{right:30px;width:70px;height:70px;filter:drop-shadow(0 0 10px var(--c))}
+.rLock{margin:0 0 8px;padding:6px 10px;border-radius:8px;background:rgba(255,210,63,.12);border:1px solid #ffd23f;font:600 13px var(--cond);color:#ffd23f;text-align:center}.spot button[disabled]{opacity:.4}
 </style>
 </head>
 <body>
@@ -794,18 +795,38 @@ const TRACKS = [
   {t:'El Rey y la Serpiente', src:'music/el_rey_serpiente.mp3', img:'music/covers/el_rey_serpiente.jpg'},
 ].map(x => Object.assign({a:'DJ JOSEFLORES'}, x));
 const Radio = {
-  el:null, playing:false,
-  can(){ return !!(S.acc && S.acc.eq && S.acc.eq !== 'none'); },
+  el:null, playing:false, fol:false,
+  own(){ return !!(S.acc && S.acc.eq && S.acc.eq !== 'none'); },
+  // en grupo manda el que creó la sala: los demás oyen su radio y llevan sus cascos
+  // DJ del grupo: el que creó la sala si tiene cascos; si no, el primer compañero que los tenga. Si nadie tiene, no hay música.
+  dj(){ if (typeof CO === 'undefined' || !CO.on) return null; const act = coActive(), L = [];
+    for (const m of act) { if (m.me) { if (this.own()) L.push({me:true, h:CO.host ? 1 : 0, jt:CO.jt}); } else if (m.oh && m.oh !== 'none' && PH(m.oh)) L.push(m); }
+    L.sort((x, y) => (y.h || 0) - (x.h || 0) || x.jt - y.jt); return L[0] || null; },
+  amDJ(){ const d = this.dj(); return !!(d && d.me); },
+  guest(){ const d = this.dj(); return d && !d.me ? d : null; },
+  ph(){ if (this.own()) return S.acc.eq; const h = this.guest(); return h ? h.oh : 'none'; },
+  can(){ return this.own() || !!this.guest(); },
+  lockMsg(){ const h = this.guest(); if (!h) return false; toast('La radio la controla ' + (h.n || 'tu compañero'), h.h ? 'Creó el grupo 🎧' : 'Es el único del grupo con cascos 🎧'); return true; },
+  follow(){ const h = this.guest();
+    if (!h || !Array.isArray(h.rd)) { if (this.fol) { this.fol = false; this.pause(); } return; }
+    this.fol = true; const [tr, on, tm, ts] = h.rd, a = this.get();
+    if (!on) { if (this.playing) this.pause(); return; }
+    const want = tm + Math.max(0, Math.min(30, (Date.now() - ts)/1000)); let jump = false;
+    if ((S.radio.tr || 0) !== tr || !a.src) { this.load(tr); jump = true; }
+    if (jump || (isFinite(a.duration) && Math.abs(a.currentTime - want) > 4)) { try { a.currentTime = want; } catch(e) {} }
+    if (!this.playing) this._play(); },
+  rd(){ const a = this.el; return [S.radio.tr || 0, this.playing ? 1 : 0, a ? Math.round(a.currentTime || 0) : 0, Date.now()]; },
   get(){ if (!this.el) { this.el = new Audio(); this.el.preload = 'auto'; this.el.addEventListener('ended', () => this.next()); this.el.addEventListener('error', () => { this.playing = false; toast('Radio', 'No se pudo cargar la canción'); this.sync(); }); } return this.el; },
   load(i){ const n = TRACKS.length; S.radio.tr = ((i % n) + n) % n; const a = this.get(), tr = TRACKS[S.radio.tr]; if (!a.src.endsWith(tr.src)) a.src = tr.src; },
-  play(){ try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e) {} if (!this.can()) { toast('Necesitas unos cascos', 'Cómpralos en TIENDA → AURICULARES'); return; } this.load(S.radio.tr || 0); const a = this.get(); a.volume = S.radio.vol ?? .8;
+  play(){ if (this.lockMsg()) return; if (!this.own()) { toast('Necesitas unos cascos', 'Cómpralos en TIENDA → AURICULARES (desde $800)'); return; } this.load(S.radio.tr || 0); this._play(); },
+  _play(){ try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e) {} const a = this.get(); a.volume = S.radio.vol ?? .8;
     a.play().then(() => { this.playing = true; this.mini(); this.sync(); }).catch(() => { this.playing = false; this.sync(); }); },
   pause(){ if (this.el) this.el.pause(); this.playing = false; this.sync(); },
-  toggle(){ this.playing ? this.pause() : this.play(); },
-  next(d=1){ const was = this.playing || d === 1; this.load((S.radio.tr || 0) + d); if (this.el) this.el.currentTime = 0; save(); if (was) this.play(); else this.sync(); },
+  toggle(){ if (this.lockMsg()) return; this.playing ? this.pause() : this.play(); },
+  next(d=1){ if (this.guest()) return; const was = this.playing || d === 1; this.load((S.radio.tr || 0) + d); if (this.el) this.el.currentTime = 0; save(); if (was) this.play(); else this.sync(); },
   mini(){ try { const tr = TRACKS[S.radio.tr || 0], m = document.getElementById('rMini'); if (!m) return; m.querySelector('img').src = tr.img; m.querySelector('b').textContent = tr.t; m.querySelector('small').textContent = tr.a; m.classList.remove('hidden'); m.classList.add('show'); clearTimeout(this.mt); this.mt = setTimeout(() => m.classList.remove('show'), 4500); } catch(e) {} },
   vol(v){ S.radio.vol = v; if (this.el) this.el.volume = v; save(); },
-  sync(){ try { Snd.apply(); } catch(e) {} try { const b = document.getElementById('bRadio'), m = document.getElementById('mRadio'); for (const x of [b, m]) if (x) { x.classList.toggle('on', this.playing); x.classList.toggle('hidden', x === b && !this.can()); } } catch(e) {} if (!this.can() && this.playing) this.pause(); },
+  sync(){ try { Snd.apply(); } catch(e) {} try { const b = document.getElementById('bRadio'), m = document.getElementById('mRadio'); for (const x of [b, m]) if (x) { x.classList.toggle('on', this.playing); x.classList.toggle('hidden', x === b && !this.can()); } } catch(e) {} if (!this.can() && this.playing) this.pause(); try { if (CO.on && this.amDJ()) coSend(); } catch(e) {} },
 };
 /* ---------- CUENTAS: usuario + correo + contraseña, guardado en la nube (Supabase) ---------- */
 const SUPA = window.ZB_SUPA || {url:'', key:''};   // ← Project URL y clave "anon public" de Supabase
@@ -1460,7 +1481,7 @@ async function coJoin(code, max, host){
   const r = await Net.coopJoin('zb-sala-' + code.toLowerCase(), list => coPeers(list)); if (!r) { CO.st = 'off'; return false; }
   CO.room = r; CO.on = true; coSend(); return true;
 }
-function coLeave(){ if (CO.room) { try { CO.room.leave(); } catch(e) {} } CO.room = null; CO.on = false; CO.st = 'off'; CO.peers.clear(); coClearOthers(); }
+function coLeave(){ if (Radio.fol) { Radio.fol = false; Radio.pause(); } if (CO.room) { try { CO.room.leave(); } catch(e) {} } CO.room = null; CO.on = false; CO.st = 'off'; CO.peers.clear(); coClearOthers(); }
 function coClearOthers(){ for (const m of CO.others.values()) { try { R.scene.remove(m.g); } catch(e) {} } CO.others.clear(); }
 function coPeers(list){
   const now = performance.now(), seen = new Set();
@@ -1470,6 +1491,7 @@ function coPeers(list){
   const h = coHost(); if (h) CO.hostSeen = now;
   // empezar cuando el anfitrión empieza
   if (!CO.host && h && h.st === 'play' && h.gid && h.gid !== CO.lastGid && CO.st !== 'play' && coActive().some(m => m.me)) coStart(h);
+  try { Radio.follow(); Radio.sync(); } catch(e) {}
   CO.onChange && CO.onChange();
 }
 function coMembers(){ const me = {me:true, key:'me', n:S.nick || 'Tú', sk:S.outfit, lv:S.lvl, jt:CO.jt, h:CO.host ? 1 : 0, st:CO.st}; return [me, ...CO.peers.values()].sort((a, b) => a.jt - b.jt); }
@@ -1479,7 +1501,8 @@ function coPlayers(){ const g = G; return [...CO.peers.values()].filter(p => p.s
 function coEv(...a){ CO.ev.push([++CO.evSeq, ...a]); if (CO.ev.length > 120) CO.ev.splice(0, CO.ev.length - 120); }
 function coSend(){
   if (!CO.room) return; const g = G;
-  const o = {n:(S.nick || 'Jugador').slice(0, 16), sk:S.outfit, w:S.weapon, ph:(S.acc && S.acc.eq) || 'none', lv:S.lvl, jt:CO.jt, h:CO.host ? 1 : 0, m:CO.max, st:CO.st, map:S.map, gid:CO.gid};
+  const o = {n:(S.nick || 'Jugador').slice(0, 16), sk:S.outfit, w:S.weapon, ph:Radio.ph(), oh:(S.acc && S.acc.eq) || 'none', lv:S.lvl, jt:CO.jt, h:CO.host ? 1 : 0, m:CO.max, st:CO.st, map:S.map, gid:CO.gid};
+  if (Radio.amDJ()) o.rd = Radio.rd();
   if (CO.st === 'play' && g && g.coop) { const p = g.p;
     Object.assign(o, {x:Math.round(p.x), y:Math.round(p.y), a:+p.aim.toFixed(2), f:p.firing && !p.down ? 1 : 0, hp:Math.round(p.hp), mh:Math.round(p.maxHp), dn:p.down || g.dead ? 1 : 0, tf:p.tf || 0, mv:(p.mv || 0) > .1 ? 1 : 0, hb:CO.hbs, rv:p.down ? +(p.rev || 0).toFixed(1) : 0});
     if (CO.host) { coZPack(o); o.B = coB(); o.E = coEvStr(); } }
@@ -2050,7 +2073,7 @@ function addPhones(g, id, hero, oid){
   U.phones = G;
 }
 
-function buildChar(o, w, tf, ph){ const g = buildChar0(o, w, tf); const id = ph === undefined ? (S.acc && S.acc.eq) : ph; if (id && id !== 'none') { try { addPhones(g, id, !!o.ex, tf === 1 ? 'f_golem' : tf === 2 ? 'f_bestia' : o.id); } catch(e) {} } return g; }
+function buildChar(o, w, tf, ph){ const g = buildChar0(o, w, tf); const id = ph === undefined ? Radio.ph() : ph; if (id && id !== 'none') { try { addPhones(g, id, !!o.ex, tf === 1 ? 'f_golem' : tf === 2 ? 'f_bestia' : o.id); } catch(e) {} } return g; }
 function buildChar0(o, w, tf){
   if (o.ex) return buildHero(o, w, tf);
   const g = new THREE.Group(), X = Object.assign({hair:'#5a3a22', pants:'#3a3656'}, OEXTRA[o.id]||{}), skin = o.skin, shoe = '#2a2236';
@@ -2401,7 +2424,7 @@ function initCine(){
 }
 function renderCine(dt){
   const C = CINE; if (!C || !R) return; C.t += dt; const t = C.t;
-  const eqNow = (S.acc && S.acc.eq) || 'none', key = S.outfit + '|' + S.weapon + '|' + eqNow; if (key !== C.heroKey) { const hadEq = C.heroEq; C.sc.remove(C.hero); C.hero = buildChar(O(S.outfit), W(S.weapon)); C.hero.position.set(-38, 11, 30); C.sc.add(C.hero); C.heroKey = key; C.phoneM = null; if (eqNow !== 'none' && eqNow !== hadEq && hadEq !== undefined) C.equipT = 1; C.heroEq = eqNow; }
+  const eqNow = Radio.ph() || 'none', key = S.outfit + '|' + S.weapon + '|' + eqNow; if (key !== C.heroKey) { const hadEq = C.heroEq; C.sc.remove(C.hero); C.hero = buildChar(O(S.outfit), W(S.weapon)); C.hero.position.set(-38, 11, 30); C.sc.add(C.hero); C.heroKey = key; C.phoneM = null; if (eqNow !== 'none' && eqNow !== hadEq && hadEq !== undefined) C.equipT = 1; C.heroEq = eqNow; }
   const H = C.hero, U = H.userData;
   // horda
   let tgt = null;
@@ -2646,7 +2669,7 @@ function render3D(dt){
   R.ground.position.set(Math.round(tx/400)*400, 0, Math.round(tz/400)*400);
   updProps(tx, tz); if (R.sky) R.sky.position.set(R.cam.position.x, 0, R.cam.position.z); snowFx(!!(MAPS[S.map] || {}).snow && !S.settings.lowfx, dt, tx, tz);
   // jugador
-  const key = S.outfit + '|' + S.weapon + '|' + S.settings.outline + '|' + (g.p.tf||0) + '|' + ((S.acc && S.acc.eq) || '');
+  const key = S.outfit + '|' + S.weapon + '|' + S.settings.outline + '|' + (g.p.tf||0) + '|' + (Radio.ph() || '');
   if (R.pKey !== key) { if (R.player) { R.scene.remove(R.player); R.player.traverse(o => o.geometry && o.geometry.dispose()); } R.player = buildChar(O(S.outfit), W(S.weapon), g.p.tf||0); R.scene.add(R.player); R.pKey = key; }
   const pl = R.player, u = pl.userData, moving = (p.mv || 0) > .1;
   pl.position.set(p.x, 0, p.y); pl.rotation.set(0, -p.aim, 0);
@@ -3196,17 +3219,18 @@ function openPhones(){
 function openRadio(onEnd){
   if (!Radio.can()) { if (onEnd) onEnd(); return openPhones(); }
   const fm = s => isFinite(s) ? Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2, '0') : '0:00';
-  const draw = () => { const tr = TRACKS[S.radio.tr || 0];
+  const draw = () => { const tr = TRACKS[S.radio.tr || 0], gh = Radio.guest(), dis = gh ? 'disabled' : '';
     showModal(`<div class="mh"><h2>Radio Flores</h2><button class="x" data-close>×</button></div>
       <div class="phone"><div class="notch"></div><div class="spot">
         <div class="top"><span>⌄</span><b>REPRODUCIENDO</b><span>⋯</span></div>
+        ${gh ? `<div class="rLock">👑 Radio de <b>${esc(gh.n || 'tu compañero')}</b> · ${gh.h ? 'creó el grupo' : 'tiene cascos'} y elige la música</div>` : ''}
         <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1ed760"/><path d="M6.5 9.5c3.8-1.2 8-.9 11.2.9M7.2 12.6c3.2-.9 6.5-.6 9.1.9M7.9 15.5c2.6-.6 5-.4 7.1.7" stroke="#000" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>Radio Flores</div>
         <div class="vinyl ${Radio.playing ? 'spin' : ''}"><img src="${tr.img}" alt=""></div>
         <h3>${esc(tr.t)}</h3><div class="art">${esc(tr.a)}</div>
         <div class="bar"><i id="rBar"></i></div><div class="tm"><span id="rCur">0:00</span><span id="rDur">0:00</span></div>
-        <div class="ctl"><button id="rPrev">⏮</button><button class="pp" id="rPP">${Radio.playing ? '❚❚' : '▶'}</button><button id="rNext">⏭</button></div>
+        <div class="ctl"><button id="rPrev" ${dis}>⏮</button><button class="pp" id="rPP" ${dis}>${Radio.playing ? '❚❚' : '▶'}</button><button id="rNext" ${dis}>⏭</button></div>
         <div class="vol">🔈<input type="range" id="rVol" min="0" max="1" step=".05" value="${S.radio.vol ?? .8}">🔊</div>
-        <div class="lst">${TRACKS.map((t, i) => `<button data-tr="${i}" class="${i === (S.radio.tr||0) ? 'cur' : ''}"><img src="${t.img}" alt=""><span><b>${esc(t.t)}</b><small>${esc(t.a)}</small></span></button>`).join('')}</div>
+        <div class="lst">${TRACKS.map((t, i) => `<button data-tr="${i}" ${dis} class="${i === (S.radio.tr||0) ? 'cur' : ''}"><img src="${t.img}" alt=""><span><b>${esc(t.t)}</b><small>${esc(t.a)}</small></span></button>`).join('')}</div>
       </div></div>`, onEnd);
     $('#rPP').onclick = () => { Radio.toggle(); setTimeout(draw, 700); }; $('#rNext').onclick = () => { Radio.next(1); setTimeout(draw, 700); }; $('#rPrev').onclick = () => { Radio.next(-1); setTimeout(draw, 700); };
     $('#rVol').oninput = e => Radio.vol(+e.target.value);
