@@ -724,6 +724,7 @@ body.rot .mside .mb.coopb{grid-column:1/-1}
 /* el logo del menú no debe tapar los botones (radio, ajustes) */
 .mlogo,.mlogo *{pointer-events:none}
 #pwaTip{position:fixed;left:50%;bottom:calc(var(--vvb,0px) + 10px);transform:translateX(-50%);z-index:60;max-width:min(92vw,520px);display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(20,10,40,.95);border:2px solid #ffd23f;color:#fff;font:600 13px var(--cond);box-shadow:0 6px 20px rgba(0,0,0,.5)}#pwaTip b{color:#ffd23f}#pwaTip button{flex:none;padding:6px 10px;border-radius:8px;background:#ffd23f;color:#1a1208;font:800 12px var(--cond)}
+#modal input[type=range]{touch-action:none}
 </style>
 </head>
 <body>
@@ -814,6 +815,7 @@ body.rot .mside .mb.coopb{grid-column:1/-1}
   <div class="col" style="max-width:340px">
     <h2 class="logo" style="font-size:56px"><span>PAUSA</span></h2>
     <button class="play" id="bResume">SEGUIR</button>
+    <button class="btn" id="bPSet">⚙️ Ajustes</button>
     <button class="btn" id="bRestart">Reiniciar</button>
     <button class="btn" id="bQuit">Salir al menú</button>
   </div>
@@ -881,7 +883,7 @@ const ADMIN_HS = [
   'b05a9c286fdad15817d904aaf84265ae32cdc01adad7f7da7faef9ae0c72a9b4',  // AMIGO5
 ];
 function adminNorm(c){ c = String(c).toUpperCase().replace(/[\s_.]/g, '').replace(/[–—]/g, '-'); c = c.replace(/^AMIG0/, 'AMIGO').replace(/^FL0RES/, 'FLORES'); if (!c.includes('-') && /^(AMIGO\d|FLORES)/.test(c)) c = c.replace(/^(AMIGO\d|FLORES)/, '$1-'); return c; }
-async function adminTry(code){ try { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(adminNorm(code))); const h = [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join(''); if (ADMIN_HS.includes(h)) { S.admin = 1; S.adminH = h; adminFill(); save(); return true; } } catch(e) {} return false; }
+async function adminTry(code){ try { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(adminNorm(code))); const h = [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join(''); if (ADMIN_HS.includes(h)) { S.admin = 1; S.adminH = h; S.vipH = h; adminFill(); save(); return true; } } catch(e) {} return false; }
 function adminFill(){ if (!S || !S.admin) return; if (!S.adminH || !ADMIN_HS.includes(S.adminH)) { S.admin = 0; S.adminH = ''; S.money = 5000; S.gems = 0; return; } if (S.money < 9e8) S.money = 999999999; if ((S.gems || 0) < 9e8) S.gems = 999999999; }
 const TRACKS = [
   {t:'El Camarón Enamorado', src:'music/el_camaron_enamorado.mp3', img:'music/covers/el_camaron_enamorado.jpg'},
@@ -895,7 +897,7 @@ const BASE_TR = TRACKS.length;
 const songKey = t => (String(t.a || '') + '|' + String(t.t || '')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9|]+/g, '');   // las 6 de Radio Flores; detrás van las canciones que cada uno añade desde SU móvil
 /* ---------- Mis canciones: archivos del propio dispositivo (IndexedDB). No se suben a ningún sitio ---------- */
 // 🔒 exclusivo: solo tú y tus colegas con código de admin
-const secretOK = () => !!(S && S.admin && S.adminH && ADMIN_HS.includes(S.adminH));
+const secretOK = () => !!(S && ((S.admin && S.adminH && ADMIN_HS.includes(S.adminH)) || (S.vipH && ADMIN_HS.includes(S.vipH))));
 const MyMusic = {
   db:null,
   open(){ return this.db ? Promise.resolve(this.db) : new Promise((ok, ko) => { const r = indexedDB.open('zomblast_music', 1); r.onupgradeneeded = () => r.result.createObjectStore('songs', {keyPath:'id'}); r.onsuccess = () => { this.db = r.result; ok(this.db); }; r.onerror = () => ko(r.error); }); },
@@ -3090,13 +3092,20 @@ $('#bTrans').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPr
 function pause(on){ if (!G || G.dead) return; paused = on; $('#scrPause').classList.toggle('hidden', !on); joy.on = false; Snd.mode = on ? 'menu' : 'game'; last = performance.now(); }
 $('#bPause').onclick = () => { Snd.play('ui'); pause(true); };
 $('#bResume').onclick = () => pause(false);
+$('#bPSet').onclick = () => { Snd.play('ui'); openSettings(); };
 $('#bRestart').onclick = () => { paused = false; $('#scrPause').classList.add('hidden'); if (G && G.mode === 'coop') return; startMode(G.mode, G.mode === 'duel' ? G.opt : undefined); };
 $('#bQuit').onclick = () => { paused = false; if (G && G.mode === 'coop') { coLeave(); } toMenu(); };
 
 /* ====================== FLOW ====================== */
 let duel = null;
 function startMode(mode, opt){ Snd.init(); if (mode === 'duel') newRun('duel', opt || {seed:duel.seed, target:duel.score, from:duel.nick}); else newRun(mode === 'daily' ? 'daily' : 'inf', opt || {}); Snd.play('wave'); }
-function toMenu(){ startDemo(); state = 'menu'; Snd.mode = 'menu'; ['#hud','#scrOver','#scrPause','#scrPick'].forEach(s => $(s).classList.add('hidden')); $('#scrMenu').classList.remove('hidden'); refreshMenu(); }
+/* ---------- actualización automática: si hay versión nueva, se recarga sola (solo en el menú, nunca en mitad de una partida) ---------- */
+const BUILD = '20261203020854'; let NEWV = '';
+function goUpdate(v){ try { if (sessionStorage.getItem('zb_upd') === v) return false; sessionStorage.setItem('zb_upd', v); } catch(e) {} try { save(); } catch(e) {} location.replace(location.pathname + '?v=' + v + location.hash); return true; }
+function checkUpdate(){ if (!/^https?:$/.test(location.protocol) || BUILD.startsWith('__')) return;
+  fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.v || j.v === BUILD) return; NEWV = j.v;
+    if (state === 'menu' && $('#modal').classList.contains('hidden')) goUpdate(j.v); else toast('🔄 Hay una versión nueva', 'Se actualiza sola al volver al menú'); }).catch(() => {}); }
+function toMenu(){ if (NEWV && goUpdate(NEWV)) return; startDemo(); state = 'menu'; Snd.mode = 'menu'; ['#hud','#scrOver','#scrPause','#scrPick'].forEach(s => $(s).classList.add('hidden')); $('#scrMenu').classList.remove('hidden'); refreshMenu(); }
 function again(){ Snd.play('ui'); if (G.mode === 'coop') { toMenu(); CO.st = 'lobby'; coSend(); openCoop(); return; } startMode(G.mode, G.mode === 'duel' ? G.opt : undefined); }
 let coopSel = 2;
 function openCoop(){
@@ -3645,7 +3654,7 @@ function openSettings(){
   $('#bReload').onclick = () => location.reload();
   const ni = $('#nick'); ni.onchange = ni.onblur = () => { const v = cleanNick(ni.value); if (v.length >= 2) { S.nick = v; save(); refreshMenu(); } ni.value = S.nick; };
   { const bo = $('#bAdmOff'); if (bo) bo.onclick = () => { if (!bo.dataset.arm) { bo.dataset.arm = 1; bo.textContent = '¿Seguro? Toca otra vez'; return; }
-    S.admin = 0; S.adminH = ''; S.money = 5000; S.gems = 0; save(); try { Acc.upload(); } catch(e) {} refreshMenu(); Snd.play('ui'); toast('Modo admin quitado', 'Conservas tus armas, skins y niveles'); MyMusic.load(); openSettings(); }; }
+    S.admin = 0; S.adminH = ''; S.money = 5000; S.gems = 0; /* el pase de canciones secretas (S.vipH) se mantiene */ save(); try { Acc.upload(); } catch(e) {} refreshMenu(); Snd.play('ui'); toast('Modo admin quitado', 'Conservas tus armas, skins y niveles'); MyMusic.load(); openSettings(); }; }
   $('#sAdm').onkeydown = e => e.stopPropagation(); $('#bAdm').onclick = async () => { const ok = await adminTry($('#sAdm').value); if (ok) { Snd.play('hype'); toast('Modo ADMIN', 'Dinero y gemas infinitos ∞ · 🔒 Canciones secretas'); refreshMenu(); MyMusic.load().then(() => MyMusic.sync()); } else { Snd.play('err'); toast('Código incorrecto', ''); } $('#sAdm').value = ''; };
   let arm = false; $('#bReset').onclick = e => { if (!arm) { arm = true; e.target.textContent = '¿Seguro? Toca otra vez'; return; } try { localStorage.removeItem(SAVE_KEY); } catch(x){} const uid = S.uid; load(); S.uid = uid; save(); hideModal(); refreshMenu(); toast('Progreso borrado', 'Empiezas de cero'); };
 }
@@ -3689,6 +3698,7 @@ const LMSG = ['Preparando el apocalipsis…','Cargando motor 3D…','Despertando
 let tipI = 0, tipT = null;
 async function boot(){
   initMoney(); Acc.boot().catch(() => {}); MyMusic.load().catch(() => {});
+  setTimeout(checkUpdate, 4000); setInterval(checkUpdate, 5*60*1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
   setTimeout(function hashJoin(){ const m = location.hash.match(/sala-([A-Z0-9]{5})/i); if (!m) return; if (!Net.ready || state !== 'menu' || !$('#scrMenu') || $('#scrMenu').classList.contains('hidden')) return setTimeout(hashJoin, 800); history.replaceState(null, '', location.pathname + location.search); coJoin(m[1].toUpperCase(), 4, false).then(ok => ok ? coLobby() : toast('No se pudo entrar en la sala', m[1])); }, 1500);
   tipT = setInterval(() => { const e = $('#lTip'); e.style.opacity = 0; setTimeout(() => { tipI = (tipI + 1) % TIPS.length; e.textContent = TIPS[tipI]; e.style.opacity = 1; }, 300); }, 3200);
   const MINL = 9000; let tgt = 0, shown = 0, done = null; const tStart = performance.now();
