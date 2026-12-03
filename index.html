@@ -710,6 +710,9 @@ body.rot .mside .mb.coopb{grid-column:1/-1}
 .myempty{font:600 12px var(--cond);color:#b3b3b3;text-align:left;margin:4px 2px}
 .spot .lst .lrow{display:flex;align-items:center;gap:4px}.spot .lst .lrow>button[data-tr]{flex:1;min-width:0;width:auto}.spot .lst .lrow>button[data-tr] span{min-width:0}.spot .lst .lrow>button[data-tr] b,.spot .lst .lrow>button[data-tr] small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spot .lst .lrow .ldel{width:34px;height:34px;flex:none;padding:0;justify-content:center;border-radius:50%;background:rgba(255,255,255,.08);font-size:15px}.myadd{white-space:nowrap;flex:none}.myh span{min-width:0;padding-right:8px}
+.grpl{margin-top:12px;padding:10px;border-radius:12px;background:rgba(30,215,96,.08);border:1px solid rgba(30,215,96,.35);text-align:left}.grpl h5{margin:0 0 2px;font:400 17px Anton,sans-serif;letter-spacing:.02em}.grpl>small{display:block;font:600 11px var(--cond);color:#b3b3b3;margin-bottom:6px}
+.grpl .gr{display:flex;align-items:center;gap:8px;padding:6px 2px;border-top:1px solid rgba(255,255,255,.06)}.grpl .gr div{flex:1;min-width:0}.grpl .gr b{display:block;font:700 14px var(--cond);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.grpl .gr small{font:600 11px var(--cond);color:#b3b3b3}
+.grpl .ok,.grpl .no{flex:none;font:800 11px var(--cond);padding:4px 8px;border-radius:999px}.grpl .ok{background:rgba(30,215,96,.2);color:#1ed760}.grpl .no{background:rgba(255,138,154,.15);color:#ff8a9a}
 </style>
 </head>
 <body>
@@ -889,6 +892,9 @@ const MyMusic = {
   async share(id){ const s = (await this.all()).find(x => x.id === id); if (!s) return false; const name = (s.a + ' - ' + s.t).replace(/[\\/:*?"<>|]+/g, '') + '.mp3', f = new File([s.blob], name, {type:s.blob.type || 'audio/mpeg'});
     try { if (navigator.canShare && navigator.canShare({files:[f]})) { await navigator.share({files:[f], title:s.t, text:'🎧 Añádela en ZOMBLAST → Radio Flores → Mis canciones'}); return true; } } catch(e) { if (e && e.name === 'AbortError') return false; }
     const u = URL.createObjectURL(f), l = document.createElement('a'); l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); return true; },
+  // solo los NOMBRES (para la lista del grupo); los archivos nunca salen del móvil
+  names(){ return TRACKS.slice(BASE_TR, BASE_TR + 12).map(t => [songKey(t).slice(0, 40), String(t.t).slice(0, 28), String(t.a).slice(0, 22)]); },
+  has(k, t){ return TRACKS.some((x, n) => n >= BASE_TR && (songKey(x) === k || songKey({t:x.t}) === songKey({t}))); },
   async del(id){ const db = await this.open(); return new Promise(ok => { const t = db.transaction('songs', 'readwrite'); t.objectStore('songs').delete(id); t.oncomplete = ok; t.onerror = ok; }); },
   cover(t, a){ try { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); let h = 0; for (const ch of a + t) h = (h*31 + ch.charCodeAt(0)) >>> 0;
       const g = x.createLinearGradient(0, 0, 256, 256); g.addColorStop(0, `hsl(${h % 360},70%,45%)`); g.addColorStop(1, `hsl(${(h >> 8) % 360},70%,18%)`); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
@@ -1636,7 +1642,7 @@ function coPlayers(){ const g = G; return [...CO.peers.values()].filter(p => p.s
 function coEv(...a){ CO.ev.push([++CO.evSeq, ...a]); if (CO.ev.length > 120) CO.ev.splice(0, CO.ev.length - 120); }
 function coSend(){
   if (!CO.room) return; const g = G;
-  const o = {n:(S.nick || 'Jugador').slice(0, 16), sk:S.outfit, w:S.weapon, ph:Radio.ph(), oh:(S.acc && S.acc.eq) || 'none', lv:S.lvl, jt:CO.jt, h:CO.host ? 1 : 0, m:CO.max, st:CO.st, map:S.map, gid:CO.gid};
+  const o = {ms:MyMusic.names(), n:(S.nick || 'Jugador').slice(0, 16), sk:S.outfit, w:S.weapon, ph:Radio.ph(), oh:(S.acc && S.acc.eq) || 'none', lv:S.lvl, jt:CO.jt, h:CO.host ? 1 : 0, m:CO.max, st:CO.st, map:S.map, gid:CO.gid};
   if (Radio.amDJ()) o.rd = Radio.rd();
   if (CO.st === 'play' && g && g.coop) { const p = g.p;
     Object.assign(o, {x:Math.round(p.x), y:Math.round(p.y), a:+p.aim.toFixed(2), f:p.firing && !p.down ? 1 : 0, hp:Math.round(p.hp), mh:Math.round(p.maxHp), dn:p.down || g.dead ? 1 : 0, tf:p.tf || 0, mv:(p.mv || 0) > .1 ? 1 : 0, hb:CO.hbs, rv:p.down ? +(p.rev || 0).toFixed(1) : 0});
@@ -3352,6 +3358,13 @@ function openPhones(){
   box.querySelectorAll('[data-unq]').forEach(b => b.onclick = () => { S.acc.eq = 'none'; save(); Snd.play('ui'); Radio.pause(); refreshMenu(); Radio.sync(); openPhones(); });
 }
 let RV = 'now';
+// lista del grupo: qué canciones secretas tiene cada uno (solo nombres) y si tú también la tienes
+function grpList(){ if (typeof CO === 'undefined' || !CO.on) return ''; const M = new Map();
+  for (const m of coActive()) { const L = m.me ? MyMusic.names() : (Array.isArray(m.ms) ? m.ms : []);
+    for (const s of L) { if (!Array.isArray(s) || !s[1]) continue; const k = String(s[0] || s[1]); const e = M.get(k) || {t:String(s[1]), a:String(s[2] || ''), k, who:[]}; e.who.push(m.me ? 'tú' : (m.n || 'Jugador')); M.set(k, e); } }
+  const rows = [...M.values()];
+  return `<div class="grpl"><h5>👥 Canciones secretas del grupo</h5><small>Para oírlas todos a la vez, cada uno necesita tener el MP3 en su móvil (pídeselo a quien la tenga y añádelo con ＋ Añadir).</small>
+    ${rows.length ? rows.map(e => { const has = MyMusic.has(e.k, e.t); return `<div class="gr"><div><b>${esc(e.t)}</b><small>${esc(e.a)} · la tiene ${esc(e.who.join(', '))}</small></div><span class="${has ? 'ok' : 'no'}">${has ? '✅ La tienes' : '⬇️ Te falta'}</span></div>`; }).join('') : '<p class="myempty">Nadie del grupo ha añadido canciones todavía.</p>'}</div>`; }
 function radioArtist(onEnd){
   const pl = S.radio.pl || {}, tot = Object.values(pl).reduce((a, b) => a + b, 0), cur = S.radio.tr || 0, gh = Radio.guest();
   const order = TRACKS.slice(0, BASE_TR).map((t, i) => i).sort((a, b) => (pl[b] || 0) - (pl[a] || 0) || a - b);
@@ -3388,9 +3401,10 @@ function openRadio(onEnd){
         <div class="ctl"><button id="rPrev" ${dis}>⏮</button><button class="pp" id="rPP" ${dis}>${Radio.playing ? '❚❚' : '▶'}</button><button id="rNext" ${dis}>⏭</button></div>
         <div class="vsl"><button id="rVd">−</button><div class="vtr" id="rVol"><i></i><b></b></div><button id="rVu">+</button><em id="rVp"></em></div>
         <div class="lst">${TRACKS.slice(0, BASE_TR).map((t, i) => `<button data-tr="${i}" ${dis} class="${i === (S.radio.tr||0) ? 'cur' : ''}"><img src="${t.img}" alt=""><span><b>${esc(t.t)}</b><small>${esc(t.a)}</small></span></button>`).join('')}</div>
-        <div class="myh"><span><b>Mis canciones</b><small>Música de tu móvil · solo suena en tu juego, no se sube a ningún sitio</small></span><button class="myadd" id="rAdd">＋ Añadir</button></div>
+        <div class="myh"><span><b>🔒 Canciones secretas</b><small>Tus MP3 del móvil · solo suenan en tu juego, no se suben a ningún sitio</small></span><button class="myadd" id="rAdd">＋ Añadir</button></div>
         <input type="file" id="rFile" accept="audio/*,.mp3,.m4a" multiple hidden>
         <div class="lst">${TRACKS.length > BASE_TR ? TRACKS.slice(BASE_TR).map((t, k) => { const i = BASE_TR + k; return `<div class="lrow"><button data-tr="${i}" ${dis} class="${i === (S.radio.tr||0) ? 'cur' : ''}"><img src="${t.img}" alt=""><span><b>${esc(t.t)}</b><small>${esc(t.a)}</small></span></button><button class="ldel" data-sh="${t.id}" aria-label="Compartir" style="color:#1ed760">📤</button><button class="ldel" data-ed="${t.id}" aria-label="Editar" style="color:#fff">✏️</button><button class="ldel" data-del="${t.id}" aria-label="Quitar">🗑</button></div>`; }).join('') : '<p class="myempty">Toca «＋ Añadir» y elige canciones que tengas guardadas en tu móvil u ordenador.</p>'}</div>
+        ${grpList()}
       </div></div>`, onEnd);
     $('#mbox').querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { Snd.play('ui'); RV = b.dataset.rv; openRadio(onEnd); });
     $('#rAdd').onclick = () => { Snd.play('ui'); $('#rFile').click(); };
