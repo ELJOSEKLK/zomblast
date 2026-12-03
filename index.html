@@ -3126,7 +3126,7 @@ $('#bQuit').onclick = () => { paused = false; if (G && G.mode === 'coop') { coLe
 let duel = null;
 function startMode(mode, opt){ Snd.init(); if (mode === 'duel') newRun('duel', opt || {seed:duel.seed, target:duel.score, from:duel.nick}); else newRun(mode === 'daily' ? 'daily' : 'inf', opt || {}); Snd.play('wave'); }
 /* ---------- actualización automática: si hay versión nueva, se recarga sola (solo en el menú, nunca en mitad de una partida) ---------- */
-const BUILD = '20261203024656'; let NEWV = '';
+const BUILD = '20261203025453'; let NEWV = '';
 function goUpdate(v){ try { if (sessionStorage.getItem('zb_upd') === v) return false; sessionStorage.setItem('zb_upd', v); } catch(e) {} try { save(); } catch(e) {} location.replace(location.pathname + '?v=' + v + location.hash); return true; }
 function checkUpdate(){ if (!/^https?:$/.test(location.protocol) || BUILD.startsWith('__')) return;
   fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.v || j.v === BUILD) return; NEWV = j.v;
@@ -3434,9 +3434,9 @@ function openPhones(){
   box.querySelectorAll('[data-unq]').forEach(b => b.onclick = () => { S.acc.eq = 'none'; save(); Snd.play('ui'); Radio.pause(); refreshMenu(); Radio.sync(); openPhones(); });
 }
 const IC = {prev:'<svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg>', next:'<svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M15.5 5H18v14h-2.5zM4 5v14l10.5-7z"/></svg>', play:'<svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path d="M8 4.5v15l12-7.5z"/></svg>', pause:'<svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg>'};
-function plHTML(dis){ return `        <div class="myh"><span><b>🎧 Mi playlist</b><small>${MyMusic.cloudOn() ? '☁️ Guardadas en tu cuenta, en privado: solo tú las ves, en todos tus dispositivos' : '📱 Se guardan solo en este dispositivo: no se suben a ningún sitio'}</small></span><button class="myadd" id="rAdd">＋ Añadir MP3</button></div>
+function plHTML(dis){ return `        <div class="myh"><span><b>🎧 Mi playlist${TRACKS.length > BASE_TR ? ' · ' + (TRACKS.length - BASE_TR) : ''}</b><small>${MyMusic.cloudOn() ? '☁️ Guardadas en tu cuenta, en privado: solo tú las ves, en todos tus dispositivos' : '📱 Se guardan solo en este dispositivo: no se suben a ningún sitio'}</small></span><button class="myadd" id="rAdd">＋ Añadir MP3</button></div>
         <input type="file" id="rFile" accept="audio/*,.mp3,.m4a" multiple hidden>
-        <div class="lst">${TRACKS.length > BASE_TR ? TRACKS.slice(BASE_TR).map((t, k) => { const i = BASE_TR + k; return `<div class="lrow"><button data-tr="${i}" ${dis} class="${i === (S.radio.tr||0) ? 'cur' : ''}"><img src="${t.img}" alt=""><span><b>${esc(t.t)}</b><small>${esc(t.a)}${MyMusic.cloudOn() ? ((S.songs || []).some(x => x.id === t.id) ? ' · ☁️' : ' · 📱 solo aquí') : ''}</small></span></button><button class="ldel" data-sh="${t.id}" aria-label="Compartir" style="color:#1ed760">📤</button><button class="ldel" data-ed="${t.id}" aria-label="Editar" style="color:#fff">✏️</button><button class="ldel" data-del="${t.id}" aria-label="Quitar">🗑</button></div>`; }).join('') : '<p class="myempty">Toca «＋ Añadir MP3» y elige canciones que tengas guardadas en tu móvil u ordenador.</p>'}</div>
+        <div class="lst">${TRACKS.length > BASE_TR ? TRACKS.slice(BASE_TR).map((t, k) => { const i = BASE_TR + k; return `<div class="lrow"><button data-tr="${i}" ${dis} class="${i === (S.radio.tr||0) ? 'cur' : ''}"><img src="${t.img}" alt=""><span><b>${i === (S.radio.tr||0) && Radio.playing ? '🔊 ' : ''}${esc(t.t)}</b><small>${esc(t.a)}${MyMusic.cloudOn() ? ((S.songs || []).some(x => x.id === t.id) ? ' · ☁️' : ' · 📱 solo aquí') : ''}</small></span></button><button class="ldel" data-sh="${t.id}" aria-label="Compartir" style="color:#1ed760">📤</button><button class="ldel" data-ed="${t.id}" aria-label="Editar" style="color:#fff">✏️</button><button class="ldel" data-del="${t.id}" aria-label="Quitar">🗑</button></div>`; }).join('') : '<p class="myempty">Toca «＋ Añadir MP3» y elige canciones que tengas guardadas en tu móvil u ordenador.</p>'}</div>
         ${TRACKS.length > BASE_TR ? '<button class="myshare" id="rShareAll">📤 Compartir mi playlist (WhatsApp, Discord…)</button>' : ''}
         ${grpList()}`; }
 function bindPl(redraw){
@@ -3453,16 +3453,14 @@ function radioPlaylist(onEnd){
   showModal(`<div class="mh"><h2>Radio Flores</h2><button class="x" data-close>×</button></div>
     <div class="phone"><div class="notch"></div><div class="spot">
       <div class="rtabs"><button data-rv="now">Reproduciendo</button><button data-rv="art">Artista</button><button data-rv="pl" class="on">Mi playlist</button></div>
-      <div class="plnow"><img src="${tr.img}" alt=""><span><b>${esc(tr.t)}</b><small>${esc(tr.a)}</small></span><button class="pp" id="plPP" ${dis}>${Radio.playing ? IC.pause : IC.play}</button></div>
       ${plHTML(dis)}
     </div></div>`, onEnd);
   const redraw = () => radioPlaylist(onEnd);
-  $('#mbox').querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { Snd.play('ui'); RV = b.dataset.rv; openRadio(onEnd); });
-  $('#plPP').onclick = () => { Radio.toggle(); setTimeout(redraw, 700); };
-  $('#mbox').querySelectorAll('[data-tr]').forEach(b => b.onclick = () => { Radio.load(+b.dataset.tr); if (Radio.el) Radio.el.currentTime = 0; save(); Radio.play(); setTimeout(redraw, 700); });
+  $('#mbox').querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { Snd.play('ui'); RV = b.dataset.rv; try { localStorage.setItem('zb_rv', RV); } catch(e) {} openRadio(onEnd); });
+  $('#mbox').querySelectorAll('[data-tr]').forEach(b => b.onclick = () => { const i = +b.dataset.tr; if (i === (S.radio.tr || 0) && Radio.el && Radio.el.src) Radio.toggle(); else { Radio.load(i); if (Radio.el) Radio.el.currentTime = 0; save(); Radio.play(); } setTimeout(redraw, 1100); });
   bindPl(redraw);
 }
-let RV = 'now';
+let RV = (() => { try { return localStorage.getItem('zb_rv') || 'now'; } catch(e) { return 'now'; } })();
 // lista del grupo: qué canciones secretas tiene cada uno (solo nombres) y si tú también la tienes
 function grpList(){ if (typeof CO === 'undefined' || !CO.on) return ''; const M = new Map();
   for (const m of coActive()) { const L = m.me ? MyMusic.names() : (Array.isArray(m.ms) ? m.ms : []);
@@ -3486,7 +3484,7 @@ function radioArtist(onEnd){
       <div class="abio"><b>Sobre DJ JOSEFLORES</b>Creador de ZOMBLAST y de todas las canciones de Radio Flores. Ponte los cascos y escúchalas mientras sobrevives a la horda.</div>
     </div></div>`, onEnd);
   const box = $('#mbox');
-  box.querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { Snd.play('ui'); RV = b.dataset.rv; openRadio(onEnd); });
+  box.querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { Snd.play('ui'); RV = b.dataset.rv; try { localStorage.setItem('zb_rv', RV); } catch(e) {} openRadio(onEnd); });
   $('#aFol').onclick = () => { S.radio.fol = !S.radio.fol; save(); Snd.play(S.radio.fol ? 'pick' : 'ui'); if (S.radio.fol) toast('Sigues a DJ JOSEFLORES', '¡Gracias por el apoyo! 🎧'); radioArtist(onEnd); };
   $('#aPlay').onclick = () => { if (Radio.playing) Radio.pause(); else Radio.play(); setTimeout(() => radioArtist(onEnd), 600); };
   box.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => { Radio.load(+b.dataset.tr); if (Radio.el) Radio.el.currentTime = 0; save(); Radio.play(); setTimeout(() => radioArtist(onEnd), 600); });
@@ -3512,7 +3510,7 @@ function openRadio0(onEnd){
         <div class="lst">${TRACKS.slice(0, BASE_TR).map((t, i) => `<button data-tr="${i}" ${dis} class="${i === (S.radio.tr||0) ? 'cur' : ''}"><img src="${t.img}" alt=""><span><b>${esc(t.t)}</b><small>${esc(t.a)}</small></span></button>`).join('')}</div>
         ${plHTML(dis)}
       </div></div>`, onEnd);
-    $('#mbox').querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { Snd.play('ui'); RV = b.dataset.rv; openRadio(onEnd); });
+    $('#mbox').querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { Snd.play('ui'); RV = b.dataset.rv; try { localStorage.setItem('zb_rv', RV); } catch(e) {} openRadio(onEnd); });
     bindPl(draw);
     $('#rPP').onclick = () => { Radio.toggle(); setTimeout(draw, 700); }; $('#rNext').onclick = () => { Radio.next(1); setTimeout(draw, 700); }; $('#rPrev').onclick = () => { Radio.next(-1); setTimeout(draw, 700); };
     { const tr = $('#rVol'), show = () => { const v = S.radio.vol ?? .8; tr.querySelector('i').style.width = v*100 + '%'; tr.querySelector('b').style.left = v*100 + '%'; $('#rVp').textContent = Math.round(v*100) + '%'; };
