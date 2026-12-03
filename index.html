@@ -1423,7 +1423,7 @@ const Snd = {
   midi: m => 440*Math.pow(2,(m-69)/12),
   play(n, k=0, o={}){
     if (!this.ac) return;
-    const menuOk = ['ui','err','buy','pick','hype','lvl','throw','start','tick','groan','growl','zdie'];
+    const menuOk = ['ui','err','buy','pick','hype','howl','lvl','throw','start','tick','groan','growl','zdie'];
     if (state !== 'play' && !menuOk.includes(n)) return; if (state !== 'play' && $('#scrMenu').classList.contains('hidden') && ['groan','growl','zdie'].includes(n)) return;
     const now = this.ac.currentTime;
     const gap = {shot:.05, hit:.04, coin:.03, groan:.22, growl:.2, zdie:.12, scream:.5, die:.05, eshot:.08, chomp:.15}[n] || 0; if (gap && now - (this.last[n]||0) < gap) return; this.last[n] = now;
@@ -1459,6 +1459,16 @@ const Snd = {
       case 'ui': this.tone(900,.05,'sine',.08); this.noise(.03,.05,'highpass',5000); break;
       case 'tick': this.tone(1800,.02,'sine',.04); break;
       case 'err': this.tone(140,.2,'triangle',.14,0,110); break;
+      case 'howl': { const a = this.ac, t0 = now, out = a.createGain(); out.gain.value = .9*v; out.connect(this.sfx);
+        const dl = a.createDelay(1), fb = a.createGain(); dl.delayTime.value = .23; fb.gain.value = .32; out.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(this.sfx);
+        const wolf = (t, k, vol) => { const g = a.createGain(), f1 = a.createBiquadFilter(), f2 = a.createBiquadFilter(); f1.type = f2.type = 'bandpass'; f1.Q.value = 6; f2.Q.value = 8;
+          f1.frequency.setValueAtTime(500*k, t); f1.frequency.linearRampToValueAtTime(900*k, t + .6); f1.frequency.linearRampToValueAtTime(650*k, t + 2.3); f2.frequency.value = 1300*k;
+          const base = [[0, 230], [.5, 520], [1.5, 560], [2.3, 330]];
+          for (const [ty, det, gv] of [['sawtooth', 0, .5], ['sine', 7, .9], ['triangle', -5, .5]]) { const o = a.createOscillator(); o.type = ty; o.detune.value = det; o.frequency.setValueAtTime(base[0][1]*k, t); for (const [tt, ff] of base.slice(1)) o.frequency.exponentialRampToValueAtTime(ff*k, t + tt);
+            const lfo = a.createOscillator(), lg = a.createGain(); lfo.frequency.value = 5.5; lg.gain.value = 9*k; lfo.connect(lg); lg.connect(o.frequency); lfo.start(t + .5); lfo.stop(t + 2.4);
+            const og = a.createGain(); og.gain.value = gv; o.connect(og); og.connect(f1); og.connect(f2); o.start(t); o.stop(t + 2.45); }
+          g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .35); g.gain.setValueAtTime(vol, t + 1.6); g.gain.exponentialRampToValueAtTime(.0001, t + 2.4); f1.connect(g); f2.connect(g); g.connect(out); };
+        wolf(t0, 1, .55); wolf(t0 + .45, 1.19, .22); break; }
       case 'hype': this.drum(55, .5, 0, this.sfx, .4); [0,7,12].forEach((s,i)=>this.tone(this.midi(64+s),.35,'triangle',.08,i*.05)); break;
       case 'dead': this.drum(40, .8, 0, this.sfx, 1.6); this.noise(1.4,.3,'lowpass',900,60); this.zvoice({f0:70, dur:1.6, vol:.3, jit:.4, bend:-.4, breath:.7, drive:6, gurgle:.6, formants:[[450, 300],[900, 700],[2200, 1900]], pan:0, when:.25}); break;
       case 'throw': this.noise(.25,.14,'bandpass',700,2200); break;
@@ -1637,6 +1647,7 @@ function fire(a0){
   p.flash = .06; Snd.play('shot', s.kind);
   if (s.kind === 'sniper' || s.kind === 'rocket' || s.kind === 'shotgun') g.cam.shake = Math.max(g.cam.shake, s.kind === 'shotgun' ? 4 : 6);
 }
+function iceShatter(x, y, k = 1){ burst(x, y, 10*k, '#7ad8ff', 240*k, .65, 9); burst(x, y, 6*k, '#e8f8ff', 160, .5, 11); try { Snd.play('hit'); } catch(e) {} }
 function spawnMini(){
   const g = G, pool = BOSSV.map((b, i) => [b, i]).filter(([b]) => b && ['toxbrute','spider','furnace','clown','tentacle','hive','brute','ape','spiky'].includes(b.body) && !b.trap); if (!pool.length) return;
   g._mini = 1; let z; try { z = spawnZ('boss'); } finally { g._mini = 0; } if (!z) return;
@@ -1650,6 +1661,7 @@ function spawnMini(){
 function hurtZ(z, dmg, kx=0, ky=0, silent){
   const g = G; if (z.dead || z.intro > 0) return; let d = dmg, crit = false;
   if (Math.random() < g.st.crit) { d *= 2.5; crit = true; }
+  if (z.frz > 0) d *= 1.4;
   if (z.type === 'shield' && z.sh > 0) { const ab = d*.75; z.sh -= ab; d -= ab; if (z.sh <= 0) { z.sh = 0; burst(z.x, z.y, 16, '#c8d0dc', 220, .5, 5); Snd.play('hit'); if (!S.settings.lowfx) addText(z.x, z.y - z.r - 10, '¡ESCUDO ROTO!', '#9ad8ff', 16); } }
   z.hp -= d; z.flash = .08; if (!silent) { g.hitT = .15; g.hitKill = z.hp <= 0; } if (z.type !== 'boss') { z.kx += kx; z.ky += ky; }
   if (g.coop && !CO.host) { if (CO.noRec) return; CO.dmg[z.id] = (CO.dmg[z.id] || 0) + d; z.dmgT = .6; if (!silent && !S.settings.lowfx) addText(z.x + (Math.random()-.5)*10, z.y - z.r, String(Math.round(d)), crit ? '#ffd23f' : '#fff', crit ? 20 : 14); Snd.play('hit'); if (z.hp <= 0) { z.dead = true; z.hideUntil = performance.now() + 1500; burst(z.x, z.y, 10, ZT[z.type].col, 180, .4, 5); } return; }
@@ -1658,7 +1670,7 @@ function hurtZ(z, dmg, kx=0, ky=0, silent){
   if (z.hp <= 0) killZ(z);
 }
 function killZ(z){
-  const g = G, t = ZT[z.type]; z.dead = true; g.kills++; if (g.coop && CO.host) coEv('k', z.id & 0xffff, Math.round(z.x), Math.round(z.y), ZTYPES.indexOf(z.type)); g.kt[z.type] = (g.kt[z.type]||0) + 1;
+  const g = G, t = ZT[z.type]; if (z.frz > 0) { iceShatter(z.x, z.y, z.type === 'boss' ? 2 : 1); z.frz = 0; } z.dead = true; g.kills++; if (g.coop && CO.host) coEv('k', z.id & 0xffff, Math.round(z.x), Math.round(z.y), ZTYPES.indexOf(z.type)); g.kt[z.type] = (g.kt[z.type]||0) + 1;
   g.streak++; g.streakT = 1.6; g.maxStreak = Math.max(g.maxStreak, g.streak);
   const HY = {10:['¡MULTIKILL!','#3de1ff'],25:['¡MASACRE!','#5cff8a'],50:['¡CARNICERÍA!','#ffd23f'],80:['¡IMPARABLE!','#ff4fa3'],120:['¡APOCALIPSIS!','#ff7a1a'],200:['¡DIOS ZOMBI!','#ffffff']};
   if (HY[g.streak]) hype(HY[g.streak][0], HY[g.streak][1]);
@@ -1696,12 +1708,12 @@ function transform(){
 /* ---------- habilidades de las ultramíticas ---------- */
 const ABIL = {
   x_mutante:{n:'TRANSFORMAR', cd:26},
-  x_lobo:{n:'ALIENTO HELADO', cd:16, dur:3.5},
+  x_lobo:{n:'ALIENTO HELADO', cd:22, dur:10},
   x_oni:{n:'KATANAS', cd:1},
   x_dragon:{n:'FUEGO DE DRAGÓN', cd:15, dur:3},
   x_meca:{n:'LLUVIA DE MISILES', cd:16, dur:2},
-  e_hielo:{n:'ALIENTO HELADO', cd:20, dur:3, k:'x_lobo', pw:.75},
-  e_mago:{n:'HECHIZO HELADO', cd:22, dur:3, k:'x_lobo', pw:.65},
+  e_hielo:{n:'ALIENTO HELADO', cd:22, dur:5, k:'x_lobo', pw:.8},
+  e_mago:{n:'HECHIZO HELADO', cd:22, dur:4, k:'x_lobo', pw:.7},
   e_fenix:{n:'LLAMARADA', cd:18, dur:2.5, k:'x_dragon', pw:.8},
   e_demonio:{n:'FUEGO INFERNAL', cd:18, dur:2.5, k:'x_dragon', pw:.8},
   e_sombra:{n:'KATANAS', cd:1, k:'x_oni', pw:.8},
@@ -1715,23 +1727,26 @@ function ability(){
   if (id === 'x_mutante') return transform();
   if (p.abCD > 0) return Snd.play('err');
   p.abCD = A2.cd; p.abT = A2.dur || 0; vib([30,30,60]);
-  if (id === 'x_lobo') { const R0 = 300*Math.sqrt(pw); g.booms.push({x:p.x, y:p.y, r:R0, t:0}); burst(p.x, p.y, 70, '#bfefff', 420, .9, 7); burst(p.x, p.y, 40, '#ffffff', 300, .7, 5);
-    let n = 0; for (const z of g.zs) { if (z.dead) continue; const d = Math.hypot(z.x - p.x, z.y - p.y); if (d < R0) { z.frz = (z.type === 'boss' ? 2.5 : 4)*pw; n++; hurtZ(z, 25*pw*(1 + g.wave*.1), 0, 0, true); burst(z.x, z.y, 6, '#bfefff', 120, .5, 4); } }
-    Snd.play('hype'); hype('❄️ ¡' + A2.n + '! · ' + n + ' congelados', '#9ae8ff'); }
+  if (id === 'x_lobo') { p.breath = {k:'ice', t:A2.dur, d:A2.dur, pw, tick:0}; p.frzN = 0; Snd.play(S.outfit === 'e_mago' ? 'hype' : 'howl'); hype('❄️ ¡' + A2.n + '!', '#9ae8ff'); }
   else if (id === 'x_oni') { p.kat = !p.kat; p.abCD = .6; Snd.play(p.kat ? 'hype' : 'pick'); hype(p.kat ? '⚔️ DOBLE KATANA' : '🔫 ARMA', p.kat ? '#ff3d3d' : '#ffd23f'); }
-  else if (id === 'x_dragon') { p.fireT = 0; Snd.play('boom'); hype('🔥 ¡' + A2.n + '!', '#ff8a2a'); }
+  else if (id === 'x_dragon') { p.fireT = 0; p.breath = {k:'fire', t:A2.dur || 3, d:A2.dur || 3, pw}; Snd.play('boom'); hype('🔥 ¡' + A2.n + '!', '#ff8a2a'); }
   else if (id === 'x_meca') { const tg = g.zs.filter(z => !z.dead).map(z => [z, Math.hypot(z.x - p.x, z.y - p.y)]).filter(q => q[1] < 620).sort((a, b) => a[1] - b[1]).slice(0, Math.round(10*pw)).map(q => q[0]);
-    p.mis = tg.map((z, i) => ({z, t:.15 + i*.16, x:z.x, y:z.y})); if (!p.mis.length) for (let i=0;i<6;i++) p.mis.push({t:.15 + i*.16, x:p.x + Math.cos(i)*160, y:p.y + Math.sin(i)*160});
+    p.mis = tg.map((z, i) => ({z, t:.55 + i*.13, x:z.x, y:z.y})); if (!p.mis.length) for (let i=0;i<6;i++) p.mis.push({t:.55 + i*.13, x:p.x + Math.cos(i)*160, y:p.y + Math.sin(i)*160});
     Snd.play('throw'); hype('🚀 ¡' + A2.n + '!', '#3de1ff'); }
 }
 function abilityTick(dt){
   const g = G, p = g.p, K = abK(), pw = abPw(); p.abCD = Math.max(0, (p.abCD || 0) - dt); if (K !== 'x_oni') p.kat = false;
+  if (p.breath) { const B = p.breath; B.t -= dt; if (B.k === 'ice') { const a = p.aim, R0 = 360*Math.sqrt(B.pw), prog = Math.min(1, (B.d - B.t)/.35);
+      B.tick -= dt; const doT = B.tick <= 0; if (doT) B.tick = .25;
+      for (const z of g.zs) { if (z.dead) continue; const dx = z.x - p.x, dy = z.y - p.y, d = Math.hypot(dx, dy); if (d > R0*prog + z.r) continue; let da = Math.atan2(dy, dx) - a; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) < .6 || d < 80) {
+        if (!(z.frz > 0)) { p.frzN = (p.frzN || 0) + 1; burst(z.x, z.y, 3, '#9ad8ff', 90, .4, 6); } z.frz = Math.max(z.frz || 0, (z.type === 'boss' ? 3 : 6.5)*B.pw);
+        if (doT) hurtZ(z, 16*B.pw*(1 + g.wave*.13)*(z.type === 'boss' ? 1.5 : 1), dx/d*30, dy/d*30, true); } } }
+    if (B.t <= 0) { if (B.k === 'ice' && p.frzN) hype('❄️ ' + p.frzN + ' CONGELADOS', '#bfefff'); p.breath = null; } }
   if (p.abT > 0) { p.abT -= dt;
     if (K === 'x_dragon') { p.fireT = (p.fireT || 0) - dt; if (p.fireT <= 0) { p.fireT = .1; const a = p.aim, dmg = 22*pw*(1 + g.wave*.14);
-      for (let i=0;i<5;i++) { const aa = a + (Math.random() - .5)*.6, sp = 380 + Math.random()*200; g.parts && burst(p.x + Math.cos(aa)*40, p.y + Math.sin(aa)*40, 2, Math.random() < .5 ? '#ffb13d' : '#ff5a1a', sp*.5, .45, 8); }
-      for (let k=1;k<=5;k++) burst(p.x + Math.cos(a)*k*44, p.y + Math.sin(a)*k*44, 2, k % 2 ? '#ff7a1a' : '#ffd23f', 90, .35, 6 + k);
+      burst(p.x + Math.cos(a)*230, p.y + Math.sin(a)*230, 2, '#3a2a2a', 60, .8, 10);
       for (const z of g.zs) { if (z.dead) continue; const dx = z.x - p.x, dy = z.y - p.y, d = Math.hypot(dx, dy); if (d > 250) continue; let da = Math.atan2(dy, dx) - a; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) < .42) hurtZ(z, dmg, dx/d*40, dy/d*40); } } } }
-  if (p.mis && p.mis.length) { for (const m of p.mis) { m.t -= dt; if (m.t <= 0 && !m.done) { m.done = 1; const x = m.z && !m.z.dead ? m.z.x : m.x, y = m.z && !m.z.dead ? m.z.y : m.y; explode(x, y, 95, 85*pw*(1 + g.wave*.14), false); } } if (p.mis.every(m => m.done)) p.mis = null; }
+  if (p.mis && p.mis.length) { for (const m of p.mis) { m.t -= dt; if (m.z && !m.z.dead) { m.x = m.z.x; m.y = m.z.y; } if (m.t <= 0 && !m.done) { m.done = 1; const x = m.x, y = m.y; explode(x, y, 95, 85*pw*(1 + g.wave*.14), false); } } if (p.mis.every(m => m.done)) p.mis = null; }
 }
 function slash(a0){
   const g = G, p = g.p, s = g.st, dmg = 75*abPw()*(1 + g.wave*.16)*(1 + (s.dmgB || 0)); p.aim = a0; p.slashT = .22; p.slashS = -(p.slashS || 1);
@@ -2032,7 +2047,7 @@ function update(dt){
         else { if (z.charge > 0) { z.charge -= dt; if (z.charge < .5) { z.x += z.cdx*z.spd*4.8*dt; z.y += z.cdy*z.spd*4.8*dt; } sp = 0; } }
       }
     }
-    if (z.frz > 0) { z.frz -= dt; sp *= z.type === 'boss' ? .35 : 0; if (z.type !== 'boss') { z.act = Math.max(z.act || 0, .25); z.hitCD = Math.max(z.hitCD, .25); } }
+    if (z.frz > 0) { z.frz -= dt; if (z.frz <= 0) { z.frz = 0; iceShatter(z.x, z.y, z.type === 'boss' ? 2 : 1); } sp *= z.type === 'boss' ? .35 : 0; if (z.type !== 'boss') { z.act = Math.max(z.act || 0, .25); z.hitCD = Math.max(z.hitCD, .25); } }
     z.x += dx/d*sp*dt + z.kx*dt*8; z.y += dy/d*sp*dt + z.ky*dt*8; z.kx *= Math.exp(-dt*10); z.ky *= Math.exp(-dt*10);
     if (z.type !== 'boss' || !z.intro) solid(z, Math.min(z.r, 20)*.8);
     near(z.x, z.y, z.r*2, o => { if (o === z || o.dead) return; const ox = z.x - o.x, oy = z.y - o.y, od = Math.hypot(ox, oy), m = z.r + o.r; if (od < m && od > 0) { const push = (m - od)*.5; z.x += ox/od*push*.5; z.y += oy/od*push*.5; } });
@@ -2438,6 +2453,16 @@ function buildChar0(o, w, tf){
 
 /* ---------- zombis (geometrías compartidas) ---------- */
 let ZG = null;
+function iceBlockGeo(inner){ const g = new THREE.IcosahedronGeometry(1, 1), ps = g.attributes.position, r = mulberry32(inner ? 9 : 4), v = new THREE.Vector3(), seen = new Map();
+  for (let i=0;i<ps.count;i++) { v.fromBufferAttribute(ps, i); const key = v.x.toFixed(3) + v.y.toFixed(3) + v.z.toFixed(3); let j = seen.get(key); if (j == null) { j = .85 + r()*.3; seen.set(key, j); } v.multiplyScalar(j); ps.setXYZ(i, v.x, v.y, v.z); }
+  g.scale(inner ? 8.6 : 10.5, inner ? 16 : 19, inner ? 8.6 : 10.5); g.translate(0, inner ? 16 : 17, 0); g.computeVertexNormals(); return g; }
+function streakTex(){ const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d'), r = mulberry32(3);
+  for (let i=0;i<60;i++) { const gx = r()*64, w = 2 + r()*6, a = .25 + r()*.6; const gr = x.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.3 + r()*.3, 'rgba(255,255,255,' + a + ')'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(gx, 0, w, 128); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+function breathFx(scene){ const tex = streakTex(), mk = (R, L, op) => { const geo = new THREE.ConeGeometry(R, L, 28, 10, true).translate(0, -L/2, 0).rotateZ(Math.PI/2); geo.rotateY(0);
+    const m = new THREE.MeshBasicMaterial({color:'#ffffff', map:tex, transparent:true, opacity:op, depthWrite:false, side:THREE.DoubleSide, blending:THREE.AdditiveBlending}); const me = new THREE.Mesh(geo, m); return me; };
+  const g = new THREE.Group(); const o = mk(1, 1, .45), i = mk(.55, .92, .8); g.add(o, i); const core = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshBasicMaterial({color:'#ffffff', transparent:true, opacity:.8, depthWrite:false, blending:THREE.AdditiveBlending})); g.add(core);
+  g.visible = false; scene.add(g); return {g, o, i, core, tex}; }
 function mergeG(list){ const ps = [], ns = []; for (let g of list) { g = g.index ? g.toNonIndexed() : g; g.computeVertexNormals(); ps.push(...g.attributes.position.array); ns.push(...g.attributes.normal.array); }
   const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(ps, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(ns, 3)); out.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(ps.length/3*2).fill(.5), 2)); return out; }
 function zGeos(){
@@ -2504,7 +2529,7 @@ function init3D(){
   const I = {
     zLeg: IM(zg.leg, tm(), MZ*2, .5), zTorso: IM(zg.torso, tm(), MZ, .55), zHead: IM(zg.head, tm(), MZ, .55), zArm: IM(zg.arm, tm(), MZ*2, .5), zHand: IM(zg.hand, tm(), MZ*2, .45),
     zEye: IM(zg.eye, new THREE.MeshBasicMaterial({color:'#ffffff'}), MZ*4), zMouth: IM(zg.mouth, tm(), MZ), zWound: IM(zg.wound, tm(), MZ),
-    zGun: IM(zg.gun, tm(), 60, .4), zShield: IM(BOX(3.2, 22, 18, 0, 0, 0), tm(), 80, .45), zSpike: IM(zg.spike, tm(), MZ*3, .35), zHelm: IM(zg.helm, tm(), 60, .4), zNurse: IM(zg.nurse, tm(), MZ, .35), zCross: IM(zg.cross, new THREE.MeshBasicMaterial({color:'#ffffff'}), MZ), zHard: IM(zg.hard, tm(), MZ, .35), zPcap: IM(zg.pcap, tm(), MZ, .35), zGas: IM(zg.gas, tm(), MZ, .35), zBlood: IM(zg.blood, new THREE.MeshToonMaterial({color:'#ffffff', gradientMap:grad()}), MZ*3), zSpBody: IM(zg.spBody, tm(), 120, .5), zGlow: IM(SPH(2.4, 10, 8), glowM({opacity:.55}), MZ*2), zTeeth: IM(zg.teeth, new THREE.MeshToonMaterial({color:'#ffffff', gradientMap:grad()}), MZ), zSpLeg: IM(zg.spLeg, tm(), 960, .3),
+    zGun: IM(zg.gun, tm(), 60, .4), zShield: IM(BOX(3.2, 22, 18, 0, 0, 0), tm(), 80, .45), zSpike: IM(zg.spike, tm(), MZ*3, .35), zHelm: IM(zg.helm, tm(), 60, .4), zNurse: IM(zg.nurse, tm(), MZ, .35), zCross: IM(zg.cross, new THREE.MeshBasicMaterial({color:'#ffffff'}), MZ), zHard: IM(zg.hard, tm(), MZ, .35), zPcap: IM(zg.pcap, tm(), MZ, .35), zGas: IM(zg.gas, tm(), MZ, .35), zBlood: IM(zg.blood, new THREE.MeshToonMaterial({color:'#ffffff', gradientMap:grad()}), MZ*3), zSpBody: IM(zg.spBody, tm(), 120, .5), zGlow: IM(SPH(2.4, 10, 8), glowM({opacity:.55}), MZ*2), zIce: IM(iceBlockGeo(), new THREE.MeshPhongMaterial({color:'#7ccfff', specular:'#ffffff', shininess:120, transparent:true, opacity:.66, flatShading:true, depthWrite:false, emissive:'#1a5aa8', emissiveIntensity:.55}), MZ), zIceIn: IM(iceBlockGeo(1), new THREE.MeshBasicMaterial({color:'#ffffff', transparent:true, opacity:.28, depthWrite:false, wireframe:true}), MZ), zFrost: IM(new THREE.CircleGeometry(1, 12).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({color:'#e8f8ff', transparent:true, opacity:.55, depthWrite:false}), MZ), zTeeth: IM(zg.teeth, new THREE.MeshToonMaterial({color:'#ffffff', gradientMap:grad()}), MZ), zSpLeg: IM(zg.spLeg, tm(), 960, .3),
     shadow: IM(new THREE.CircleGeometry(1, 16).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({color:'#120626', transparent:true, opacity:.35, depthWrite:false}), MZ + 4),
     splat: IM(new THREE.CircleGeometry(1, 10).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({color:'#ffffff', transparent:true, opacity:.6, depthWrite:false}), 160),
     bul: IM(capsule(1.3,10,6,2).rotateZ(Math.PI/2), glowM(), 900),
@@ -3100,28 +3125,42 @@ function render3D(dt){
   if (u.tail) u.tail.rotation.x = Math.sin(now*(moving ? 12 : 4))*.4; if (u.wingL) { const f = Math.sin(now*(moving ? 9 : 3))*.25; u.wingL.rotation.x = .5 + f; u.wingR.rotation.x = -.5 - f; } if (u.arms2) u.arms2.forEach((a, i) => { a.rotation.z = .25 + Math.sin(now*6 + i*3)*.15 + (p.flash > 0 ? -.2 : 0); });
   if (g.coop) coRenderOthers(dt, now); else if (CO.others.size) coClearOthers();
   if (g.coop && p.down) { pl.rotation.z = 1.4; pl.position.y = 4; pl.visible = true; }
+  { if (!R.fx) { R.fx = breathFx(R.scene); const sm = new THREE.Mesh(new THREE.RingGeometry(46, 78, 32, 1, -1.1, 2.2).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({color:'#ffffff', transparent:true, opacity:.8, depthWrite:false, side:THREE.DoubleSide, blending:THREE.AdditiveBlending})); sm.visible = false; R.scene.add(sm); R.fx.slash = sm;
+      R.fx.mis = []; for (let i=0;i<12;i++) { const mg = new THREE.Group(); addO(mg, capsule(2.2, 12, 8).translate(0, 6, 0), mat('#d8dde8', {metal:1}), .3); addM(mg, new THREE.ConeGeometry(2.3, 5, 10).translate(0, 14.5, 0), mat('#ff3d3d')); for (let q=0;q<4;q++) addM(mg, BOX(.4, 4, 3).rotateY(q*Math.PI/2).translate(0, 1.4, 0).translate(Math.cos(q*Math.PI/2)*2.2, 0, Math.sin(q*Math.PI/2)*2.2), mat('#3a3a4a'));
+        const fl2 = new THREE.Mesh(new THREE.ConeGeometry(2.4, 14, 10).rotateZ(Math.PI).translate(0, -6, 0), new THREE.MeshBasicMaterial({color:'#ffb13d', transparent:true, opacity:.85, depthWrite:false, blending:THREE.AdditiveBlending})); mg.add(fl2); mg.rotation.x = Math.PI; mg.visible = false; R.scene.add(mg); R.fx.mis.push(mg); } }
+    const F = R.fx, B = p.breath;
+    if (B && !g.dead) { const ice = B.k === 'ice', age = B.d - B.t, grow = Math.min(1, age/.3), fade = Math.min(1, B.t/.3), L = (ice ? 360*Math.sqrt(B.pw || 1) : 250)*grow, Rr = ice ? 150 : 95;
+      F.g.visible = true; const heroH = (O(S.outfit).ex || /^e_/.test(S.outfit)) ? 40 : 34; F.g.position.set(p.x + Math.cos(p.aim)*9, heroH, p.y + Math.sin(p.aim)*9); F.g.rotation.set(0, -p.aim, -.1);
+      F.o.scale.set(L, Rr*grow, Rr*grow); F.i.scale.set(L*.92, Rr*.5*grow, Rr*.5*grow); F.tex.offset.y -= dt*(ice ? 2.2 : 3.4); F.tex.offset.x += dt*.3;
+      F.o.material.color.set(ice ? '#3aa8ff' : '#ff6a1a'); F.i.material.color.set(ice ? '#bff0ff' : '#ffd23f'); F.core.material.color.set(ice ? '#e8faff' : '#fff0a0');
+      F.o.material.opacity = (ice ? .38 : .5)*fade; F.i.material.opacity = (ice ? .55 : .85)*fade; F.core.scale.setScalar(5 + Math.sin(now*30)*1.2); F.core.material.opacity = .9*fade;
+      if (Math.random() < .12) burst(p.x + Math.cos(p.aim + (Math.random() - .5)*.8)*L*Math.random(), p.y + Math.sin(p.aim + (Math.random() - .5)*.8)*L*Math.random(), 1, ice ? '#bfefff' : '#ff8a2a', 30, .4, ice ? 4 : 6); }
+    else F.g.visible = false;
+    const st = p.slashT || 0; F.slash.visible = st > 0 && !!p.kat; if (F.slash.visible) { const k = 1 - st/.22; F.slash.position.set(p.x, 22, p.y); F.slash.rotation.set(0, -p.aim + (p.slashS || 1)*(k - .5)*1.2, 0); F.slash.material.opacity = .85*(1 - k); F.slash.material.color.set(S.outfit === 'e_sombra' ? '#d08aff' : '#ff4a6a'); F.slash.scale.setScalar(.9 + k*.3); }
+    F.mis.forEach(m => m.visible = false); if (p.mis) p.mis.forEach((m, i) => { if (m.done || m.t > .55 || i >= F.mis.length) return; const h = m.t/.55*420, mg = F.mis[i]; mg.visible = true; mg.position.set(m.x + h*.25, h, m.y); mg.rotation.set(Math.PI, 0, -.24); if (Math.random() < .5) burst(m.x + h*.25, m.y, 1, '#cccccc', 30, .6, 9); }); }
   R.plight.position.set(p.x, 70, p.y);
   R.muzzle.intensity = p.flash > 0 ? 1.6 : 0; if (p.flash > 0) R.muzzle.position.set(p.x + Math.cos(p.aim)*36, 24, p.y + Math.sin(p.aim)*36);
   // zombis
-  let si = 0, li = 0, ai = 0, ei = 0, zi = 0, gi2 = 0, ki = 0, hi = 0, shi = 0, gw = 0, tt = 0, nu = 0, cr2 = 0, hd2 = 0, pc2 = 0, gs2 = 0, bl2 = 0, sb = 0, sl = 0;
+  let si = 0, li = 0, ai = 0, ei = 0, zi = 0, gi2 = 0, ki = 0, hi = 0, shi = 0, gw = 0, tt = 0, ic = 0, MZI = 280, nu = 0, cr2 = 0, hd2 = 0, pc2 = 0, gs2 = 0, bl2 = 0, sb = 0, sl = 0;
   setI(I.shadow, si++, p.x, .3, p.y, 0, 15, 1, 15);
   const bossList = [];
   for (const z of g.zs) {
     if (z.dead) continue; const k = z.r/14, dx = p.x - z.x, dz = p.y - z.y;
     if (z.type === 'boss') { bossList.push(z); setI(I.shadow, si++, z.x, .3, z.y, 0, z.r*1.2, 1, z.r*1.2); continue; }
     if (Math.abs(dx) > R.viewR*1.4 || Math.abs(dz) > R.viewR*1.4) continue;
-    const T = ZT[z.type], fast = z.type === 'runner' || z.type === 'mutant', ph = now*(fast ? 15 : 8) + z.ph, s1 = Math.sin(ph);
+    const T = ZT[z.type], fast = z.type === 'runner' || z.type === 'mutant', frozen = z.frz > 0, ph = frozen ? z.ph + (z.frPh || 0) : now*(fast ? 15 : 8) + z.ph, s1 = frozen ? .3 : Math.sin(ph);
+    if (frozen && ic < MZI) { const k2 = (z.type === 'spider' ? 1.15 : 1)*z.r/14*(z.type === 'boomer' ? 1.35 : z.type === 'tank' ? 1.15 : 1), sy = z.type === 'spider' ? .55 : 1, gr = Math.min(1, (6.5 - z.frz)*4 + .2); setI(I.zIce, ic, z.x, 0, z.y, z.id*1.3, k2*gr, k2*sy*gr, k2*gr); setI(I.zIceIn, ic, z.x, 0, z.y, z.id*1.3 + .5, k2*gr, k2*sy*gr, k2*gr); setI(I.zFrost, ic, z.x, .5, z.y, 0, z.r*1.9, 1, z.r*1.9); ic++; }
     const ry = z.fa != null ? -z.fa : -Math.atan2(dz, dx);
     if (z.type === 'spider') { const k3 = k*1.5; TMP.e.set(0, ry, 0); TMP.q.setFromEuler(TMP.e); TMP.v.set(z.x, Math.abs(Math.sin(ph*1.4))*.8*k3, z.y); TMP.s.set(k3, k3, k3); TMP.b.compose(TMP.v, TMP.q, TMP.s);
-      const fl2 = z.flash > 0; if (sb < 120) { partI(I.zSpBody, sb++, TMP.b, 0, 0, 0, 0, 0, 0, fl2 ? '#ffffff' : z.frz > 0 ? '#9ad8ff' : '#6a3a4a');
+      const fl2 = z.flash > 0; if (sb < 120) { partI(I.zSpBody, sb++, TMP.b, 0, 0, 0, 0, 0, 0, fl2 ? '#ffffff' : z.frz > 0 ? '#cfeeff' : '#6a3a4a');
         for (const sd of [-1,1]) for (let q=0;q<4;q++) if (sl < 960) { const a2 = sd*(.6 + q*.55) + Math.sin(ph*1.6 + q*1.7 + (sd > 0 ? 0 : 3))*.22; partI(I.zSpLeg, sl++, TMP.b, 3 - q*2.4, 7, sd*3, 0, -a2 + (sd > 0 ? 0 : 0), Math.max(0, Math.cos(ph*1.6 + q*1.7))*.15, fl2 ? '#ffffff' : '#2a1820'); }
         for (const ez of [-1.1, 1.1, -.5, .5]) partI(I.zEye, ei++, TMP.b, 9.2, 8.4 + (Math.abs(ez) < 1 ? 1 : 0), ez, 0, 0, 0, '#ff2a2a', .42, .42, .42);
         partI(I.zBlood, bl2++, TMP.b, -7, 14.4, 0, 0, 0, Math.PI/2, '#ff2a1a', 1.6, 1.9, 1.2); partI(I.zBlood, bl2++, TMP.b, -11, 12.6, 0, 0, 0, Math.PI/2 + .5, '#ff2a1a', 1, 1.2, .9); }
       setI(I.shadow, si++, z.x, .3, z.y, 0, z.r*1.9, 1, z.r*1.6); continue; }
     TMP.e.set(0, ry, 0); TMP.q.setFromEuler(TMP.e); TMP.v.set(z.x, Math.abs(Math.cos(ph))*1.5*k + (z.lh || 0), z.y); TMP.s.set(k, k, k); TMP.b.compose(TMP.v, TMP.q, TMP.s);
-    const fz = z.frz > 0, fl = z.flash > 0, skin = fl ? '#ffffff' : fz ? '#9ad8ff' : z.type === 'boomer' ? '#d8b0a4' : T.col, shirt = fl ? '#ffffff' : (z.type === 'boomer' ? '#c89c90' : z.type === 'boss' ? '#4a2a6a' : z.type === 'gunner' ? '#4a5a2a' : z.type === 'necro' ? '#3a1a5a' : z.type === 'shield' ? '#5a6478' : z.type === 'leaper' ? '#c05a1a' : ZSHIRT[z.id % 6]);
+    const fz = z.frz > 0, fl = z.flash > 0, skin = fl ? '#ffffff' : fz ? '#cfeeff' : z.type === 'boomer' ? '#d8b0a4' : T.col, shirt = fl ? '#ffffff' : (z.type === 'boomer' ? '#c89c90' : z.type === 'boss' ? '#4a2a6a' : z.type === 'gunner' ? '#4a5a2a' : z.type === 'necro' ? '#3a1a5a' : z.type === 'shield' ? '#5a6478' : z.type === 'leaper' ? '#c05a1a' : ZSHIRT[z.id % 6]);
     const role = z.type === 'tank' ? (z.id % 2 ? 3 : 2) : (z.type === 'walker' || z.type === 'runner' || z.type === 'mutant') ? [0, 1, 2, 3, 4, 0, 2, 1, 3][z.id % 9] : 0;
-    const shirtR = fl ? '#ffffff' : fz ? '#c8ecff' : role === 1 ? '#e6e0d4' : role === 2 ? '#3a5a9a' : role === 3 ? '#243058' : role === 4 ? '#e0b020' : null;
+    const shirtR = fl ? '#ffffff' : fz ? '#a8d8f4' : role === 1 ? '#e6e0d4' : role === 2 ? '#3a5a9a' : role === 3 ? '#243058' : role === 4 ? '#e0b020' : null;
     const pants = z.type === 'gunner' ? '#3a4a20' : z.type === 'necro' ? '#2a1a3a' : z.type === 'shield' ? '#3a4250' : ZPANTS[z.id % 4];
     const pantsR = role === 4 ? '#c89a18' : role === 1 ? '#c8c4bc' : role === 3 ? '#1a2240' : pants;
     partI(I.zLeg, li++, TMP.b, 0, 12, -3.2, 0, 0, s1*.65, pantsR); partI(I.zLeg, li++, TMP.b, 0, 12, 3.2, 0, 0, -s1*.65, pantsR);
@@ -3175,7 +3214,10 @@ function render3D(dt){
     U.torso.rotation.z = lean + (U.leanBase||0); U.armL.rotation.z = aL; U.armR.rotation.z = aR; U.foreL.rotation.z = fl; U.foreR.rotation.z = fl; U.head.rotation.z = hd; U.legL.rotation.z = legS; U.legR.rotation.z = -legS;
     U.skinM.emissive.set(z.flash > 0 ? '#ffffff' : '#000000');
     if (U.bossAnim) U.bossAnim(now, legS, z);
+    if (z.frz > 0 && ic < MZI) { const kb = (z.rb || z.r)/14*1.25; setI(I.zIce, ic, z.x, 0, z.y, 0, kb*1.2, kb*1.1, kb*1.2); setI(I.zIceIn, ic, z.x, 0, z.y, .4, kb*1.2, kb*1.1, kb*1.2); setI(I.zFrost, ic, z.x, .5, z.y, 0, z.r*1.6, 1, z.r*1.6); ic++; }
+    if (z.frz > 0) { U.skinM.emissive.set('#3a8ac8'); }
   }
+  setCount(I.zIce, ic); setCount(I.zIceIn, ic); setCount(I.zFrost, ic);
   setCount(I.zLeg, li); setCount(I.zArm, ai); setCount(I.zHand, hi); setCount(I.zEye, ei); setCount(I.zTorso, zi); setCount(I.zHead, zi); setCount(I.zMouth, zi); setCount(I.zWound, zi); setCount(I.zGun, gi2); setCount(I.zHelm, gi2); setCount(I.zShield, shi); setCount(I.zNurse, nu); setCount(I.zCross, cr2); setCount(I.zHard, hd2); setCount(I.zPcap, pc2); setCount(I.zGas, gs2); setCount(I.zBlood, bl2); setCount(I.zSpBody, sb); setCount(I.zSpLeg, sl); setCount(I.zGlow, gw); setCount(I.zTeeth, tt); setCount(I.zSpike, ki); setCount(I.shadow, si);
   let k2 = 0; for (const s of g.splats) setI(I.splat, k2++, s.x, .4 + (k2%7)*.02, s.y, s.a, s.r*1.25, 1, s.r*.95, shade(s.col, -.35)); setCount(I.splat, k2);
   // balas
@@ -4486,7 +4528,7 @@ function frame(now){
 let hudK = '';
 function hud(){
   const g = G, p = g.p;
-  const bz0 = g.zs.find(z => z.type === 'boss'); const k = [bz0 ? Math.ceil(bz0.hp) : -1, Math.ceil(p.hp), p.maxHp, g.wave, Math.floor(g.waveT), g.kills, Math.floor(g.coins), g.xp, g.lvl, p.gren > 0 ? Math.ceil(p.gren*4) : 0, g.streak > 4 ? g.streak : 0].join('|');
+  const bz0 = g.zs.find(z => z.type === 'boss'); const k = [bz0 ? Math.ceil(bz0.hp) : -1, Math.ceil(p.hp), p.maxHp, g.wave, Math.floor(g.waveT), g.kills, Math.floor(g.coins), g.xp, g.lvl, p.gren > 0 ? Math.ceil(p.gren*4) : 0, g.streak > 4 ? g.streak : 0, Math.ceil(p.abT || 0), Math.ceil(p.abCD || 0), Math.ceil(p.tfT || 0), Math.ceil(p.tfCD || 0), p.tf || 0, p.kat ? 1 : 0].join('|');
   if (k === hudK) return; hudK = k;
   $('#hpFill').style.width = (p.hp/p.maxHp*100) + '%'; $('#hpTxt').textContent = Math.ceil(p.hp) + '/' + p.maxHp;
   $('#hpFill').style.background = p.hp/p.maxHp < .3 ? '#ff3d5a' : '#5cff8a';
@@ -4541,7 +4583,7 @@ $('#bQuit').onclick = () => { paused = false; if (G && G.mode === 'coop') { coLe
 let duel = null;
 function startMode(mode, opt){ Snd.init(); if (mode === 'duel') newRun('duel', opt || {seed:duel.seed, target:duel.score, from:duel.nick}); else newRun(mode === 'daily' ? 'daily' : 'inf', opt || {}); Snd.play('wave'); }
 /* ---------- actualización automática: si hay versión nueva, se recarga sola (solo en el menú, nunca en mitad de una partida) ---------- */
-const BUILD = '20261203174518'; let NEWV = '';
+const BUILD = '20261203180102'; let NEWV = '';
 function goUpdate(v){ try { if (sessionStorage.getItem('zb_upd') === v) return false; sessionStorage.setItem('zb_upd', v); } catch(e) {} try { save(); } catch(e) {} location.replace(location.pathname + '?v=' + v + location.hash); return true; }
 function checkUpdate(){ if (!/^https?:$/.test(location.protocol) || BUILD.startsWith('__')) return;
   fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.v || j.v === BUILD) return; NEWV = j.v;
