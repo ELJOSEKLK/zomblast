@@ -877,7 +877,8 @@ const TRACKS = [
   {t:'El David Halal', src:'music/el_david_halal.mp3', img:'music/covers/el_david_halal.jpg'},
   {t:'El Rey y la Serpiente', src:'music/el_rey_serpiente.mp3', img:'music/covers/el_rey_serpiente.jpg'},
 ].map(x => Object.assign({a:'DJ JOSEFLORES'}, x));
-const BASE_TR = TRACKS.length;   // las 6 de Radio Flores; detrás van las canciones que cada uno añade desde SU móvil
+const BASE_TR = TRACKS.length;
+const songKey = t => (String(t.a || '') + '|' + String(t.t || '')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9|]+/g, '');   // las 6 de Radio Flores; detrás van las canciones que cada uno añade desde SU móvil
 /* ---------- Mis canciones: archivos del propio dispositivo (IndexedDB). No se suben a ningún sitio ---------- */
 const MyMusic = {
   db:null,
@@ -915,11 +916,14 @@ const Radio = {
     this.fol = true; const [tr, on, tm, ts] = h.rd, a = this.get();
     if (!on) { if (this.playing) this.pause(); return; }
     const want = tm + Math.max(0, Math.min(30, (Date.now() - ts)/1000)); let jump = false;
-    if (tr >= BASE_TR) { if (this.playing) this.pause(); return; }
-    if ((S.radio.tr || 0) !== tr || !a.src) { this.load(tr); jump = true; }
+    let ti = tr;
+    if (tr >= BASE_TR) { const k = h.rd[4]; let j = k ? TRACKS.findIndex((x, n) => n >= BASE_TR && songKey(x) === k) : -1; if (j < 0 && h.rd[5]) { const tk = songKey({t:h.rd[5]}); j = TRACKS.findIndex((x, n) => n >= BASE_TR && songKey({t:x.t}) === tk); }
+      if (j < 0) { if (this.playing) this.pause(); if (this.missKey !== k) { this.missKey = k; toast('🎧 ' + (h.n || 'El DJ') + ' pone «' + (h.rd[5] || 'una canción suya') + '»', 'Añádela en Radio Flores → Mis canciones para oírla'); } return; }
+      ti = j; }
+    if ((S.radio.tr || 0) !== ti || !a.src) { this.load(ti); jump = true; }
     if (jump || (isFinite(a.duration) && Math.abs(a.currentTime - want) > 4)) { try { a.currentTime = want; } catch(e) {} }
     if (!this.playing) this._play(); },
-  rd(){ const a = this.el; return [S.radio.tr || 0, this.playing ? 1 : 0, a ? Math.round(a.currentTime || 0) : 0, Date.now()]; },
+  rd(){ const a = this.el, i = S.radio.tr || 0, t = TRACKS[i] || {}; return [i, this.playing ? 1 : 0, a ? Math.round(a.currentTime || 0) : 0, Date.now(), i >= BASE_TR ? songKey(t) : '', i >= BASE_TR ? String(t.t || '').slice(0, 40) : '']; },
   get(){ if (!this.el) { this.el = new Audio(); this.el.crossOrigin = 'anonymous'; this.el.preload = 'auto'; this.el.addEventListener('ended', () => this.next()); this.el.addEventListener('error', () => { this.playing = false; toast('Radio', 'No se pudo cargar la canción'); this.sync(); }); } return this.el; },
   load(i){ const n = TRACKS.length; S.radio.tr = ((i % n) + n) % n; const a = this.get(), tr = TRACKS[S.radio.tr]; if (a.src !== tr.src && !a.src.endsWith(tr.src)) a.src = tr.src; },
   play(){ if (this.lockMsg()) return; if (!this.own()) { toast('Necesitas unos cascos', 'Cómpralos en TIENDA → AURICULARES (desde $800)'); return; } this.load(S.radio.tr || 0); this._play(); },
@@ -3381,7 +3385,7 @@ function openRadio(onEnd){
         <div class="ctl"><button id="rPrev" ${dis}>⏮</button><button class="pp" id="rPP" ${dis}>${Radio.playing ? '❚❚' : '▶'}</button><button id="rNext" ${dis}>⏭</button></div>
         <div class="vsl"><button id="rVd">−</button><div class="vtr" id="rVol"><i></i><b></b></div><button id="rVu">+</button><em id="rVp"></em></div>
         <div class="lst">${TRACKS.slice(0, BASE_TR).map((t, i) => `<button data-tr="${i}" ${dis} class="${i === (S.radio.tr||0) ? 'cur' : ''}"><img src="${t.img}" alt=""><span><b>${esc(t.t)}</b><small>${esc(t.a)}</small></span></button>`).join('')}</div>
-        <div class="myh"><span><b>Mis canciones</b><small>Música de tu móvil · solo suena en tu juego, no se sube a ningún sitio</small></span><button class="myadd" id="rAdd" ${dis}>＋ Añadir</button></div>
+        <div class="myh"><span><b>Mis canciones</b><small>Música de tu móvil · solo suena en tu juego, no se sube a ningún sitio</small></span><button class="myadd" id="rAdd">＋ Añadir</button></div>
         <input type="file" id="rFile" accept="audio/*,.mp3,.m4a" multiple hidden>
         <div class="lst">${TRACKS.length > BASE_TR ? TRACKS.slice(BASE_TR).map((t, k) => { const i = BASE_TR + k; return `<div class="lrow"><button data-tr="${i}" ${dis} class="${i === (S.radio.tr||0) ? 'cur' : ''}"><img src="${t.img}" alt=""><span><b>${esc(t.t)}</b><small>${esc(t.a)}</small></span></button><button class="ldel" data-ed="${t.id}" aria-label="Editar" style="color:#fff">✏️</button><button class="ldel" data-del="${t.id}" aria-label="Quitar">🗑</button></div>`; }).join('') : '<p class="myempty">Toca «＋ Añadir» y elige canciones que tengas guardadas en tu móvil u ordenador.</p>'}</div>
       </div></div>`, onEnd);
