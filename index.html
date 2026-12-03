@@ -901,7 +901,10 @@ const songKey = t => (String(t.a || '') + '|' + String(t.t || '')).toLowerCase()
 // 🔒 exclusivo: solo tú y tus colegas con código de admin
 // cuentas con playlist sin necesidad de código (nombres de usuario únicos en Supabase)
 const VIP_USERS = ['rual'];
-const secretOK = () => !!(S && ((S.admin && S.adminH && ADMIN_HS.includes(S.adminH)) || (S.vipH && ADMIN_HS.includes(S.vipH)) || (typeof Acc !== 'undefined' && Acc.ses && VIP_USERS.includes(String(Acc.username || '').toLowerCase()))));
+// 🎧 Mi playlist: TODO el mundo, guardada solo en su propio dispositivo
+const secretOK = () => true;
+// ☁️ copia en la nube (privada): solo tú y tus colegas con código / cuentas VIP
+const vipOK = () => !!(S && ((S.admin && S.adminH && ADMIN_HS.includes(S.adminH)) || (S.vipH && ADMIN_HS.includes(S.vipH)) || (typeof Acc !== 'undefined' && Acc.ses && VIP_USERS.includes(String(Acc.username || '').toLowerCase()))));
 const MyMusic = {
   fixTr(){ if (!S.radio) S.radio = {vol:.8, tr:0}; const t = S.radio.tr | 0; if (t < 0 || t >= TRACKS.length) S.radio.tr = 0; },
   db:null,
@@ -911,7 +914,7 @@ const MyMusic = {
   async edit(id, t, a){ const L = await this.all(), s = L.find(x => x.id === id); if (!s) return; s.t = t || s.t; s.a = a || s.a; s.img = this.cover(s.t, s.a); await this.put(s);
     const c = (S.songs || []).find(x => x.id === id); if (c) { c.t = s.t; c.a = s.a; save(); } await this.load(); },
   // ☁️ copia PRIVADA en tu cuenta (Supabase Storage): solo el dueño de la cuenta puede verlas o bajarlas
-  cloudOn(){ return !!(secretOK() && typeof Acc !== 'undefined' && Acc.on() && Acc.ses && Acc.user); },
+  cloudOn(){ return !!(vipOK() && typeof Acc !== 'undefined' && Acc.on() && Acc.ses && Acc.user); },
   surl(id, auth){ return SUPA.url.replace(/\/$/, '') + '/storage/v1/object/' + (auth ? 'authenticated/' : '') + 'canciones/' + Acc.user.id + '/' + id; },
   hdr(){ return {apikey:SUPA.key, Authorization:'Bearer ' + Acc.ses.access_token}; },
   LIM:Infinity, full(){ return false; },
@@ -3105,7 +3108,7 @@ $('#bQuit').onclick = () => { paused = false; if (G && G.mode === 'coop') { coLe
 let duel = null;
 function startMode(mode, opt){ Snd.init(); if (mode === 'duel') newRun('duel', opt || {seed:duel.seed, target:duel.score, from:duel.nick}); else newRun(mode === 'daily' ? 'daily' : 'inf', opt || {}); Snd.play('wave'); }
 /* ---------- actualización automática: si hay versión nueva, se recarga sola (solo en el menú, nunca en mitad de una partida) ---------- */
-const BUILD = '20261203022927'; let NEWV = '';
+const BUILD = '20261203023145'; let NEWV = '';
 function goUpdate(v){ try { if (sessionStorage.getItem('zb_upd') === v) return false; sessionStorage.setItem('zb_upd', v); } catch(e) {} try { save(); } catch(e) {} location.replace(location.pathname + '?v=' + v + location.hash); return true; }
 function checkUpdate(){ if (!/^https?:$/.test(location.protocol) || BUILD.startsWith('__')) return;
   fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.v || j.v === BUILD) return; NEWV = j.v;
@@ -3459,7 +3462,7 @@ function openRadio0(onEnd){
         <div class="ctl"><button id="rPrev" ${dis}>${IC.prev}</button><button class="pp" id="rPP" ${dis}>${Radio.playing ? IC.pause : IC.play}</button><button id="rNext" ${dis}>${IC.next}</button></div>
         <div class="vsl"><button id="rVd">−</button><div class="vtr" id="rVol"><i></i><b></b></div><button id="rVu">+</button><em id="rVp"></em></div>
         <div class="lst">${TRACKS.slice(0, BASE_TR).map((t, i) => `<button data-tr="${i}" ${dis} class="${i === (S.radio.tr||0) ? 'cur' : ''}"><img src="${t.img}" alt=""><span><b>${esc(t.t)}</b><small>${esc(t.a)}</small></span></button>`).join('')}</div>
-        ${secretOK() ? `        <div class="myh"><span><b>🎧 Mi playlist</b><small>${MyMusic.cloudOn() ? `☁️ En tu cuenta: ${(S.songs || []).length}/${S.admin ? '∞' : MyMusic.LIM} (privadas, en todos tus dispositivos) · en este dispositivo sin límite` : 'En este dispositivo sin límite · inicia sesión para tener 10 en todos tus dispositivos'}</small></span><button class="myadd" id="rAdd">＋ Añadir MP3</button></div>
+        ${secretOK() ? `        <div class="myh"><span><b>🎧 Mi playlist</b><small>${MyMusic.cloudOn() ? '☁️ Guardadas en tu cuenta, en privado: solo tú las ves, en todos tus dispositivos' : '📱 Se guardan solo en este dispositivo: no se suben a ningún sitio'}</small></span><button class="myadd" id="rAdd">＋ Añadir MP3</button></div>
         <input type="file" id="rFile" accept="audio/*,.mp3,.m4a" multiple hidden>
         <div class="lst">${TRACKS.length > BASE_TR ? TRACKS.slice(BASE_TR).map((t, k) => { const i = BASE_TR + k; return `<div class="lrow"><button data-tr="${i}" ${dis} class="${i === (S.radio.tr||0) ? 'cur' : ''}"><img src="${t.img}" alt=""><span><b>${esc(t.t)}</b><small>${esc(t.a)}${MyMusic.cloudOn() ? ((S.songs || []).some(x => x.id === t.id) ? ' · ☁️' : ' · 📱 solo aquí') : ''}</small></span></button><button class="ldel" data-sh="${t.id}" aria-label="Compartir" style="color:#1ed760">📤</button><button class="ldel" data-ed="${t.id}" aria-label="Editar" style="color:#fff">✏️</button><button class="ldel" data-del="${t.id}" aria-label="Quitar">🗑</button></div>`; }).join('') : '<p class="myempty">Toca «＋ Añadir MP3» y elige canciones que tengas guardadas en tu móvil u ordenador.</p>'}</div>
         ${grpList()}` : ''}
