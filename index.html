@@ -2310,7 +2310,7 @@ function exSkin(o, g, head, torso, U){
 const EARS = {x_meca:[6.8, 6.1, -.4], x_oni:[10.2, 6.5, -.4], x_lobo:[6.4, 5.4, -.4], x_dragon:[6.4, 5.4, -.6], x_mutante:[6.6, 5.0, 0], f_golem:[5, 4.2, 1], f_bestia:[5.6, 4.6, 1]};
 function addPhones(g, id, hero, oid){
   const P = PH(id); if (!P) return; const U = g.userData, par = hero ? U.hi : U.head; if (!par) return;
-  const E = hero ? (EARS[oid] || [6.6, 5.2, 0]) : [8.2, 8.5, 0], cy = E[0], rr = E[1], ex = E[2], G = new THREE.Group(); par.add(G);
+  const E = hero ? (EARS[oid] || (/^e_/.test(oid) ? [6.9, 6.4, 0] : [6.6, 5.2, 0])) : [8.2, 8.5, 0], cy = E[0], rr = E[1], ex = E[2], G = new THREE.Group(); par.add(G);
   const c1 = mat(P.c1), c2 = mat(P.c2), glowM = P.glow && P.glow !== 'rgb' ? bmat(P.glow) : null, k = hero ? .62 : 1;
   if (P.kind === 'over' || P.kind === 'dj') { const big = P.kind === 'dj' ? 1.15 : 1;
     // diadema fina pegada a la cabeza
@@ -2332,7 +2332,7 @@ function addPhones(g, id, hero, oid){
   U.phones = G;
 }
 
-function buildChar(o, w, tf, ph){ const g = buildChar0(o, w, tf); const id = ph === undefined ? Radio.ph() : ph; if (id && id !== 'none') { try { addPhones(g, id, !!o.ex, tf === 1 ? 'f_golem' : tf === 2 ? 'f_bestia' : o.id); } catch(e) {} } return g; }
+function buildChar(o, w, tf, ph){ const g = buildChar0(o, w, tf); const id = ph === undefined ? Radio.ph() : ph; if (id && id !== 'none') { try { addPhones(g, id, !!(o.ex || /^e_/.test(o.id)), tf === 1 ? 'f_golem' : tf === 2 ? 'f_bestia' : o.id); } catch(e) {} } return g; }
 function buildChar0(o, w, tf){
   if (o.ex) return buildHero(o, w, tf);
   const g = new THREE.Group(), X = Object.assign({hair:'#5a3a22', pants:'#3a3656'}, OEXTRA[o.id]||{}), skin = o.skin, shoe = '#2a2236';
@@ -3637,6 +3637,7 @@ function heroExtras(g, id){
 const _buildHero0 = buildHero;
 function buildCharV2(o, w, tf){
   if (o.ex) { const g = _buildHero0(o, w, tf), hid = tf === 1 ? 'f_golem' : tf === 2 ? 'f_bestia' : o.id; try { heroSignature(g, hid); } catch(e) { console.error(e); } heroExtras(g, hid); return g; }
+  if (/^e_/.test(o.id) && typeof buildEpicHero === 'function') { try { const g = buildEpicHero(o, w); heroExtras(g, o.id); return g; } catch(e) { console.error(e); } }
   return buildToon(o, w);
 }
 
@@ -3678,13 +3679,14 @@ function heroSignature(g, id){
       for (let q=0;q<st.length - 1;q++) { const [a, b] = [st[q], st[q + 1]]; const dx = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dz); addM(T, BOX(.2, L, .2).rotateX(Math.atan2(dz, dx)).translate(a[0], (a[1] + b[1])/2, (a[2] + b[2])/2), glow('#9ad8ff', 1.2)); }
       break; }
     case 'x_oni': {
+      try { oniHead2(H); oniBody2(g, U, T); } catch(e) { console.error(e); }
       // estandarte sashimono a la espalda, llamas espirituales rojas en el casco, hombreras sode por capas
       const ban = new THREE.Group(); ban.position.set(-6.2, 14, 0); T.add(ban); U.cape = ban;
       A(ban, CYL(.45, .45, 34, 6, 0, 10, 0), '#1a1420', .15); A(ban, RB(.6, 16, 9, .3, 0, 16, -4.6), '#b01e2a', .2);
       addM(ban, new THREE.TorusGeometry(2.6, .5, 6, 16).rotateY(Math.PI/2).translate(.4, 17, -4.6), gold); addM(ban, CYL(1.4, 1.4, .2, 12, .45, 17, -4.6, 0, 0).rotateZ(Math.PI/2), glow('#ffd23f', .8));
       A(ban, RB(1, 1.6, 10, .4, 0, 24.4, -4.6), gold, .15);
-      for (const s of [-1,1]) for (let r=0;r<3;r++) A(T, RB(6.6 - r*.4, 1.6, 7.4, .4, -.4, 16 - r*1.9, s*(9.6 + r*.5)).rotateX(s*(.32 + r*.06)), r % 2 ? '#1a1420' : '#8a1a24', .15);
-      for (let q=0;q<5;q++) addM(H, new THREE.ConeGeometry(1 + (q%2)*.4, 4 + (q%3), 5).translate(-3 + q*.2, 14 + (q%2), -4 + q*2), glow(q % 2 ? '#ff3d3d' : '#ff7a1a', 1.6));
+      if (0) for (const s of [-1,1]) for (let r=0;r<3;r++) A(T, RB(6.6 - r*.4, 1.6, 7.4, .4, -.4, 16 - r*1.9, s*(9.6 + r*.5)).rotateX(s*(.32 + r*.06)), r % 2 ? '#1a1420' : '#8a1a24', .15);
+//      for (let q=0;q<5;q++) addM(H, new THREE.ConeGeometry(1 + (q%2)*.4, 4 + (q%3), 5).translate(-3 + q*.2, 14 + (q%2), -4 + q*2), glow(q % 2 ? '#ff3d3d' : '#ff7a1a', 1.6));
       break; }
     case 'x_meca': {
       // mochila de propulsores con llamas azules, cañones en los hombros, reactor en el pecho y luces de antena
@@ -3761,7 +3763,7 @@ Object.assign(SKIN2, {
 });
 function skinGearEpic(id, g, U, torso, head, P){
   if (!/^e_/.test(id)) return;
-  const A = (p, geo, c, t = .35) => addO(p, geo, typeof c === 'string' ? mat(c) : c, t);
+  const A = (p, geo, c, t = .35) => (p && p.isBufferGeometry) ? addO(head, p, typeof geo === 'string' ? mat(geo) : geo, c == null ? .3 : c) : addO(p, geo, typeof c === 'string' ? mat(c) : c, t);
   const L = (c, i = 1.4) => EMI(c, i);
   const R0 = (w, h, d, r) => RB(w, h, d, r);
   const hideFace = () => head.children.forEach((c, i) => { if (i > 0) c.visible = false; });
@@ -3776,23 +3778,26 @@ function skinGearEpic(id, g, U, torso, head, P){
       const wing = new THREE.Group(); wing.position.set(-7.4, 15, 0); torso.add(wing); U.cape = wing;
       for (const s of [-1,1]) for (let q=0;q<7;q++) { const len = 9 + q*2.4, f = new THREE.Mesh(new THREE.ConeGeometry(1.5 - q*.06, len, 5).translate(0, len/2, 0), L(q < 2 ? '#ffe066' : q < 4 ? '#ffa020' : q < 6 ? '#ff6a1a' : '#ff3a1a', 1.5)); f.rotation.set(s*(.35 + q*.2), 0, .35 + q*.05); wing.add(f); }
       A(wing, RB(2, 4, 6, .8, 0, 0, 0), gold, .2);
-      A(head, SPHP(9.4, 20, 12, 0, 6.283, 0, Math.PI*.42).translate(-.2, 9.2, 0), gold);
-      A(head, R0(4.4, 1, 9.4, .4).rotateZ(-.18).translate(7.8, 13.4, 0), gold, .2);
-      for (const s of [-1,1]) A(head, R0(1.2, 5, 4, .4).translate(6.4, 9.4, s*8.2), gold, .2);
-      for (let q=0;q<6;q++) { const h = 4 + (q < 3 ? q : 5 - q)*1.6 + 1; addM(head, new THREE.ConeGeometry(1.5 - q*.08, h, 5).rotateZ(.55).translate(5 - q*2.6, 17.6 + h*.3, 0), L(q % 2 ? '#ff6a1a' : '#ffd23f', 1.6)); }
-      addM(head, new THREE.OctahedronGeometry(1, 0).translate(9.6, 14.2, 0), L('#ff3a1a', 2));
+      hideFace();
+      const g2 = METAL('#ffc93d'), vis = mat('#2a0c04', {gloss:1}), fl = ['#ffe066','#ffb020','#ff7a1a','#ff4a1a','#e02a1a'];
+      A(head, SPH(9.3, 36, 26).scale(1, 1.03, 1).translate(-.2, 8.8, 0), g2, .45);
+      A(head, SPHP(9.42, 34, 18, Math.PI - .95, 1.9, Math.PI*.4, Math.PI*.3).translate(-.2, 8.8, 0), vis, .15);
+      for (const s of [-1,1]) { addM(head, ELL(1, 1.6, .38, 1.5, 9, 9.7, s*2.7, 16, 10).rotateX(s*-.28), bmat('#ffb020')); addM(head, ELL(1, 2.2, .8, 2.1, 8.7, 9.7, s*2.7, 16, 10).rotateX(s*-.28), new THREE.MeshBasicMaterial({color:'#ff7a1a', transparent:true, opacity:.3, depthWrite:false})); }
+      A(head, hornGeo([[7.4, 13.6, 0], [10.4, 12.4, 0], [11.6, 9.6, 0], [10.6, 7.4, 0]], 1.5, 18, 10, .7), g2, .15);
+      A(head, SPHP(9.45, 34, 10, Math.PI - 1.2, 2.4, Math.PI*.64, Math.PI*.2).translate(-.2, 8.8, 0), METAL('#e0a020'), .12);
+      for (let q=0;q<7;q++) { const z = (q - 3)*1.1, h = 9 - Math.abs(q - 3)*1.3, m = bmat(fl[Math.min(4, Math.abs(q - 3) + (q % 2))]);
+        addM(head, hornGeo([[4 - Math.abs(z)*.4, 16, z], [1, 17 + h*.8, z*1.3], [-4, 18 + h*.6, z*1.6], [-9, 15 + h*.4, z*1.9]], 1.9 - Math.abs(q - 3)*.2, 16, 8, .4), m); }
+      for (const s of [-1,1]) for (let q=0;q<3;q++) addM(head, hornGeo([[3, 10 - q*1.6, s*8.8], [-1, 11.6 - q*1.4, s*10.4], [-6, 12.6 - q*1.2, s*11]], .8 - q*.15, 12, 8, .4), q ? g2 : bmat(fl[1]));
       break; }
     case 'e_sombra': {
       // capucha, máscara, capa hecha jirones, fajín y dagas de energía morada
       const hood = mat('#1e1630'), pur = L('#b04dff', 1.8), dk = mat('#140e20');
       A(head, SPHP(9.7, 22, 14, -Math.PI + .75, Math.PI*2 - 1.5, 0, Math.PI*.64).translate(-.3, 8.8, 0), hood);
       A(head, new THREE.ConeGeometry(4, 7, 10).rotateZ(1.2).translate(-9, 14, 0), hood, .25);
-      A(head, SPHP(8.95, 20, 12, 0, 6.283, Math.PI*.53, Math.PI*.47).translate(0, 8.2, 0), dk);
+      A(head, SPHP(8.7, 26, 16, 0, 6.283, Math.PI*.5, Math.PI*.5).scale(.98, 1.1, .96).translate(-.3, 8.9, 0), dk);
       for (const s of [-1,1]) addM(head, ELL(1, .6, .55, 1.25, 8.3, 9.1, s*2.9), L('#d68aff', 2.4));
       const cape = new THREE.Group(); cape.position.set(-6, 16.4, 0); torso.add(cape); U.cape = cape;
-      A(cape, RB(1, 22, 14, .45, 0, -11, 0), hood, .2);
-      for (let q=0;q<5;q++) addM(cape, new THREE.ConeGeometry(1.6, 4 + (q % 2)*2, 3).rotateZ(Math.PI).translate(0, -23.4 - (q % 2), -5.6 + q*2.8), hood);
-      addM(cape, BOX(.4, 22, .5, .6, -11, 6.8), pur); addM(cape, BOX(.4, 22, .5, .6, -11, -6.8), pur);
+      A(cape, capeGeo(14, 22, 2.4, 1.3), mat('#1e1630', {side:THREE.DoubleSide}), .2);
       addM(torso, TUBE(6.7, 6.7, 1.6, 20).scale(.83, 1, 1.05).translate(0, 3.4, 0), pur);
       for (const s of [-1,1]) { A(torso, R0(6, 2, 7, .7).rotateX(s*.35).translate(.2, 17, s*8.8), dk, .2); addM(torso, BOX(5, .4, .4).translate(.4, 17.8, s*9.6), pur); }
       for (const s of [-1,1]) { const k = new THREE.Group(); k.position.set(-7.6, 9, s*2); k.rotation.set(s*.55, 0, 0); torso.add(k); A(k, RB(1.6, 5, 1.6, .5, 0, 0, 0), dk, .2); addM(k, new THREE.ConeGeometry(1.2, 12, 4).scale(1, 1, .3).translate(0, 8.6, 0), pur); }
@@ -3808,9 +3813,33 @@ function skinGearEpic(id, g, U, torso, head, P){
         for (let q=0;q<5;q++) addM(torso, new THREE.OctahedronGeometry(1.1 + (q % 2)*.4, 0).scale(.7, 2.8, .7).rotateX(s*(.15 + q*.28)).rotateZ(.5 - q*.25).translate(.4 - q*.6, 20 + (q % 2), s*(8.8 + q*.4)), ice); }
       const cape = new THREE.Group(); cape.position.set(-6, 16, 0); torso.add(cape); U.cape = cape;
       A(cape, RB(1, 20, 14, .45, 0, -10, 0), mat('#9ad0f0'), .2); for (let q=0;q<4;q++) addM(cape, new THREE.OctahedronGeometry(1.2, 0).scale(.6, 2.2, .6).translate(.3, -21, -5 + q*3.4), ice);
-      A(head, SPHP(9.5, 20, 12, 0, 6.283, 0, Math.PI*.44).translate(-.2, 9.2, 0), st);
-      A(head, R0(1, 5.6, 2.4, .4).translate(9.2, 10.6, 0), st, .2);
-      for (let k=0;k<7;k++) { const a = Math.PI*.25 + k/6*Math.PI*1.5, h = k === 3 ? 9 : 5 + (k % 2)*2; addM(head, new THREE.OctahedronGeometry(1.2, 0).scale(.7, h/2.4, .7).translate(Math.cos(a + Math.PI)*-6.4 - .4, 17 + h*.3, Math.sin(a + Math.PI)*6.4), ice); }
+      hideFace();
+      const helm = mat('#8ab4dc', {metal:1}), vis = mat('#16243e', {gloss:1}), silver = METAL('#e8f2ff'), cr = mat('#b8f0ff', {emissive:'#3de1ff', emissiveIntensity:.55, transparent:true, opacity:.92, gloss:1});
+      A(head, SPH(9.3, 36, 26).scale(1, 1.03, 1).translate(-.2, 8.8, 0), helm, .45);
+      A(head, SPHP(9.42, 34, 20, Math.PI - .95, 1.9, Math.PI*.36, Math.PI*.34).translate(-.2, 8.8, 0), vis, .15);
+      for (const s of [-1,1]) { addM(head, ELL(1, 1.5, .36, 1.6, 8.95, 9.4, s*2.7, 16, 10).rotateX(s*.22), bmat('#8af4ff')); addM(head, ELL(1, 2, .7, 2.2, 8.7, 9.4, s*2.7, 16, 10).rotateX(s*.22), new THREE.MeshBasicMaterial({color:'#3de1ff', transparent:true, opacity:.3, depthWrite:false}));
+      }
+      A(head, SPHP(9.45, 34, 10, Math.PI - 1.2, 2.4, Math.PI*.62, Math.PI*.2).translate(-.2, 8.8, 0), silver, .12);
+      A(head, capsule(.55, 6.4, 10).translate(9.5, 8.4, 0), silver, .1);
+      // piel de lobo de las nieves por encima del casco: cráneo, hocico con colmillos, orejas y melena
+      const fur2 = mat('#c8d8e8'), ivory = mat('#f4ead2', {gloss:1});
+      A(head, SPHP(10.1, 34, 18, 0, Math.PI*2, 0, Math.PI*.4).scale(1.05, .95, 1.02).translate(-1, 9.6, 0), fur, .35);
+      A(head, ELL(3.4, 1.7, .95, 1.15, 9.6, 14.8, 0, 24, 18).rotateZ(-.1), fur, .25);
+      A(head, ELL(2.6, 1.55, .75, 1, 13.4, 13.6, 0, 20, 14).rotateZ(-.14), fur2, .2);
+      A(head, ELL(2, 1.5, .45, .85, 13.2, 12.3, 0, 18, 12), fur2, .15);
+      addM(head, SPH(1.2, 14, 10).scale(1, .8, 1.25).translate(17.1, 13.4, 0), mat('#1a1a24', {gloss:1}));
+      for (const s of [-1,1]) {
+        A(hornGeo([[15.4, 12.6, s*1.3], [15.9, 10.8, s*1.45], [15.5, 9.6, s*1.3]], .45, 8, 6), ivory, .06);
+        A(hornGeo([[12.6, 12.4, s*2.1], [12.9, 11.1, s*2.2], [12.7, 10.3, s*2.1]], .32, 8, 6), ivory, .05);
+        addM(head, ELL(.7, 1.3, .55, .95, 10.9, 16.6, s*2.4, 12, 8).rotateX(s*.3), bmat('#7af4ff'));
+        A(new THREE.ConeGeometry(3, 7.4, 12).scale(1, 1, .55).rotateX(s*-.32).translate(2.4, 20.8, s*5.2), fur, .25);
+        addM(head, new THREE.ConeGeometry(1.6, 4.8, 10).scale(1, 1, .4).rotateX(s*-.32).translate(3.1, 20.4, s*5.25), mat('#9ab4cc'));
+      }
+      for (let q=0;q<9;q++) { const a = (q - 4)*.36; A(new THREE.ConeGeometry(1.8, 6.5, 8).rotateZ(1.9).rotateX(a*.6).translate(-9.4 - Math.abs(a)*.6, 9 - Math.abs(a)*1.6, Math.sin(a)*7.2), q % 2 ? fur2 : fur, .15); }
+      for (let q=0;q<4;q++) addM(head, new THREE.OctahedronGeometry(1, 0).scale(.55, 1.6, .55).rotateZ(.5).translate(4 - q*3.2, 19.8 - q*.9, 0), cr);
+      A(torso, TUBE(8.4, 7, 4, 26).scale(.95, 1, 1.15).translate(0, 15.4, 0), fur, .2);
+      cape.children.forEach(c => c.visible = false); A(cape, capeGeo(14, 21, 2.6, 1.3), mat('#9ad0f0', {side:THREE.DoubleSide}), .2);
+      for (let q=0;q<5;q++) addM(cape, new THREE.OctahedronGeometry(.9, 0).scale(.6, 1.8, .6).translate(-2.6, -21.6, -7 + q*3.5), cr);
       for (const a2 of [U.armL, U.armR]) A(a2, TUBE(2.7, 2.9, 3.4, 12).rotateZ(Math.PI/2).translate(9.4, 0, 0), st, .2);
       break; }
     case 'e_pirata': {
@@ -3851,7 +3880,7 @@ function skinGearEpic(id, g, U, torso, head, P){
     case 'e_demonio': {
       // cuernos curvos, alas de murciélago, cola con punta, peto con pinchos y ojos de fuego
       const hornM = mat('#2a1a14', {gloss:1}), wingM = mat('#8a1018', {side:THREE.DoubleSide}), bone = mat('#3a0a0e'), dk = METAL('#3a1418');
-      for (const s of [-1,1]) { let x = 1, y = 15, z = s*5, a = 0; for (let q=0;q<4;q++) { const r1 = 1.7 - q*.35, len = 3.6; A(head, new THREE.ConeGeometry(Math.max(.3, r1), len, 8).rotateZ(.9 - q*.55).rotateX(s*(-.5 + q*.15)).translate(x, y, z), hornM, .15); x -= 1.6 - q*.2; y += 2.2 - q*.9; z += s*1.4; } }
+      for (const s of [-1,1]) A(head, hornGeo([[1.4, 14.4, s*4.6], [2.4, 18.4, s*6.8], [.4, 22, s*8.2], [-3.6, 23.4, s*7.4], [-6, 21.4, s*6.2]], 1.9, 24, 12), hornM, .2);
       for (const s of [-1,1]) addM(head, SPH(.95, 8, 6).translate(8.7, 9, s*2.9), L('#ffd23f', 2.2));
       const wing = new THREE.Group(); wing.position.set(-7, 16, 0); torso.add(wing); U.cape = wing;
       for (const s of [-1,1]) { const sh = new THREE.Shape(), pts = [[0,0],[4,6],[10,13],[17,11],[15,6],[13,7],[11,1],[8,3.4],[6,-2],[0,-2]];
@@ -3979,6 +4008,220 @@ function bossExtra2(BD, g, U, V, A, skinM, darkM, torso, head, legs, arms, fores
   }
 }
 
+/* ====================== PIEZAS ESCULPIDAS (curvas suaves, acabado de cine) ====================== */
+// cuerno/hoja curvada que se afila: tubo a lo largo de una curva, encogido hacia la punta
+function hornGeo(pts, r0, seg = 18, rad = 10, flat = 1){
+  const cv = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
+  const geo = new THREE.TubeGeometry(cv, seg, r0, rad, false), pos = geo.attributes.position, v = new THREE.Vector3();
+  for (let i=0;i<=seg;i++) { const t = i/seg, c = cv.getPointAt(t), k = Math.max(.04, 1 - t*.96); for (let j=0;j<=rad;j++) { const idx = i*(rad + 1) + j; v.fromBufferAttribute(pos, idx).sub(c); v.multiplyScalar(k); v.z *= flat; pos.setXYZ(idx, c.x + v.x, c.y + v.y, c.z + v.z); } }
+  pos.needsUpdate = true; geo.computeVertexNormals();
+  const tip = new THREE.SphereGeometry(r0*.06, 6, 4); tip.translate(...pts[pts.length - 1]); return geo;
+}
+// capa de tela curvada (no un tablón plano): se abre por abajo y se curva alrededor de la espalda
+function capeGeo(w, h, bend = 3, flare = 1.25, segW = 14, segH = 10){
+  const geo = new THREE.PlaneGeometry(w, h, segW, segH), pos = geo.attributes.position;
+  for (let i=0;i<pos.count;i++) { const x = pos.getX(i), y = pos.getY(i), t = (h/2 - y)/h, u = x/(w/2), k = 1 + (flare - 1)*t, xx = x*k;
+    pos.setXYZ(i, -Math.pow(Math.abs(u), 2)*bend*k*-1 - t*2.4 + Math.sin(u*3 + t*4)*.35*t, y - h/2, xx); }
+  pos.needsUpdate = true; geo.computeVertexNormals(); geo.rotateY(0); return geo;
+}
+function oniHead2(hi){
+  [...hi.children].forEach(c => { c.visible = false; });
+  const lac = mat('#b4141e', {gloss:1}), lacD = mat('#6a0a12', {gloss:1}), blk = mat('#16121c', {gloss:1}), gold = METAL('#ffc93d'), ivory = mat('#f4ead2', {gloss:1}), skin = mat('#d9a070');
+  const A = (geo, m, t = .2) => addO(hi, geo, m, t);
+  // cabeza (debajo de la máscara)
+  A(SPH(5.4, 28, 20).scale(1, 1.05, .95).translate(-.2, 6.4, 0), skin, .3);
+  // máscara oni: cara lacada con volumen
+  A(SPHP(5.9, 36, 26, Math.PI - 1.25, 2.5, Math.PI*.22, Math.PI*.7).scale(1.08, 1.08, 1.02).translate(0, 6.2, 0), lac, .25);
+  for (const s of [-1,1]) {
+    A(ELL(1.7, 1.15, .9, .9, 4.7, 4.9, s*2.9, 20, 14), lac, .12);                                     // mofletes
+    A(capsule(.75, 3.4, 12).rotateX(Math.PI/2).rotateX(s*.38).translate(5.55, 8.3, s*2.2), lacD, .15);  // ceja enfadada
+    A(ELL(1, 1.05, .55, 1.5, 5.75, 7.1, s*2.05, 18, 12).rotateX(s*.25), mat('#0c0a10'), .05);           // cuenca del ojo
+    addM(hi, ELL(.55, .6, .42, 1.25, 6.3, 7.05, s*2.0, 14, 10).rotateX(s*.25), bmat('#ffd23f'));         // ojo brillante
+    addM(hi, ELL(.22, .4, .9, .4, 6.6, 7.05, s*2.0, 8, 6), bmat('#2a1000'));                             // pupila rasgada
+    A(ELL(.7, 1.3, .55, .8, 6.55, 5.5, s*.9, 14, 10), lac, .1);                                          // aletas de la nariz
+    // bigote lacado que cae a los lados
+    A(hornGeo([[6.4, 4.6, s*.6], [6.6, 4.3, s*2.2], [6, 3.2, s*3.6], [5, 1.6, s*4.2]], .55, 14, 8), blk, .1);
+  }
+  A(ELL(1.15, 1.1, .95, 1, 6.5, 5.9, 0, 18, 14), lac, .12);                                              // nariz
+  // boca abierta rugiendo con dientes y colmillos
+  A(ELL(1.6, .55, .7, 1.7, 6.05, 3.7, 0, 20, 14), mat('#200406'), .08);
+  addM(hi, ELL(1.2, .3, .2, 1.4, 6.35, 3.3, 0, 14, 8), mat('#8a1a24'));
+  for (let q=0;q<6;q++) { const z = -1.9 + q*.76; addM(hi, new THREE.ConeGeometry(.3, .75, 6).rotateZ(Math.PI).translate(6.45 - Math.abs(z)*.12, 4.35, z), ivory); }
+  for (const s of [-1,1]) { A(hornGeo([[6.2, 2.9, s*1.95], [6.7, 4.2, s*2.05], [6.9, 5.3, s*1.8]], .42, 10, 8), ivory, .08); A(hornGeo([[6.3, 4.6, s*1.2], [6.6, 3.4, s*1.25], [6.5, 2.6, s*1.1]], .3, 8, 6), ivory, .05); }
+  // barbilla/mentonera (menpō) y gorjal
+  A(SPHP(5.95, 30, 12, Math.PI - 1.1, 2.2, Math.PI*.7, Math.PI*.2).translate(0, 6.2, 0), lacD, .15);
+  const band = (r1, r2, h, y, t0, tl, m, x = -.3) => A(new THREE.CylinderGeometry(r1, r2, h, 34, 1, true, t0, tl).translate(x, y, 0), m, .12);
+  const trim = (r, y, t0, tl, x = -.3) => addM(hi, new THREE.CylinderGeometry(r + .06, r + .06, .32, 34, 1, true, t0, tl).translate(x, y, 0), gold);
+  // gorjal (nodowa) bajo la barbilla
+  for (let q=0;q<3;q++) { band(5.5 + q*.5, 5.9 + q*.5, 1, 1.4 - q*.9, Math.PI*.5 - Math.PI*.7, Math.PI*1.4, q % 2 ? lac : blk); trim(5.95 + q*.5, .95 - q*.9, Math.PI*-.2, Math.PI*1.4); }
+  // casco kabuto: cuenco lacado con nervios dorados
+  A(SPHP(6.5, 36, 20, 0, Math.PI*2, 0, Math.PI*.5).scale(1.02, .95, 1).translate(-.4, 8.6, 0), blk, .3);
+  for (let q=0;q<12;q++) { const a = q/12*Math.PI*2; addM(hi, new THREE.TorusGeometry(6.56, .11, 4, 24, Math.PI/2).rotateY(a).scale(1.02, .95, 1).translate(-.4, 8.6, 0), gold); }
+  addM(hi, new THREE.TorusGeometry(1, .32, 8, 16).rotateX(Math.PI/2).translate(-.4, 14.8, 0), gold);
+  // visera (mabisashi) al frente
+  band(6.7, 7.5, 1.4, 8.9, Math.PI*.5 - Math.PI*.36, Math.PI*.72, blk, -.2); trim(7.5, 8.2, Math.PI*.14, Math.PI*.72, -.2);
+  // shikoro: faldón del cuello en láminas que se abren hacia atrás y los lados
+  for (let q=0;q<4;q++) { const y = 8.2 - q*1.5, r = 6.8 + q*.9; band(r - .45, r + .45, 1.55, y, Math.PI*1.5 - Math.PI*.68, Math.PI*1.36, q % 2 ? lac : blk, -.6); trim(r + .45, y - .78, Math.PI*.82, Math.PI*1.36, -.6); }
+  // fukigaeshi: solapas laterales vueltas hacia atrás
+  for (const s of [-1,1]) { A(RB(3.4, 3, .7, .3).rotateY(s*.9).translate(2.6, 8.6, s*6.9), lac, .15); addM(hi, RB(3.5, .4, .75, .15).rotateY(s*.9).translate(2.6, 10, s*6.9), gold); }
+  // maedate: media luna dorada y cuernos kuwagata
+  A(hornGeo([[6.4, 11.6, 0], [7.4, 13.6, 0], [7.2, 15.6, 0]], .5, 8, 8), gold, .1);
+  for (const s of [-1,1]) A(hornGeo([[5.4, 11, s*1.4], [6.4, 14, s*3.2], [6, 18, s*5.6], [4.4, 21, s*7.2]], .75, 22, 10, .45), gold, .15);
+  for (const s of [-1,1]) A(hornGeo([[-.6, 13, s*3.6], [-.2, 15.8, s*5.6], [-1.6, 18.6, s*6.6], [-3.6, 19.6, s*6.4]], 1.05, 20, 12), ivory, .2);
+}
+
+function oniBody2(g, U, T){
+  const hideBoxes = p => p.children.forEach(c => { if (c.isMesh && c.geometry && c.geometry.type === 'BoxGeometry') c.visible = false; });
+  hideBoxes(T); hideBoxes(g);
+  const lac = mat('#b4141e', {gloss:1}), blk = mat('#16121c', {gloss:1}), gold = METAL('#ffc93d'), silk = mat('#3a2a8a');
+  const A = (p, geo, m, t = .2) => addO(p, geo, m, t);
+  // dō: coraza lacada con cordones dorados
+  A(T, lathe([[5.4,1],[6.4,1.6],[7.2,5],[7.9,9.5],[8.1,12.6],[7.2,15],[5.6,16]], 28).scale(.84, 1, 1.18), lac, .3);
+  for (let q=0;q<5;q++) addM(T, new THREE.TorusGeometry(1, .09, 4, 30).rotateX(Math.PI/2).scale(7.25 + q*.18, 1, (7.25 + q*.18)*1.18).scale(.84, 1, 1).translate(0, 3 + q*2.2, 0), gold);
+  for (const s of [-1,1]) for (let q=0;q<4;q++) addM(T, SPH(.32, 6, 4).translate(6.4 + q*.15, 4 + q*2.4, s*2.2), gold);
+  addM(T, new THREE.TorusGeometry(1.5, .3, 8, 20).rotateY(Math.PI/2).translate(6.95, 12.4, 0), gold); addM(T, CYL(1.2, 1.2, .3, 16, 7.05, 12.4, 0, 0, Math.PI/2), lac);
+  // sode: hombreras abombadas por capas
+  for (const s of [-1,1]) { const sd = new THREE.Group(); sd.position.set(0, 17.6, s*9.2); sd.rotation.x = s*.42; T.add(sd);
+    for (let q=0;q<4;q++) { const r = 4.6 + q*.55; A(sd, SPHP(r, 26, 10, 0, Math.PI*2, 0, Math.PI*.3).scale(1.25, .6, 1).translate(0, -q*1.55, 0), q % 2 ? blk : lac, .15); addM(sd, new THREE.TorusGeometry(r*Math.sin(Math.PI*.3), .14, 4, 28).rotateX(Math.PI/2).scale(1.25, 1, 1).translate(0, -q*1.55 + r*.6*Math.cos(Math.PI*.3), 0), gold); } }
+  // kusazuri: faldón de láminas curvas en cuatro paneles
+  const hip = 20; for (let k=0;k<4;k++) for (let q=0;q<3;q++) { const r = 6.6 + q*.75, y = hip + .4 - q*1.9; A(g, new THREE.CylinderGeometry(r - .35, r + .4, 2, 12, 1, true, k*Math.PI/2 + .09, Math.PI/2 - .18).scale(.92, 1, 1.12).translate(0, y, 0), q % 2 ? blk : lac, .12);
+    addM(g, new THREE.CylinderGeometry(r + .45, r + .45, .3, 12, 1, true, k*Math.PI/2 + .09, Math.PI/2 - .18).scale(.92, 1, 1.12).translate(0, y - 1, 0), gold); }
+  A(g, new THREE.TorusGeometry(7.3, .9, 8, 30).rotateX(Math.PI/2).scale(.9, 1, 1.15).translate(0, hip + 2.4, 0), silk, .15);
+  // katana curva a la espalda
+  const k = new THREE.Group(); k.position.set(-7.6, 9, 0); k.rotation.x = .75; T.add(k);
+  addO(k, hornGeo([[0, 0, 0], [0, 12, .4], [0, 24, 1.6]], .9, 16, 6, .35).scale(1, 1, 1), METAL('#e8ecf4'), .1);
+  A(k, CYL(1.1, 1.1, 9, 10, 0, -5, 0), blk, .15); for (let q=0;q<6;q++) addM(k, new THREE.TorusGeometry(1.12, .18, 4, 10).rotateX(Math.PI/2).rotateZ(q % 2 ? .5 : -.5).translate(0, -1.6 - q*1.3, 0), gold);
+  A(k, CYL(2.6, 2.6, .5, 18, 0, -.2, 0), gold, .1);
+}
+
+/* ====================== ÉPICAS CON CUERPO DE HÉROE (proporciones de adulto) ====================== */
+const EPIC_RIG = {
+  e_fenix:   {suit:'#7a2a0a', suit2:'#4a1a06', armor:'#ffc93d', armor2:'#ff7a1a', boots:'#4a1a06', gloves:'#e0a020', fore:'#ffc93d', pad:'#ffc93d', belt:'#ff7a1a', skin:'#e0a874', legs:'#6a2a0a'},
+  e_sombra:  {suit:'#1e1630', suit2:'#140e20', armor:'#2a2040', armor2:'#b04dff', boots:'#140e20', gloves:'#140e20', fore:'#2a2040', pad:'#2a2040', belt:'#b04dff', skin:'#e0b48a', legs:'#1a1426'},
+  e_hielo:   {suit:'#2a3a5a', suit2:'#1a2440', armor:'#8ab4dc', armor2:'#e8f2ff', boots:'#5a7aa8', gloves:'#8ab4dc', fore:'#8ab4dc', pad:'#8ab4dc', belt:'#3de1ff', skin:'#d8c0a8', legs:'#2a3a5a'},
+  e_pirata:  {suit:'#8a1a1a', suit2:'#2a2230', armor:'#3a2418', armor2:'#ffd23f', boots:'#1a1418', gloves:'#3a2418', fore:'#8a1a1a', pad:'#8a1a1a', belt:'#3a2418', skin:'#c98d5c', legs:'#2a2230'},
+  e_mago:    {suit:'#4a1a8a', suit2:'#2a0a5a', armor:'#5a2a9a', armor2:'#ffd23f', boots:'#2a1a3a', gloves:'#2a0a5a', fore:'#4a1a8a', pad:'#4a1a8a', belt:'#ffd23f', skin:'#e8b890', legs:'#2a0a5a'},
+  e_demonio: {suit:'#3a0808', suit2:'#2a0a0e', armor:'#5a1418', armor2:'#ff3d3d', boots:'#1a0a0a', gloves:'#2a0a0e', fore:'#5a1418', pad:'#5a1418', belt:'#ff3d3d', skin:'#c8303a', legs:'#2a0a0e'},
+  e_cyber:   {suit:'#1e2838', suit2:'#141c28', armor:'#2a3a56', armor2:'#3de1ff', boots:'#22304a', gloves:'#22304a', fore:'#2a3a56', pad:'#2a3a56', belt:'#3de1ff', skin:'#c8b0a0', legs:'#1a2230'},
+};
+// cara de adulto: ojos rasgados, cejas marcadas, mandíbula fuerte (nada de cara de bebé)
+function manFace(hg, P, opt = {}){
+  const sk = mat(P.skin), dk = mat(shade(P.skin, -.12));
+  addO(hg, SPH(8.1, 30, 22).scale(.98, 1.08, .94).translate(-.3, 8.9, 0), sk, .45);
+  addO(hg, ELL(5, 1.02, .72, 1.08, 2.4, 5.2, 0, 24, 16), sk, .3);                                    // mandíbula
+  addO(hg, ELL(1.9, .85, .8, 1.25, 6.5, 3.6, 0, 18, 12), sk, .2);                                     // barbilla
+  if (opt.beard) { addM(hg, SPHP(8.25, 28, 12, Math.PI - 1.3, 2.6, Math.PI*.55, Math.PI*.4).scale(.98, 1.08, .94).translate(-.3, 8.9, 0), mat(opt.beard)); addO(hg, ELL(2.6, .75, 1.35, 1.15, 6.9, 2.2, 0, 18, 12), opt.beard, .2); }
+  for (const s of [-1,1]) {
+    if (!opt.noEyes) { addM(hg, ELL(1.7, .5, .62, .95, 7.45, 9.1, s*2.9, 16, 10), mat('#f4f0ea'));
+      addM(hg, ELL(.9, .5, .95, .95, 8.1, 9.05, s*2.85, 12, 8), opt.glow ? bmat(P.eye) : mat(P.eye)); addM(hg, SPH(.42, 8, 6).translate(8.55, 9.05, s*2.8), bmat('#0c0810'));
+      addM(hg, SPH(.18, 6, 4).translate(8.85, 9.35, s*2.6), bmat('#ffffff'));
+      addM(hg, SPHP(1.85, 14, 8, 0, 6.283, 0, Math.PI*.3).scale(.7, .75, 1).rotateZ(-.12).translate(7.4, 9.3, s*2.9), dk); }
+    if (!opt.noBrows) addO(hg, capsule(.55, 2.6, 8).rotateX(Math.PI/2).rotateX(s*.3).translate(8.1, 10.6, s*2.8), opt.brow || shade(P.hair || '#2a1a10', -.2), .1);
+    addO(hg, ELL(1.5, .5, 1, .8, -.2, 8.6, s*7.7), sk, .25);
+    addM(hg, ELL(.6, .3, .9, .6, 7.4, 5.9, s*2.1), dk);                                                 // pómulos
+  }
+  if (!opt.noNose) { addO(hg, ELL(1, .55, 1.5, .7, 7.85, 7.6, 0, 14, 10), sk, .1); addO(hg, ELL(1, .85, .7, 1.2, 8.15, 6.4, 0, 14, 10), sk, .12); }
+  if (!opt.noMouth) addM(hg, capsule(.28, 2.6, 6).rotateX(Math.PI/2).translate(8.15, 4.6, 0), mat('#5a2224'));
+}
+function buildEpicHero(o, w){
+  const D = SKIN2[o.id], RP = EPIC_RIG[o.id];
+  const R = heroRig(RP); const {g, U, torso, hi} = R;
+  // cabeza: todo lo del casco/capucha se diseñó a escala de la cabeza grande; aquí va reducido a tamaño adulto
+  const hg = new THREE.Group(); hg.position.set(0, .4, 0); hg.scale.setScalar(.68); hi.add(hg);
+  const P = Object.assign({}, D, {skin:RP.skin, eye:D.eye, hair:D.hair});
+  const face = {
+    e_fenix: {noEyes:1, noBrows:1, noNose:1, noMouth:1},
+    e_hielo: {noEyes:1, noBrows:1, noNose:1, noMouth:1},
+    e_cyber: {noEyes:1, noBrows:1, noNose:1, noMouth:1},
+    e_sombra: {glow:1, noMouth:1, noNose:1, brow:'#140e20'},
+    e_pirata: {beard:'#2a1a12'},
+    e_mago: {beard:'#e8e8f0', brow:'#d8d8e8', glow:1},
+    e_demonio: {glow:1, brow:'#1a0606'},
+  }[o.id] || {};
+  manFace(hg, P, face);
+  if (o.id === 'e_pirata') { addO(hg, SPHP(8.3, 26, 14, 0, Math.PI*2, 0, Math.PI*.48).scale(.98, 1.08, .94).translate(-.5, 9, 0), mat('#2a1a12'), .2); for (const s of [-1,1]) for (let q=0;q<3;q++) addO(hg, capsule(1.1, 4, 8).translate(-4 - q*1.4, 4.4, s*(5.6 - q*.8)), mat('#2a1a12'), .12); }
+  if (o.id === 'e_mago') { for (const s of [-1,1]) for (let q=0;q<3;q++) addO(hg, capsule(1.2, 6, 8).translate(-3.4 - q*1.6, 6, s*(6.4 - q)), mat('#e8e8f0'), .12); }
+  if (o.id === 'e_demonio') addO(hg, SPHP(8.25, 26, 14, 0, Math.PI*2, 0, Math.PI*.4).scale(.98, 1.08, .94).translate(-.5, 9.1, 0), mat('#1a0606', {gloss:1}), .2);
+  // los "g" del diseño chibi tenían la cadera a 13; aquí la cadera está más alta
+  const gp = new THREE.Group(); g.add(gp);
+  if (o.id === 'e_mago') gp.scale.y = 1.55; else gp.position.y = o.id === 'e_demonio' ? 18 : 7.4;
+  if (o.id === 'e_hielo') { hg.visible = false; iceWolfHead(hi); iceBody(g, U, torso); } else skinGearEpic(o.id, gp, U, torso, hg, P);
+  if (U.tail && U.tail.parent === gp) { U.tail.position.set(-6, 2, 0); }
+  heroGun(R, w, 30);
+  U.hi = hi; g.userData = U;
+  return g;
+}
+Object.assign(HERO_FX, {
+  e_fenix:{c:'#ff9a1a', c2:'#ffe066', rune:'flame', parts:'ember'}, e_sombra:{c:'#b04dff', c2:'#e8a8ff', rune:'stars', parts:'star'}, e_hielo:{c:'#7ad8ff', c2:'#ffffff', rune:'hex', parts:'star'},
+  e_pirata:{c:'#ff5a3a', c2:'#ffd23f', rune:'stars', parts:'cube'}, e_mago:{c:'#d070ff', c2:'#ffd23f', rune:'stars', parts:'star'}, e_demonio:{c:'#ff2a2a', c2:'#ffb13d', rune:'flame', parts:'ember'}, e_cyber:{c:'#3da8ff', c2:'#3de1ff', rune:'hex', parts:'cube'},
+});
+
+/* ---------- Guardián Helado: máscara esculpida de lobo de hielo (mismo nivel que el Samurái) ---------- */
+function iceWolfHead(hi){
+  const steel = mat('#b4d2ee', {metal:1}), steelD = mat('#5a80b0', {metal:1}), dark = mat('#0e1626', {gloss:1}), silver = METAL('#f0f6ff'), ivory = mat('#f4ead2', {gloss:1});
+  const fur = mat('#f2f6fa'), fur2 = mat('#bcd4ea'), ice = mat('#b8f0ff', {emissive:'#3de1ff', emissiveIntensity:.6, transparent:true, opacity:.92, gloss:1});
+  const A = (geo, m, t = .2) => addO(hi, geo, m, t);
+  A(SPH(5.4, 28, 20).scale(1, 1.05, .95).translate(-.2, 6.4, 0), mat('#c8b0a0'), .3);
+  // cráneo del yelmo y frente
+  A(SPH(6.1, 40, 28).scale(1.06, 1, 1).translate(-.4, 7.2, 0), steel, .35);
+  A(SPHP(6.25, 36, 18, Math.PI - 1.1, 2.2, Math.PI*.18, Math.PI*.32).scale(1.06, 1, 1).translate(-.4, 7.2, 0), steelD, .12);
+  // hocico esculpido
+  A(ELL(2.6, 1.55, .8, .95, 5.8, 6.2, 0, 26, 18).rotateZ(-.08), steel, .2);
+  A(ELL(1.9, 1.35, .72, .86, 8.4, 5.6, 0, 22, 16).rotateZ(-.12), steel, .18);
+  A(ELL(.9, 1.6, .25, .8, 6.7, 7.2, 0, 16, 10).rotateZ(-.16), steelD, .08);                  // cresta del puente
+  addM(hi, SPH(1, 16, 12).scale(1, .75, 1.25).translate(10.1, 5.9, 0), mat('#10101a', {gloss:1}));
+  for (const s of [-1,1]) {
+    A(capsule(.62, 3.2, 12).rotateX(Math.PI/2).rotateX(s*.42).translate(5.1, 9, s*2.1), steelD, .12);        // ceja feroz
+    A(ELL(1, 1.05, .55, 1.45, 5.3, 7.75, s*2.05, 18, 12).rotateX(s*.28), dark, .05);
+    addM(hi, ELL(.75, .7, .5, 1.35, 6.05, 7.8, s*2.0, 14, 10).rotateX(s*.28), bmat('#c8fcff')); addM(hi, ELL(.3, .5, .9, .5, 6.3, 7.8, s*2.0, 8, 6), bmat('#0a3a5a'));
+    A(ELL(1.2, 1.2, .7, .9, 7.4, 4.7, s*1.5, 16, 12), steel, .1);                                         // belfos
+    // colmillos grandes y pequeños
+    A(hornGeo([[8.6, 4.6, s*1.15], [8.9, 3.2, s*1.25], [8.5, 2.2, s*1.1]], .42, 10, 8), ivory, .06);
+    A(hornGeo([[6.4, 2.3, s*1.75], [6.8, 3.4, s*1.85], [6.6, 4.2, s*1.7]], .34, 8, 6), ivory, .05);
+    // mechones de mejilla barridos hacia atrás
+    for (let q=0;q<4;q++) A(new THREE.ConeGeometry(.9 - q*.1, 4.4, 10).rotateZ(1.75 + q*.12).rotateX(s*(.35 + q*.12)).translate(3.4 - q*1.2, 4.4 - q*.5, s*(4.6 + q*.5)), q % 2 ? fur2 : fur, .1);
+    // orejas puntiagudas con interior
+    A(new THREE.ConeGeometry(2, 6, 16).scale(1, 1, .5).rotateX(s*-.3).rotateZ(.12).translate(-1.4, 13.6, s*3.6), steel, .2);
+    addM(hi, new THREE.ConeGeometry(1.15, 4.2, 12).scale(1, 1, .35).rotateX(s*-.3).rotateZ(.12).translate(-.9, 13.2, s*3.68), fur2);
+  }
+  // mandíbula abierta y boca
+  A(ELL(1.9, 1.25, .48, .78, 7.2, 3.6, 0, 20, 14).rotateZ(.14), steelD, .12);
+  addM(hi, ELL(1.6, 1.1, .4, .65, 7.4, 4.2, 0, 16, 10), mat('#1a0608'));
+  for (let q=0;q<5;q++) addM(hi, new THREE.ConeGeometry(.22, .6, 6).rotateZ(Math.PI).translate(8.4 + (2 - Math.abs(q - 2))*.12, 4.55, -1 + q*.5), ivory);
+  // melena por capas (como el shikoro del Samurái)
+  for (let r=0;r<3;r++) for (let q=0;q<13;q++) { const a = Math.PI*.42 + q/12*Math.PI*1.16, rr = 5.8 + r*.9, y = 7.6 - r*1.9;
+    A(new THREE.ConeGeometry(1.25 - r*.1, 5 + r*.8, 10).rotateZ(Math.PI*.82).rotateY(-a + Math.PI).translate(Math.cos(a)*rr - .6, y, Math.sin(a)*rr), (q + r) % 2 ? fur2 : fur, .08); }
+  for (let q=0;q<3;q++) { addM(hi, new THREE.CylinderGeometry(5.9 + q*.45, 6.2 + q*.45, .9, 30, 1, true, Math.PI*.5 - Math.PI*.7, Math.PI*1.4).translate(-.3, 1.4 - q*.85, 0), q % 2 ? steelD : steel);
+    addM(hi, new THREE.CylinderGeometry(6.28 + q*.45, 6.28 + q*.45, .25, 30, 1, true, Math.PI*-.2, Math.PI*1.4).translate(-.3, .95 - q*.85, 0), silver); }
+  // corona de hielo en la frente
+  const cr = [[0, 6.4, 1.1], [.55, 4.6, .85], [-.55, 4.6, .85], [1.05, 3.2, .65], [-1.05, 3.2, .65]];
+  for (const [z, h, w] of cr) addM(hi, new THREE.OctahedronGeometry(1, 0).scale(w*.6, h/2, w*.45).rotateZ(-.3).translate(3.2 - Math.abs(z)*1.2, 11.6 + h*.4 - Math.abs(z)*.5, z*2.4), ice);
+}
+
+function iceBody(g, U, T){
+  const pl = mat('#b4d2ee', {metal:1}), plD = mat('#2a4a7a', {gloss:1}), silver = METAL('#f0f6ff'), fur = mat('#f2f6fa'), fur2 = mat('#bcd4ea');
+  const ice = mat('#b8f0ff', {emissive:'#3de1ff', emissiveIntensity:.6, transparent:true, opacity:.92, gloss:1});
+  const A = (p, geo, m, t = .2) => addO(p, geo, m, t);
+  A(T, lathe([[5.4,1],[6.4,1.6],[7.2,5],[7.9,9.5],[8.1,12.6],[7.2,15],[5.6,16]], 28).scale(.84, 1, 1.18), pl, .3);
+  for (let q=0;q<4;q++) addM(T, new THREE.TorusGeometry(1, .1, 4, 30).rotateX(Math.PI/2).scale(7.3 + q*.2, 1, (7.3 + q*.2)*1.18).scale(.84, 1, 1).translate(0, 3 + q*2.6, 0), silver);
+  addM(T, new THREE.OctahedronGeometry(1.8, 0).scale(.5, 1.5, 1).translate(7, 11, 0), ice); A(T, new THREE.TorusGeometry(2.2, .35, 8, 20).rotateY(Math.PI/2).translate(6.8, 11, 0), silver, .1);
+  // cuello de piel
+  for (let q=0;q<16;q++) { const a = q/16*Math.PI*2; A(T, new THREE.ConeGeometry(1.5, 4.4, 10).rotateZ(-Math.PI/2*Math.cos(a)*.0 + Math.PI*.9).rotateY(-a).translate(Math.cos(a)*6.4*.84, 16.6, Math.sin(a)*6.4*1.18), q % 2 ? fur2 : fur, .08); }
+  A(T, new THREE.TorusGeometry(6.6, 1.5, 10, 30).rotateX(Math.PI/2).scale(.84, 1, 1.18).translate(0, 16.4, 0), fur, .15);
+  // hombreras abombadas con cristales de hielo
+  for (const s of [-1,1]) { const sd = new THREE.Group(); sd.position.set(0, 17.6, s*9.2); sd.rotation.x = s*.42; T.add(sd);
+    for (let q=0;q<3;q++) { const r = 4.8 + q*.6; A(sd, SPHP(r, 26, 10, 0, Math.PI*2, 0, Math.PI*.3).scale(1.25, .6, 1).translate(0, -q*1.6, 0), q % 2 ? plD : pl, .15); addM(sd, new THREE.TorusGeometry(r*Math.sin(Math.PI*.3), .14, 4, 28).rotateX(Math.PI/2).scale(1.25, 1, 1).translate(0, -q*1.6 + r*.6*Math.cos(Math.PI*.3), 0), silver); }
+    for (let q=0;q<4;q++) addM(sd, new THREE.OctahedronGeometry(1, 0).scale(.6, 2.4 - q*.3, .6).rotateZ(-.6 + q*.4).rotateX(s*.2).translate(-2 + q*1.3, 2.6, 0), ice); }
+  // faldón de placas
+  const hip = 20; for (let k=0;k<4;k++) for (let q=0;q<3;q++) { const r = 6.6 + q*.75, y = hip + .4 - q*1.9; A(g, new THREE.CylinderGeometry(r - .35, r + .4, 2, 12, 1, true, k*Math.PI/2 + .09, Math.PI/2 - .18).scale(.92, 1, 1.12).translate(0, y, 0), q % 2 ? plD : pl, .12);
+    addM(g, new THREE.CylinderGeometry(r + .45, r + .45, .3, 12, 1, true, k*Math.PI/2 + .09, Math.PI/2 - .18).scale(.92, 1, 1.12).translate(0, y - 1, 0), silver); }
+  A(g, new THREE.TorusGeometry(7.3, .9, 8, 30).rotateX(Math.PI/2).scale(.9, 1, 1.15).translate(0, hip + 2.4, 0), plD, .15);
+  // capa de piel curvada con borde de escarcha
+  const cape = new THREE.Group(); cape.position.set(-6, 16.6, 0); T.add(cape); U.cape = cape;
+  A(cape, capeGeo(15, 24, 2.6, 1.3), mat('#dfeaf6', {side:THREE.DoubleSide}), .2);
+  for (let q=0;q<6;q++) addM(cape, new THREE.OctahedronGeometry(.9, 0).scale(.6, 2, .6).translate(-3.2, -25, -8 + q*3.2), ice);
+}
+
 /* ====================== LOOP ====================== */
 let last = performance.now();
 // calidad automática: si el móvil va a menos de ~38 FPS en partida, baja los gráficos un nivel (salvo que el jugador los haya elegido a mano)
@@ -4053,7 +4296,7 @@ $('#bQuit').onclick = () => { paused = false; if (G && G.mode === 'coop') { coLe
 let duel = null;
 function startMode(mode, opt){ Snd.init(); if (mode === 'duel') newRun('duel', opt || {seed:duel.seed, target:duel.score, from:duel.nick}); else newRun(mode === 'daily' ? 'daily' : 'inf', opt || {}); Snd.play('wave'); }
 /* ---------- actualización automática: si hay versión nueva, se recarga sola (solo en el menú, nunca en mitad de una partida) ---------- */
-const BUILD = '20261203165811'; let NEWV = '';
+const BUILD = '20261203171640'; let NEWV = '';
 function goUpdate(v){ try { if (sessionStorage.getItem('zb_upd') === v) return false; sessionStorage.setItem('zb_upd', v); } catch(e) {} try { save(); } catch(e) {} location.replace(location.pathname + '?v=' + v + location.hash); return true; }
 function checkUpdate(){ if (!/^https?:$/.test(location.protocol) || BUILD.startsWith('__')) return;
   fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.v || j.v === BUILD) return; NEWV = j.v;
