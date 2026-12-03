@@ -897,7 +897,7 @@ const MyMusic = {
     const m = n.match(/^(.+?)\s+-\s+(.+)$/); return m ? {a:m[1].trim(), t:m[2].trim()} : {a:'Mi música', t:n || 'Canción'}; },
   async load(){ try { const L = await this.all(); TRACKS.length = BASE_TR; for (const s of L.sort((a, b) => a.added - b.added)) TRACKS.push({id:s.id, t:s.t, a:s.a, src:URL.createObjectURL(s.blob), img:s.img || this.cover(s.t, s.a), local:true}); } catch(e) {}
     if ((S.radio.tr || 0) >= TRACKS.length) S.radio.tr = 0; },
-  async add(files){ let n = 0; for (const f of files) { if (!/^audio\//.test(f.type) && !/\.(mp3|m4a|aac|wav|ogg)$/i.test(f.name)) continue; if (f.size > 40e6) { toast('Archivo muy grande', f.name); continue; }
+  async add(files){ try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e) {} let n = 0; for (const f of files) { if (!/^audio\//.test(f.type) && !/\.(mp3|m4a|aac|wav|ogg)$/i.test(f.name)) continue; if (f.size > 40e6) { toast('Archivo muy grande', f.name); continue; }
       const {a, t} = this.parse(f.name); await this.put({id:'m' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t, a, blob:f, img:this.cover(t, a), added:Date.now()}); n++; }
     await this.load(); return n; },
 };
