@@ -1311,10 +1311,11 @@ const ZT = {
   mutant:{r:19,hp:120,spd:92,dmg:28,coin:14,xp:5,col:'#d65a5a',from:7},
   boss:{r:50,hp:1800,spd:48,dmg:40,coin:150,xp:30,col:'#6b3f99'},
   leaper:{r:12,hp:32,spd:84,dmg:14,coin:6,xp:2,col:'#ff9a3c',from:9},
+  spider:{r:12,hp:18,spd:112,dmg:10,coin:4,xp:1,col:'#4a2a3a',from:3},
   shield:{r:16,hp:80,spd:50,dmg:18,coin:12,xp:4,col:'#8a9ab0',from:10},
   necro:{r:15,hp:70,spd:46,dmg:12,coin:16,xp:5,col:'#b06ae0',from:12},
 };
-const ZW = [['walker',46],['runner',24],['boomer',10],['gunner',10],['tank',8],['spitter',8],['mutant',6],['leaper',8],['shield',7],['necro',4]];
+const ZW = [['walker',46],['runner',24],['boomer',10],['gunner',10],['tank',8],['spitter',8],['mutant',6],['leaper',8],['shield',7],['necro',4],['spider',12]];
 const PERKS = [
   {id:'dmg',n:'Balas pesadas',d:'+20% daño',max:8,r:'c'},
   {id:'rate',n:'Gatillo fácil',d:'+15% cadencia',max:8,r:'c'},
@@ -1605,7 +1606,7 @@ function spawnZ(type, near){
         try { const vo = new Audio('music/dios_trap.mp3'); vo.volume = .95; vo.play().catch(() => {}); } catch(e) {} } } }
   if (type === 'mutant' && g.mode !== 'demo' && Math.random() < .5) Snd.play('scream');
   if (type === 'shield') { z.sh = z.shMax = z.maxHp*1.2; }
-  { const NZ = {leaper:['¡NUEVO ZOMBI!', 'SALTARÍN'], shield:['¡NUEVO ZOMBI! · rompe su escudo', 'ESCUDERO'], necro:['¡NUEVO ZOMBI! · levanta muertos', 'NIGROMANTE']}; if (NZ[type] && g.mode !== 'demo') { g.seenZ = g.seenZ || {}; if (!g.seenZ[type]) { g.seenZ[type] = 1; setTimeout(() => { try { banner(NZ[type][0], NZ[type][1]); } catch(e) {} }, 400); } } }
+  { const NZ = {spider:['¡NUEVO ZOMBI! · son rápidas', 'ARAÑAS ZOMBI'], leaper:['¡NUEVO ZOMBI!', 'SALTARÍN'], shield:['¡NUEVO ZOMBI! · rompe su escudo', 'ESCUDERO'], necro:['¡NUEVO ZOMBI! · levanta muertos', 'NIGROMANTE']}; if (NZ[type] && g.mode !== 'demo') { g.seenZ = g.seenZ || {}; if (!g.seenZ[type]) { g.seenZ[type] = 1; setTimeout(() => { try { banner(NZ[type][0], NZ[type][1]); } catch(e) {} }, 400); } } }
   g.zs.push(z); return z;
 }
 function pickType(){ const g = G; let tot = 0; const opts = ZW.filter(([k]) => !ZT[k].from || g.wave >= ZT[k].from); for (const o of opts) tot += o[1]; let r = g.rng()*tot; for (const [k,w] of opts) { r -= w; if (r < 0) return k; } return 'walker'; }
@@ -2369,6 +2370,8 @@ function buildChar0(o, w, tf){
 
 /* ---------- zombis (geometrías compartidas) ---------- */
 let ZG = null;
+function mergeG(list){ const ps = [], ns = []; for (let g of list) { g = g.index ? g.toNonIndexed() : g; g.computeVertexNormals(); ps.push(...g.attributes.position.array); ns.push(...g.attributes.normal.array); }
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(ps, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(ns, 3)); out.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(ps.length/3*2).fill(.5), 2)); return out; }
 function zGeos(){
   if (ZG) return ZG;
   ZG = {
@@ -2382,6 +2385,15 @@ function zGeos(){
     wound: SPH(2.8,8,6).scale(1,.55,1),
     gun: BOX(13,3,2.6,6,0,0),
     spike: new THREE.ConeGeometry(2.2,7,5),
+    // gorros de los zombis "con oficio" (como la portada)
+    nurse: (() => { const g1 = new THREE.CylinderGeometry(5.6, 6.6, 4.2, 14).translate(0, 6.4, 0); return mergeG([g1, BOX(4.4, 2.6, 9.6, 0, 9.4, 0)]); })(),
+    cross: mergeG([BOX(.6, 2.6, .9, 0, 0, 0), BOX(.6, .9, 2.6, 0, 0, 0)]),
+    hard: mergeG([SPH(7.6, 14, 8, 0, Math.PI*2, 0, Math.PI/2).translate(0, 3.6, 0), new THREE.CylinderGeometry(9.4, 9.4, .9, 18).translate(1.4, 3.8, 0), BOX(13, 1.4, 1.4, 0, 10.6, 0)]),
+    pcap: mergeG([new THREE.CylinderGeometry(8.6, 7.4, 4, 16).translate(0, 6.6, 0), new THREE.CylinderGeometry(7.6, 7.6, 1.4, 16).translate(0, 4.4, 0), SPH(5, 10, 6, -Math.PI/2, Math.PI, 0, Math.PI/2).scale(1, .2, 1.2).translate(5.4, 4.2, 0)]),
+    gas: mergeG([SPH(4.2, 12, 8).scale(1, .9, 1.1).translate(5.6, -2, 0), new THREE.CylinderGeometry(2.2, 2.6, 3, 10).rotateZ(Math.PI/2).translate(9.6, -3.4, 0), new THREE.CylinderGeometry(1.8, 1.8, 1.4, 10).rotateZ(Math.PI/2).translate(6, 1.4, 2.8), new THREE.CylinderGeometry(1.8, 1.8, 1.4, 10).rotateZ(Math.PI/2).translate(6, 1.4, -2.8), SPH(7.6, 14, 8, 0, Math.PI*2, 0, Math.PI*.55).translate(0, 1, 0)]),
+    blood: SPH(3, 8, 6).scale(.35, 1, 1),
+    spBody: mergeG([SPH(6, 12, 9).scale(1.3, .85, 1.05).translate(-7, 9, 0), SPH(4, 12, 9).scale(1.2, .8, 1).translate(2.6, 7.4, 0), SPH(2.6, 10, 8).translate(7, 7, 0)]),
+    spLeg: mergeG([new THREE.CylinderGeometry(.6, .8, 9, 6).rotateZ(-Math.PI/2 + .7).translate(3.4, 2.9, 0), new THREE.CylinderGeometry(.2, .6, 11, 6).rotateZ(-Math.PI/2 - .95).translate(10.6, 1.1, 0)]),
     helm: SPH(7.8,10,6,0,6.283,0,Math.PI/2),
   };
   return ZG;
@@ -2422,8 +2434,8 @@ function init3D(){
   const glowM = (o) => new THREE.MeshBasicMaterial(Object.assign({color:'#ffffff', transparent:true, blending:THREE.AdditiveBlending, depthWrite:false}, o||{}));
   const I = {
     zLeg: IM(zg.leg, tm(), MZ*2, .5), zTorso: IM(zg.torso, tm(), MZ, .55), zHead: IM(zg.head, tm(), MZ, .55), zArm: IM(zg.arm, tm(), MZ*2, .5), zHand: IM(zg.hand, tm(), MZ*2, .45),
-    zEye: IM(zg.eye, new THREE.MeshBasicMaterial({color:'#ffffff'}), MZ*2), zMouth: IM(zg.mouth, tm(), MZ), zWound: IM(zg.wound, tm(), MZ),
-    zGun: IM(zg.gun, tm(), 60, .4), zShield: IM(BOX(3.2, 22, 18, 0, 0, 0), tm(), 80, .45), zSpike: IM(zg.spike, tm(), MZ*3, .35), zHelm: IM(zg.helm, tm(), 60, .4),
+    zEye: IM(zg.eye, new THREE.MeshBasicMaterial({color:'#ffffff'}), MZ*4), zMouth: IM(zg.mouth, tm(), MZ), zWound: IM(zg.wound, tm(), MZ),
+    zGun: IM(zg.gun, tm(), 60, .4), zShield: IM(BOX(3.2, 22, 18, 0, 0, 0), tm(), 80, .45), zSpike: IM(zg.spike, tm(), MZ*3, .35), zHelm: IM(zg.helm, tm(), 60, .4), zNurse: IM(zg.nurse, tm(), MZ, .35), zCross: IM(zg.cross, new THREE.MeshBasicMaterial({color:'#ffffff'}), MZ), zHard: IM(zg.hard, tm(), MZ, .35), zPcap: IM(zg.pcap, tm(), MZ, .35), zGas: IM(zg.gas, tm(), MZ, .35), zBlood: IM(zg.blood, new THREE.MeshToonMaterial({color:'#ffffff', gradientMap:grad()}), MZ*3), zSpBody: IM(zg.spBody, tm(), 120, .5), zSpLeg: IM(zg.spLeg, tm(), 960, .3),
     shadow: IM(new THREE.CircleGeometry(1, 16).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({color:'#120626', transparent:true, opacity:.35, depthWrite:false}), MZ + 4),
     splat: IM(new THREE.CircleGeometry(1, 10).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({color:'#ffffff', transparent:true, opacity:.6, depthWrite:false}), 160),
     bul: IM(capsule(1.3,10,6,2).rotateZ(Math.PI/2), glowM(), 900),
@@ -3016,7 +3028,7 @@ function render3D(dt){
   R.plight.position.set(p.x, 70, p.y);
   R.muzzle.intensity = p.flash > 0 ? 1.6 : 0; if (p.flash > 0) R.muzzle.position.set(p.x + Math.cos(p.aim)*36, 24, p.y + Math.sin(p.aim)*36);
   // zombis
-  let si = 0, li = 0, ai = 0, ei = 0, zi = 0, gi2 = 0, ki = 0, hi = 0, shi = 0;
+  let si = 0, li = 0, ai = 0, ei = 0, zi = 0, gi2 = 0, ki = 0, hi = 0, shi = 0, nu = 0, cr2 = 0, hd2 = 0, pc2 = 0, gs2 = 0, bl2 = 0, sb = 0, sl = 0;
   setI(I.shadow, si++, p.x, .3, p.y, 0, 15, 1, 15);
   const bossList = [];
   for (const z of g.zs) {
@@ -3025,12 +3037,21 @@ function render3D(dt){
     if (Math.abs(dx) > R.viewR*1.4 || Math.abs(dz) > R.viewR*1.4) continue;
     const T = ZT[z.type], fast = z.type === 'runner' || z.type === 'mutant', ph = now*(fast ? 15 : 8) + z.ph, s1 = Math.sin(ph);
     const ry = z.fa != null ? -z.fa : -Math.atan2(dz, dx);
+    if (z.type === 'spider') { const k3 = k*1.5; TMP.e.set(0, ry, 0); TMP.q.setFromEuler(TMP.e); TMP.v.set(z.x, Math.abs(Math.sin(ph*1.4))*.8*k3, z.y); TMP.s.set(k3, k3, k3); TMP.b.compose(TMP.v, TMP.q, TMP.s);
+      const fl2 = z.flash > 0; if (sb < 120) { partI(I.zSpBody, sb++, TMP.b, 0, 0, 0, 0, 0, 0, fl2 ? '#ffffff' : '#6a3a4a');
+        for (const sd of [-1,1]) for (let q=0;q<4;q++) if (sl < 960) { const a2 = sd*(.6 + q*.55) + Math.sin(ph*1.6 + q*1.7 + (sd > 0 ? 0 : 3))*.22; partI(I.zSpLeg, sl++, TMP.b, 3 - q*2.4, 7, sd*3, 0, -a2 + (sd > 0 ? 0 : 0), Math.max(0, Math.cos(ph*1.6 + q*1.7))*.15, fl2 ? '#ffffff' : '#2a1820'); }
+        for (const ez of [-1.1, 1.1, -.5, .5]) partI(I.zEye, ei++, TMP.b, 9.2, 8.4 + (Math.abs(ez) < 1 ? 1 : 0), ez, 0, 0, 0, '#ff2a2a', .42, .42, .42);
+        partI(I.zBlood, bl2++, TMP.b, -7, 14.4, 0, 0, 0, Math.PI/2, '#ff2a1a', 1.6, 1.9, 1.2); partI(I.zBlood, bl2++, TMP.b, -11, 12.6, 0, 0, 0, Math.PI/2 + .5, '#ff2a1a', 1, 1.2, .9); }
+      setI(I.shadow, si++, z.x, .3, z.y, 0, z.r*1.9, 1, z.r*1.6); continue; }
     TMP.e.set(0, ry, 0); TMP.q.setFromEuler(TMP.e); TMP.v.set(z.x, Math.abs(Math.cos(ph))*1.5*k + (z.lh || 0), z.y); TMP.s.set(k, k, k); TMP.b.compose(TMP.v, TMP.q, TMP.s);
     const fl = z.flash > 0, skin = fl ? '#ffffff' : T.col, shirt = fl ? '#ffffff' : (z.type === 'boomer' ? T.col : z.type === 'boss' ? '#4a2a6a' : z.type === 'gunner' ? '#4a5a2a' : z.type === 'necro' ? '#3a1a5a' : z.type === 'shield' ? '#5a6478' : z.type === 'leaper' ? '#c05a1a' : ZSHIRT[z.id % 6]);
+    const role = (z.type === 'walker' || z.type === 'runner' || z.type === 'tank' || z.type === 'mutant') ? [0, 1, 2, 3, 4, 0, 2, 1, 3][z.id % 9] : 0;
+    const shirtR = fl ? '#ffffff' : role === 1 ? '#e6e0d4' : role === 2 ? '#3a5a9a' : role === 3 ? '#243058' : role === 4 ? '#e0b020' : null;
     const pants = z.type === 'gunner' ? '#3a4a20' : z.type === 'necro' ? '#2a1a3a' : z.type === 'shield' ? '#3a4250' : ZPANTS[z.id % 4];
-    partI(I.zLeg, li++, TMP.b, 0, 12, -3.2, 0, 0, s1*.65, pants); partI(I.zLeg, li++, TMP.b, 0, 12, 3.2, 0, 0, -s1*.65, pants);
+    const pantsR = role === 4 ? '#c89a18' : role === 1 ? '#c8c4bc' : role === 3 ? '#1a2240' : pants;
+    partI(I.zLeg, li++, TMP.b, 0, 12, -3.2, 0, 0, s1*.65, pantsR); partI(I.zLeg, li++, TMP.b, 0, 12, 3.2, 0, 0, -s1*.65, pantsR);
     const fat = z.type === 'boomer' ? 1.45 : z.type === 'tank' ? 1.2 : 1;
-    partI(I.zTorso, zi, TMP.b, 0, 11, 0, 0, 0, -.35 + s1*.04, shirt, fat, 1, fat);
+    partI(I.zTorso, zi, TMP.b, 0, 11, 0, 0, 0, -.35 + s1*.04, shirtR || shirt, fat, 1, fat);
     partI(I.zHead, zi, TMP.b, 6.6, 28.4, 0, Math.sin(ph*.5)*.18, z.id*.7, -.15, skin);
     partI(I.zMouth, zi, TMP.b, 12.6, 25.4, 0, 0, 0, 0, '#3a0018', 1, 1 + Math.max(0, Math.sin(now*3 + z.ph))*.5, 1);
     partI(I.zWound, zi, TMP.b, 5, 35, (z.id % 2 ? 2.4 : -2.4), 0, 0, 0, z.type === 'boomer' ? '#d8ff4a' : '#ff6a8a');
@@ -3039,6 +3060,12 @@ function render3D(dt){
     for (const s of [-1,1]) { const swing = armed ? 0 : cast ? -1.9 + Math.sin(now*30)*.1 : jump ? -1.2 : s*s1*.2; const m = partI(I.zArm, ai, TMP.b, 3.8, 22, s*7.2*fat, 0, armed ? -s*.35 : s*-.08, .15 + swing, skin); TMP.h.multiplyMatrices(m, TMP.th); I.zHand.setMatrixAt(hi, TMP.h); TMP.c.set(skin); I.zHand.setColorAt(hi, TMP.c); if (I.zHand.userData.ol) I.zHand.userData.ol.setMatrixAt(hi, TMP.h); hi++; ai++; }
     const ec = z.type === 'boss' || z.type === 'mutant' ? '#ffd23f' : z.type === 'spitter' ? '#7dff5a' : z.type === 'necro' ? '#e0a0ff' : z.type === 'leaper' ? '#ffe04a' : '#ff2a2a';
     partI(I.zEye, ei++, TMP.b, 12.2, 29.8, -2.8, 0, 0, 0, ec, 1.25, 1.25, 1.25); partI(I.zEye, ei++, TMP.b, 12.4, 29.6, 2.8, 0, 0, 0, ec, .8, .8, .8);
+    { const hrx = Math.sin(ph*.5)*.18, hry = z.id*.7;
+      if (role === 1 && nu < 280) { partI(I.zNurse, nu++, TMP.b, 6.6, 28.4, 0, hrx, hry, -.15, fl ? '#ffffff' : '#f2eee6'); if (cr2 < 280) { const m2 = partI(I.zCross, cr2++, TMP.b, 6.6, 28.4, 0, hrx, hry, -.15, '#e01a24'); TMP.p.makeTranslation(6.5, 6.4, 0); m2.multiply(TMP.p); I.zCross.setMatrixAt(cr2 - 1, m2); } }
+      else if (role === 2 && hd2 < 280) partI(I.zHard, hd2++, TMP.b, 6.6, 28.4, 0, hrx, hry, -.15, fl ? '#ffffff' : '#ffc81a');
+      else if (role === 3 && pc2 < 280) partI(I.zPcap, pc2++, TMP.b, 6.6, 28.4, 0, hrx, hry, -.15, fl ? '#ffffff' : '#1a2240');
+      else if (role === 4 && gs2 < 280) partI(I.zGas, gs2++, TMP.b, 6.6, 28.4, 0, hrx, hry, -.15, fl ? '#ffffff' : '#2a2a30');
+      if (bl2 < 830) { partI(I.zBlood, bl2++, TMP.b, 6.4 * fat, 16 + (z.id % 3)*2, (z.id % 2 ? 1.6 : -1.8), 0, 0, -.3, '#a00a14', 1, 1 + (z.id % 3)*.3, 1.2); partI(I.zBlood, bl2++, TMP.b, 2, 20, (z.id % 2 ? -7.6 : 7.6)*fat, Math.PI/2, 0, 0, '#8a0610', .9, 1.2, .9); } }
     if (armed && gi2 < 60) { partI(I.zGun, gi2, TMP.b, 14, 20, 0, 0, 0, 0, '#2a2a3a'); partI(I.zHelm, gi2, TMP.b, 6.6, 31, 0, 0, 0, -.15, '#4a5a2a'); gi2++; }
     if (z.type === 'shield' && !(z.sh === 0) && shi < 80) { partI(I.zShield, shi++, TMP.b, 15, 17, 0, 0, 0, 0, fl ? '#ffffff' : '#9aa8bc'); }
     if (z.type === 'necro' && ki < 830) { for (let q=0;q<3;q++) partI(I.zSpike, ki++, TMP.b, 4 + q*2.6, 35, -2 + q*2, 0, 0, -.2, cast ? '#ffffff' : '#c080ff'); }
@@ -3070,7 +3097,7 @@ function render3D(dt){
     U.skinM.emissive.set(z.flash > 0 ? '#ffffff' : '#000000');
     if (U.bossAnim) U.bossAnim(now, legS, z);
   }
-  setCount(I.zLeg, li); setCount(I.zArm, ai); setCount(I.zHand, hi); setCount(I.zEye, ei); setCount(I.zTorso, zi); setCount(I.zHead, zi); setCount(I.zMouth, zi); setCount(I.zWound, zi); setCount(I.zGun, gi2); setCount(I.zHelm, gi2); setCount(I.zShield, shi); setCount(I.zSpike, ki); setCount(I.shadow, si);
+  setCount(I.zLeg, li); setCount(I.zArm, ai); setCount(I.zHand, hi); setCount(I.zEye, ei); setCount(I.zTorso, zi); setCount(I.zHead, zi); setCount(I.zMouth, zi); setCount(I.zWound, zi); setCount(I.zGun, gi2); setCount(I.zHelm, gi2); setCount(I.zShield, shi); setCount(I.zNurse, nu); setCount(I.zCross, cr2); setCount(I.zHard, hd2); setCount(I.zPcap, pc2); setCount(I.zGas, gs2); setCount(I.zBlood, bl2); setCount(I.zSpBody, sb); setCount(I.zSpLeg, sl); setCount(I.zSpike, ki); setCount(I.shadow, si);
   let k2 = 0; for (const s of g.splats) setI(I.splat, k2++, s.x, .4 + (k2%7)*.02, s.y, s.a, s.r*1.25, 1, s.r*.95, shade(s.col, -.35)); setCount(I.splat, k2);
   // balas
   let bi = 0, oi = 0, ri = 0; const tcol = RAR[W(S.weapon).r].col;
@@ -4336,7 +4363,7 @@ $('#bQuit').onclick = () => { paused = false; if (G && G.mode === 'coop') { coLe
 let duel = null;
 function startMode(mode, opt){ Snd.init(); if (mode === 'duel') newRun('duel', opt || {seed:duel.seed, target:duel.score, from:duel.nick}); else newRun(mode === 'daily' ? 'daily' : 'inf', opt || {}); Snd.play('wave'); }
 /* ---------- actualización automática: si hay versión nueva, se recarga sola (solo en el menú, nunca en mitad de una partida) ---------- */
-const BUILD = '20261203172055'; let NEWV = '';
+const BUILD = '20261203172532'; let NEWV = '';
 function goUpdate(v){ try { if (sessionStorage.getItem('zb_upd') === v) return false; sessionStorage.setItem('zb_upd', v); } catch(e) {} try { save(); } catch(e) {} location.replace(location.pathname + '?v=' + v + location.hash); return true; }
 function checkUpdate(){ if (!/^https?:$/.test(location.protocol) || BUILD.startsWith('__')) return;
   fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.v || j.v === BUILD) return; NEWV = j.v;
