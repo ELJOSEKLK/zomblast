@@ -725,6 +725,7 @@ body.rot .mside .mb.coopb{grid-column:1/-1}
 .mlogo,.mlogo *{pointer-events:none}
 #pwaTip{position:fixed;left:50%;bottom:calc(var(--vvb,0px) + 10px);transform:translateX(-50%);z-index:60;max-width:min(92vw,520px);display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(20,10,40,.95);border:2px solid #ffd23f;color:#fff;font:600 13px var(--cond);box-shadow:0 6px 20px rgba(0,0,0,.5)}#pwaTip b{color:#ffd23f}#pwaTip button{flex:none;padding:6px 10px;border-radius:8px;background:#ffd23f;color:#1a1208;font:800 12px var(--cond)}
 #modal input[type=range]{touch-action:none}
+.spot .ctl button{display:flex;align-items:center;justify-content:center}.spot .ctl button svg,.arta .big svg{display:block}.arta .big svg{width:26px;height:26px}
 </style>
 </head>
 <body>
@@ -3100,7 +3101,7 @@ $('#bQuit').onclick = () => { paused = false; if (G && G.mode === 'coop') { coLe
 let duel = null;
 function startMode(mode, opt){ Snd.init(); if (mode === 'duel') newRun('duel', opt || {seed:duel.seed, target:duel.score, from:duel.nick}); else newRun(mode === 'daily' ? 'daily' : 'inf', opt || {}); Snd.play('wave'); }
 /* ---------- actualización automática: si hay versión nueva, se recarga sola (solo en el menú, nunca en mitad de una partida) ---------- */
-const BUILD = '20261203020854'; let NEWV = '';
+const BUILD = '20261203021938'; let NEWV = '';
 function goUpdate(v){ try { if (sessionStorage.getItem('zb_upd') === v) return false; sessionStorage.setItem('zb_upd', v); } catch(e) {} try { save(); } catch(e) {} location.replace(location.pathname + '?v=' + v + location.hash); return true; }
 function checkUpdate(){ if (!/^https?:$/.test(location.protocol) || BUILD.startsWith('__')) return;
   fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.v || j.v === BUILD) return; NEWV = j.v;
@@ -3407,6 +3408,7 @@ function openPhones(){
   box.querySelectorAll('[data-peq]').forEach(b => b.onclick = () => { S.acc.eq = b.dataset.peq; save(); Snd.play('pick'); refreshMenu(); Radio.sync(); openPhones(); });
   box.querySelectorAll('[data-unq]').forEach(b => b.onclick = () => { S.acc.eq = 'none'; save(); Snd.play('ui'); Radio.pause(); refreshMenu(); Radio.sync(); openPhones(); });
 }
+const IC = {prev:'<svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg>', next:'<svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M15.5 5H18v14h-2.5zM4 5v14l10.5-7z"/></svg>', play:'<svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path d="M8 4.5v15l12-7.5z"/></svg>', pause:'<svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg>'};
 let RV = 'now';
 // lista del grupo: qué canciones secretas tiene cada uno (solo nombres) y si tú también la tienes
 function grpList(){ if (typeof CO === 'undefined' || !CO.on) return ''; const M = new Map();
@@ -3423,7 +3425,7 @@ function radioArtist(onEnd){
       <div class="arth"><div class="bgc">${TRACKS.slice(0, 6).map(t => `<img src="${t.img}" alt="">`).join('')}</div>
         <div class="rtabs"><button data-rv="now">Reproduciendo</button><button data-rv="art" class="on">Artista</button></div>
         <div class="an"><div class="ver"><i>✓</i>Artista verificado</div><h2>DJ JOSEFLORES</h2></div></div>
-      <div class="arta"><small>${BASE_TR} canciones · ${fmt(tot)} ${tot === 1 ? 'reproducción tuya' : 'reproducciones tuyas'}</small><button class="fol ${S.radio.fol ? 'on' : ''}" id="aFol">${S.radio.fol ? 'Siguiendo' : 'Seguir'}</button><button class="big" id="aPlay" ${gh ? 'disabled' : ''}>${Radio.playing ? '❚❚' : '▶'}</button></div>
+      <div class="arta"><small>${BASE_TR} canciones · ${fmt(tot)} ${tot === 1 ? 'reproducción tuya' : 'reproducciones tuyas'}</small><button class="fol ${S.radio.fol ? 'on' : ''}" id="aFol">${S.radio.fol ? 'Siguiendo' : 'Seguir'}</button><button class="big" id="aPlay" ${gh ? 'disabled' : ''}>${Radio.playing ? IC.pause : IC.play}</button></div>
       ${gh ? `<div class="rLock">👑 Radio de <b>${esc(gh.n || 'tu compañero')}</b> · elige la música</div>` : ''}
       <div class="pop"><h4>Populares</h4>${order.map((i, k) => `<button data-tr="${i}" ${gh ? 'disabled' : ''} class="${i === cur ? 'cur' : ''}"><em>${k + 1}</em><img src="${TRACKS[i].img}" alt=""><span><b>${esc(TRACKS[i].t)}</b><small>DJ JOSEFLORES</small></span><span class="n">${pl[i] ? fmt(pl[i]) + '▶' : ''}</span></button>`).join('')}</div>
       <div class="pop"><h4>Discografía</h4></div><div class="disco">${TRACKS.slice(0, BASE_TR).map(t => `<div><img src="${t.img}" alt=""><b>${esc(t.t)}</b><small>Sencillo · 2026</small></div>`).join('')}</div>
@@ -3448,7 +3450,7 @@ function openRadio(onEnd){
         <div class="vinyl ${Radio.playing ? 'spin' : ''}"><img src="${tr.img}" alt=""></div>
         <h3>${esc(tr.t)}</h3><div class="art"><button class="artlink" data-rv="art">${esc(tr.a)}</button></div>
         <div class="bar"><i id="rBar"></i></div><div class="tm"><span id="rCur">0:00</span><span id="rDur">0:00</span></div>
-        <div class="ctl"><button id="rPrev" ${dis}>⏮</button><button class="pp" id="rPP" ${dis}>${Radio.playing ? '❚❚' : '▶'}</button><button id="rNext" ${dis}>⏭</button></div>
+        <div class="ctl"><button id="rPrev" ${dis}>${IC.prev}</button><button class="pp" id="rPP" ${dis}>${Radio.playing ? IC.pause : IC.play}</button><button id="rNext" ${dis}>${IC.next}</button></div>
         <div class="vsl"><button id="rVd">−</button><div class="vtr" id="rVol"><i></i><b></b></div><button id="rVu">+</button><em id="rVp"></em></div>
         <div class="lst">${TRACKS.slice(0, BASE_TR).map((t, i) => `<button data-tr="${i}" ${dis} class="${i === (S.radio.tr||0) ? 'cur' : ''}"><img src="${t.img}" alt=""><span><b>${esc(t.t)}</b><small>${esc(t.a)}</small></span></button>`).join('')}</div>
         ${secretOK() ? `        <div class="myh"><span><b>🔒 Canciones secretas</b><small>${MyMusic.cloudOn() ? `☁️ En tu cuenta: ${(S.songs || []).length}/${S.admin ? '∞' : MyMusic.LIM} (privadas, en todos tus dispositivos) · en este dispositivo sin límite` : 'En este dispositivo sin límite · inicia sesión para tener 10 en todos tus dispositivos'}</small></span><button class="myadd" id="rAdd">＋ Añadir MP3</button></div>
