@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#2a1650">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ZOMBLAST">
+<link rel="apple-touch-icon" href="icon-180.png">
 <meta name="description" content="ZOMBLAST — Sobrevive a la horda zombi. Gana dinero con cada baja, consigue armas de Común a Mítica y cambia de ropa. Gratis en el navegador.">
 <meta property="og:title" content="ZOMBLAST — ¡Sobrevive a la horda!">
 <meta property="og:description" content="Survival de zombis gratis: armas Común, Especial, Épica, Legendaria y Mítica, ropa, cofres, jefes, retos diarios y rankings.">
@@ -82,6 +88,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offs
 .foot{text-align:center;color:var(--dim);font-size:13px;margin:2px 0 0;font-weight:700}
 /* HUD */
 #hud{position:fixed;inset:0;pointer-events:none;padding:max(8px,env(safe-area-inset-top)) 12px 0}
+#hud{top:var(--vvt,0px);bottom:var(--vvb,0px);left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px)}
 #hScore{font:400 clamp(44px,12vw,60px)/1 var(--disp);text-align:center;color:#fff;paint-order:stroke fill;-webkit-text-stroke:8px var(--out);text-shadow:0 5px 0 var(--out)}
 #hMeta{text-align:center;font-weight:900;font-size:14px;margin-top:2px;text-shadow:0 2px 0 var(--out)}
 #hCombo{white-space:nowrap;position:absolute;left:50%;transform:translateX(-50%);top:calc(max(8px,env(safe-area-inset-top)) + 84px);display:flex;align-items:center;gap:8px;opacity:0;transition:opacity .2s}
@@ -713,6 +720,10 @@ body.rot .mside .mb.coopb{grid-column:1/-1}
 .grpl{margin-top:12px;padding:10px;border-radius:12px;background:rgba(30,215,96,.08);border:1px solid rgba(30,215,96,.35);text-align:left}.grpl h5{margin:0 0 2px;font:400 17px Anton,sans-serif;letter-spacing:.02em}.grpl>small{display:block;font:600 11px var(--cond);color:#b3b3b3;margin-bottom:6px}
 .grpl .gr{display:flex;align-items:center;gap:8px;padding:6px 2px;border-top:1px solid rgba(255,255,255,.06)}.grpl .gr div{flex:1;min-width:0}.grpl .gr b{display:block;font:700 14px var(--cond);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.grpl .gr small{font:600 11px var(--cond);color:#b3b3b3}
 .grpl .ok,.grpl .no{flex:none;font:800 11px var(--cond);padding:4px 8px;border-radius:999px}.grpl .ok{background:rgba(30,215,96,.2);color:#1ed760}.grpl .no{background:rgba(255,138,154,.15);color:#ff8a9a}
+
+/* el logo del menú no debe tapar los botones (radio, ajustes) */
+.mlogo,.mlogo *{pointer-events:none}
+#pwaTip{position:fixed;left:50%;bottom:calc(var(--vvb,0px) + 10px);transform:translateX(-50%);z-index:60;max-width:min(92vw,520px);display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(20,10,40,.95);border:2px solid #ffd23f;color:#fff;font:600 13px var(--cond);box-shadow:0 6px 20px rgba(0,0,0,.5)}#pwaTip b{color:#ffd23f}#pwaTip button{flex:none;padding:6px 10px;border-radius:8px;background:#ffd23f;color:#1a1208;font:800 12px var(--cond)}
 </style>
 </head>
 <body>
@@ -764,7 +775,7 @@ body.rot .mside .mb.coopb{grid-column:1/-1}
 <section id="scrMenu" class="screen menu hidden">
   <div class="mtop en" style="--d:0s">
     <button class="prof" id="mLvl"><canvas id="avatar" width="128" height="128"></canvas><span class="pinfo"><b id="mNick">Jugador</b><span class="lvrow"><span class="lvt">Nv.<b id="mLvlN">1</b></span><span class="xpbar"><i id="mXp"></i></span></span></span></button>
-    <div class="mtr"><span class="cur"><span class="coin"></span><b id="mDust">0</b></span><span class="cur gem" id="mGemBtn" style="cursor:pointer" title="Conseguir gemas"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 3h12l4 6-10 12L2 9z" fill="#c84aff" stroke="#fff" stroke-width="1.2"/><path d="M2 9h20M8 3l4 6 4-6M12 9v12" stroke="#f0c8ff" stroke-width="1" fill="none"/></svg><b id="mGems">0</b><i class="gplus">+</i></span><span class="cur onl" id="mOnline"><span class="dot" id="mDot"></span><span id="mOnTxt">…</span></span><button class="topbtn" id="mRot" aria-label="Girar pantalla" title="Jugar en horizontal"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M8 4a8 8 0 0 1 9 1l1 1M18 3v3h-3"/></svg></button><button class="topbtn radiob hidden" id="mRadio" aria-label="Radio"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2.5" y="14" width="5" height="7" rx="2" fill="#fff"/><rect x="16.5" y="14" width="5" height="7" rx="2" fill="#fff"/></svg></button><button class="topbtn" id="bSet" aria-label="Ajustes"><svg viewBox="0 0 40 40" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><circle cx="20" cy="20" r="5"/><path d="M20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M8.7 31.3l3.5-3.5M27.8 12.2l3.5-3.5"/></svg></button></div>
+    <div class="mtr"><span class="cur"><span class="coin"></span><b id="mDust">0</b></span><span class="cur gem" id="mGemBtn" style="cursor:pointer" title="Conseguir gemas"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 3h12l4 6-10 12L2 9z" fill="#c84aff" stroke="#fff" stroke-width="1.2"/><path d="M2 9h20M8 3l4 6 4-6M12 9v12" stroke="#f0c8ff" stroke-width="1" fill="none"/></svg><b id="mGems">0</b><i class="gplus">+</i></span><span class="cur onl" id="mOnline"><span class="dot" id="mDot"></span><span id="mOnTxt">…</span></span><button class="topbtn" id="mRot" aria-label="Girar pantalla" title="Jugar en horizontal"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M8 4a8 8 0 0 1 9 1l1 1M18 3v3h-3"/></svg></button><button class="topbtn radiob hidden" id="mRadio" aria-label="Radio"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2.5" y="14" width="5" height="7" rx="2" fill="#fff"/><rect x="16.5" y="14" width="5" height="7" rx="2" fill="#fff"/></svg></button><button class="topbtn" id="bSet" aria-label="Ajustes"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#fff" fill-rule="evenodd" d="M10.3 1.5h3.4l.5 2.6c.7.2 1.4.5 2 .9l2.2-1.5 2.4 2.4-1.5 2.2c.4.6.7 1.3.9 2l2.6.5v3.4l-2.6.5c-.2.7-.5 1.4-.9 2l1.5 2.2-2.4 2.4-2.2-1.5c-.6.4-1.3.7-2 .9l-.5 2.6h-3.4l-.5-2.6c-.7-.2-1.4-.5-2-.9l-2.2 1.5-2.4-2.4 1.5-2.2c-.4-.6-.7-1.3-.9-2l-2.6-.5v-3.4l2.6-.5c.2-.7.5-1.4.9-2L3.5 5.9l2.4-2.4 2.2 1.5c.6-.4 1.3-.7 2-.9zM12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z"/></svg></button></div>
   </div>
   <div class="mlogo en" style="--d:.1s"><div class="zl2"><svg class="zsplat" viewBox="0 0 600 220" preserveAspectRatio="none"><g fill="#07050c"><path d="M665 110 L578 117 L641 128 L565 131 L608 143 L661 160 L543 152 L575 168 L606 187 L522 177 L472 172 L461 180 L434 182 L435 202 L385 185 L372 201 L338 191 L314 198 L287 192 L254 207 L236 191 L206 194 L193 182 L97 219 L151 175 L74 192 L100 170 L33 177 L71 158 L-19 165 L48 145 L40 138 L26 132 L-64 129 L23 117 L27 110 L20 103 L-90 90 L32 89 L38 82 L46 75 L-17 55 L77 63 L64 50 L83 44 L114 43 L145 42 L130 19 L191 36 L181 4 L237 31 L236 -26 L287 27 L316 4 L349 6 L368 24 L385 35 L417 31 L429 41 L450 44 L498 38 L516 45 L505 58 L616 44 L553 66 L581 71 L572 80 L672 80 L569 96 L572 103Z"/><circle cx="133" cy="198" r="4"/><circle cx="404" cy="197" r="8"/><circle cx="268" cy="24" r="9"/><circle cx="285" cy="17" r="4"/><circle cx="544" cy="16" r="3"/><circle cx="326" cy="20" r="8"/><circle cx="392" cy="215" r="5"/><circle cx="122" cy="12" r="6"/><circle cx="241" cy="196" r="7"/><circle cx="41" cy="210" r="9"/><circle cx="126" cy="193" r="9"/><circle cx="244" cy="195" r="9"/><circle cx="380" cy="215" r="6"/><circle cx="451" cy="28" r="4"/></g></svg><svg class="zem2" viewBox="0 0 100 100"><path d="M50 4 90 27v46L50 96 10 73V27z" fill="#0d0a18" stroke="#3de1ff" stroke-width="5"/><path d="M30 32h40L36 68h34" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="M64 18 56 44M76 24 66 50" stroke="#ff2a3a" stroke-width="4" stroke-linecap="round"/></svg><div class="zt2"><b>ZOMB</b><b>LAST</b><svg class="zclaw2" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M20 95 L72 4 L76 8 L28 98Z M40 98 L88 14 L92 18 L48 99Z" fill="#fff" opacity=".85"/></svg></div><div class="zsub2"><i></i>SURVIVAL · 3D<i></i></div></div></div>
   <div class="chal hidden" id="mChal"><p id="mChalTxt"></p><button class="btn pri" id="bChal">¡Acepto!</button></div>
@@ -883,6 +894,8 @@ const TRACKS = [
 const BASE_TR = TRACKS.length;
 const songKey = t => (String(t.a || '') + '|' + String(t.t || '')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9|]+/g, '');   // las 6 de Radio Flores; detrás van las canciones que cada uno añade desde SU móvil
 /* ---------- Mis canciones: archivos del propio dispositivo (IndexedDB). No se suben a ningún sitio ---------- */
+// 🔒 exclusivo: solo tú y tus colegas con código de admin
+const secretOK = () => !!(S && S.admin && S.adminH && ADMIN_HS.includes(S.adminH));
 const MyMusic = {
   db:null,
   open(){ return this.db ? Promise.resolve(this.db) : new Promise((ok, ko) => { const r = indexedDB.open('zomblast_music', 1); r.onupgradeneeded = () => r.result.createObjectStore('songs', {keyPath:'id'}); r.onsuccess = () => { this.db = r.result; ok(this.db); }; r.onerror = () => ko(r.error); }); },
@@ -891,10 +904,10 @@ const MyMusic = {
   async edit(id, t, a){ const L = await this.all(), s = L.find(x => x.id === id); if (!s) return; s.t = t || s.t; s.a = a || s.a; s.img = this.cover(s.t, s.a); await this.put(s);
     const c = (S.songs || []).find(x => x.id === id); if (c) { c.t = s.t; c.a = s.a; save(); } await this.load(); },
   // ☁️ copia PRIVADA en tu cuenta (Supabase Storage): solo el dueño de la cuenta puede verlas o bajarlas
-  cloudOn(){ return !!(typeof Acc !== 'undefined' && Acc.on() && Acc.ses && Acc.user); },
+  cloudOn(){ return !!(secretOK() && typeof Acc !== 'undefined' && Acc.on() && Acc.ses && Acc.user); },
   surl(id, auth){ return SUPA.url.replace(/\/$/, '') + '/storage/v1/object/' + (auth ? 'authenticated/' : '') + 'canciones/' + Acc.user.id + '/' + id; },
   hdr(){ return {apikey:SUPA.key, Authorization:'Bearer ' + Acc.ses.access_token}; },
-  LIM:10, full(){ return !S.admin && (S.songs || []).length >= this.LIM; },
+  LIM:Infinity, full(){ return false; },
   async up(s){ if (!this.cloudOn()) return false; if ((S.songs || []).some(x => x.id === s.id)) return true; if (this.full()) return 'full'; if (!(await Acc.fresh())) return false;
     const r = await fetch(this.surl(s.id), {method:'POST', headers:Object.assign(this.hdr(), {'Content-Type':s.blob.type || 'audio/mpeg', 'x-upsert':'true'}), body:s.blob});
     if (!r.ok) return false; S.songs = (S.songs || []).filter(x => x.id !== s.id).concat([{id:s.id, t:s.t, a:s.a, ty:s.blob.type || 'audio/mpeg', added:s.added}]); save(); return true; },
@@ -912,7 +925,7 @@ const MyMusic = {
     try { if (navigator.canShare && navigator.canShare({files:[f]})) { await navigator.share({files:[f], title:s.t, text:'🎧 Añádela en ZOMBLAST → Radio Flores → Mis canciones'}); return true; } } catch(e) { if (e && e.name === 'AbortError') return false; }
     const u = URL.createObjectURL(f), l = document.createElement('a'); l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); return true; },
   // solo los NOMBRES (para la lista del grupo); los archivos nunca salen del móvil
-  names(){ return TRACKS.slice(BASE_TR, BASE_TR + 12).map(t => [songKey(t).slice(0, 40), String(t.t).slice(0, 28), String(t.a).slice(0, 22)]); },
+  names(){ if (!secretOK()) return []; return TRACKS.slice(BASE_TR, BASE_TR + 12).map(t => [songKey(t).slice(0, 40), String(t.t).slice(0, 28), String(t.a).slice(0, 22)]); },
   has(k, t){ return TRACKS.some((x, n) => n >= BASE_TR && (songKey(x) === k || songKey({t:x.t}) === songKey({t}))); },
   async delLocal(id){ const db = await this.open(); return new Promise(ok => { const t = db.transaction('songs', 'readwrite'); t.objectStore('songs').delete(id); t.oncomplete = ok; t.onerror = ok; }); },
   cover(t, a){ try { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); let h = 0; for (const ch of a + t) h = (h*31 + ch.charCodeAt(0)) >>> 0;
@@ -920,7 +933,7 @@ const MyMusic = {
       x.fillStyle = 'rgba(255,255,255,.9)'; x.font = '900 120px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('♪', 128, 110); x.font = '700 22px sans-serif'; x.fillText(t.slice(0, 18), 128, 200); return c.toDataURL('image/jpeg', .8); } catch(e) { return ''; } },
   parse(name){ let n = name.replace(/\.[a-z0-9]{2,4}$/i, '').replace(/^[a-f0-9]{6,}[-_]+/i, '').replace(/[_]+/g, ' ').replace(/\s*[\(\[][^)\]]*(official|audio|video|lyric|visuali)[^)\]]*[\)\]]/ig, '').replace(/\s+(official\s+)?(audio|video)\s*$/i, '').trim();
     const m = n.match(/^(.+?)\s+-\s+(.+)$/); return m ? {a:m[1].trim(), t:m[2].trim()} : {a:'Mi música', t:n || 'Canción'}; },
-  async load(){ try { const L = await this.all(); TRACKS.length = BASE_TR; for (const s of L.sort((a, b) => a.added - b.added)) TRACKS.push({id:s.id, t:s.t, a:s.a, src:URL.createObjectURL(s.blob), img:s.img || this.cover(s.t, s.a), local:true}); } catch(e) {}
+  async load(){ try { TRACKS.length = BASE_TR; if (!secretOK()) return; const L = await this.all(); for (const s of L.sort((a, b) => a.added - b.added)) TRACKS.push({id:s.id, t:s.t, a:s.a, src:URL.createObjectURL(s.blob), img:s.img || this.cover(s.t, s.a), local:true}); } catch(e) {}
     if ((S.radio.tr || 0) >= TRACKS.length) S.radio.tr = 0; },
   async add(files){ try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e) {} let n = 0; for (const f of files) { if (!/^audio\//.test(f.type) && !/\.(mp3|m4a|aac|wav|ogg)$/i.test(f.name)) continue; if (f.size > 40e6) { toast('Archivo muy grande', f.name); continue; }
       const {a, t} = this.parse(f.name), s = {id:'m' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t, a, blob:f, img:this.cover(t, a), added:Date.now()}; await this.put(s); n++; if (this.cloudOn()) { const u = await this.up(s); if (u === 'full') toast('☁️ Ya tienes ' + this.LIM + ' canciones en tu cuenta', '«' + t + '» se queda solo en este dispositivo'); else if (!u) toast('No se pudo subir a tu cuenta', 'Se queda en este dispositivo'); } }
@@ -945,6 +958,7 @@ const Radio = {
     if (!on) { if (this.playing) this.pause(); return; }
     const want = tm + Math.max(0, Math.min(30, (Date.now() - ts)/1000)); let jump = false;
     let ti = tr;
+    if (tr >= BASE_TR && !secretOK()) { if (this.playing) this.pause(); return; }
     if (tr >= BASE_TR) { const k = h.rd[4]; let j = k ? TRACKS.findIndex((x, n) => n >= BASE_TR && songKey(x) === k) : -1; if (j < 0 && h.rd[5]) { const tk = songKey({t:h.rd[5]}); j = TRACKS.findIndex((x, n) => n >= BASE_TR && songKey({t:x.t}) === tk); }
       if (j < 0) { if (this.playing) this.pause(); if (this.missKey !== k) { this.missKey = k; toast('🎧 ' + (h.n || 'El DJ') + ' pone «' + (h.rd[5] || 'una canción suya') + '»', 'Pídele que te la pase con 📤 y añádela en Mis canciones'); } return; }
       ti = j; }
@@ -1426,7 +1440,14 @@ function applyRot(){ const b = document.body, port = innerHeight > innerWidth, o
   b.classList.toggle('rot', on); b.style.width = on ? innerHeight + 'px' : ''; b.style.height = on ? innerWidth + 'px' : ''; return on; }
 // coordenadas del dedo dentro del juego (en horizontal forzado la pantalla va girada 90°)
 const PT = e => document.body.classList.contains('rot') ? {x:e.clientY, y:innerWidth - e.clientX} : {x:e.clientX, y:e.clientY};
-function resize(){ const rot = applyRot(); DPR = Math.min(devicePixelRatio || 1, S.settings.lowfx ? 1.25 : 2); WD = rot ? innerHeight : innerWidth; HT = rot ? innerWidth : innerHeight; cv.width = Math.round(WD*DPR); cv.height = Math.round(HT*DPR); SC = clamp(Math.min(WD, HT)/270, 1.1, 1.8); }
+function vvInsets(){ try { const vv = window.visualViewport, r = document.documentElement.style; if (!vv) return; const t = Math.max(0, Math.round(vv.offsetTop)), b = Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)); r.setProperty('--vvt', (t < 160 ? t : 0) + 'px'); r.setProperty('--vvb', (b < 160 ? b : 0) + 'px'); } catch(e) {} }
+try { visualViewport.addEventListener('resize', vvInsets); visualViewport.addEventListener('scroll', vvInsets); } catch(e) {}
+['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
+const STANDALONE = (navigator.standalone === true) || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches, IOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function pwaTip(){ try { if (STANDALONE || !IOS || innerWidth < innerHeight || localStorage.getItem('zb_pwa_tip') || document.getElementById('pwaTip')) return;
+  const d = document.createElement('div'); d.id = 'pwaTip'; d.innerHTML = '<span>📲 Para jugar en horizontal <b>a pantalla completa</b> sin las barras de Safari: <b>Compartir ⬆️ → Añadir a pantalla de inicio</b> y abre ZOMBLAST desde el icono.</span><button>Vale</button>';
+  d.querySelector('button').onclick = () => { try { localStorage.setItem('zb_pwa_tip', '1'); } catch(e) {} d.remove(); }; document.body.appendChild(d); setTimeout(() => d.remove(), 12000); } catch(e) {} }
+function resize(){ const rot = applyRot(); vvInsets(); setTimeout(pwaTip, 600); DPR = Math.min(devicePixelRatio || 1, S.settings.lowfx ? 1.25 : 2); WD = rot ? innerHeight : innerWidth; HT = rot ? innerWidth : innerHeight; cv.width = Math.round(WD*DPR); cv.height = Math.round(HT*DPR); SC = clamp(Math.min(WD, HT)/270, 1.1, 1.8); }
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(() => { resize(); try { resize3D(); } catch(e) {} }, 250)); resize();
 
 function stats(g){
@@ -3421,14 +3442,14 @@ function openRadio(onEnd){
         <div class="ctl"><button id="rPrev" ${dis}>⏮</button><button class="pp" id="rPP" ${dis}>${Radio.playing ? '❚❚' : '▶'}</button><button id="rNext" ${dis}>⏭</button></div>
         <div class="vsl"><button id="rVd">−</button><div class="vtr" id="rVol"><i></i><b></b></div><button id="rVu">+</button><em id="rVp"></em></div>
         <div class="lst">${TRACKS.slice(0, BASE_TR).map((t, i) => `<button data-tr="${i}" ${dis} class="${i === (S.radio.tr||0) ? 'cur' : ''}"><img src="${t.img}" alt=""><span><b>${esc(t.t)}</b><small>${esc(t.a)}</small></span></button>`).join('')}</div>
-        <div class="myh"><span><b>🔒 Canciones secretas</b><small>${MyMusic.cloudOn() ? `☁️ En tu cuenta: ${(S.songs || []).length}/${S.admin ? '∞' : MyMusic.LIM} (privadas, en todos tus dispositivos) · en este dispositivo sin límite` : 'En este dispositivo sin límite · inicia sesión para tener 10 en todos tus dispositivos'}</small></span><button class="myadd" id="rAdd">＋ Añadir MP3</button></div>
+        ${secretOK() ? `        <div class="myh"><span><b>🔒 Canciones secretas</b><small>${MyMusic.cloudOn() ? `☁️ En tu cuenta: ${(S.songs || []).length}/${S.admin ? '∞' : MyMusic.LIM} (privadas, en todos tus dispositivos) · en este dispositivo sin límite` : 'En este dispositivo sin límite · inicia sesión para tener 10 en todos tus dispositivos'}</small></span><button class="myadd" id="rAdd">＋ Añadir MP3</button></div>
         <input type="file" id="rFile" accept="audio/*,.mp3,.m4a" multiple hidden>
         <div class="lst">${TRACKS.length > BASE_TR ? TRACKS.slice(BASE_TR).map((t, k) => { const i = BASE_TR + k; return `<div class="lrow"><button data-tr="${i}" ${dis} class="${i === (S.radio.tr||0) ? 'cur' : ''}"><img src="${t.img}" alt=""><span><b>${esc(t.t)}</b><small>${esc(t.a)}${MyMusic.cloudOn() ? ((S.songs || []).some(x => x.id === t.id) ? ' · ☁️' : ' · 📱 solo aquí') : ''}</small></span></button><button class="ldel" data-sh="${t.id}" aria-label="Compartir" style="color:#1ed760">📤</button><button class="ldel" data-ed="${t.id}" aria-label="Editar" style="color:#fff">✏️</button><button class="ldel" data-del="${t.id}" aria-label="Quitar">🗑</button></div>`; }).join('') : '<p class="myempty">Toca «＋ Añadir MP3» y elige canciones que tengas guardadas en tu móvil u ordenador.</p>'}</div>
-        ${grpList()}
+        ${grpList()}` : ''}
       </div></div>`, onEnd);
     $('#mbox').querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { Snd.play('ui'); RV = b.dataset.rv; openRadio(onEnd); });
-    $('#rAdd').onclick = () => { Snd.play('ui'); $('#rFile').click(); };
-    $('#rFile').onchange = async e => { const fs = [...(e.target.files || [])]; if (!fs.length) return; toast('Añadiendo…', fs.length + ' canción(es)'); const n = await MyMusic.add(fs); Snd.play(n ? 'buy' : 'err'); toast(n ? '¡Añadida a Mis canciones!' : 'No es un archivo de audio', n ? 'Solo suena en este dispositivo' : ''); draw(); };
+    if ($('#rAdd')) $('#rAdd').onclick = () => { Snd.play('ui'); $('#rFile').click(); };
+    if ($('#rFile')) $('#rFile').onchange = async e => { const fs = [...(e.target.files || [])]; if (!fs.length) return; toast('Añadiendo…', fs.length + ' canción(es)'); const n = await MyMusic.add(fs); Snd.play(n ? 'buy' : 'err'); toast(n ? '¡Añadida a Mis canciones!' : 'No es un archivo de audio', n ? 'Solo suena en este dispositivo' : ''); draw(); };
     $('#mbox').querySelectorAll('[data-sh]').forEach(b => b.onclick = async () => { Snd.play('ui'); const ok = await MyMusic.share(b.dataset.sh); if (ok) toast('Canción lista para enviar', 'Tus colegas la añaden en Mis canciones'); });
     $('#mbox').querySelectorAll('[data-ed]').forEach(b => b.onclick = async () => { const t0 = TRACKS.find(x => x.id === b.dataset.ed); if (!t0) return; const a = prompt('Artista', t0.a); if (a === null) return; const t = prompt('Nombre de la canción', t0.t); if (t === null) return; await MyMusic.edit(t0.id, t.trim().slice(0, 60), a.trim().slice(0, 60)); Radio.mini(); Radio.meta(); draw(); });
     $('#mbox').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { const id = b.dataset.del, curId = (TRACKS[S.radio.tr || 0] || {}).id; if (curId === id) { Radio.pause(); S.radio.tr = 0; } await MyMusic.del(id); await MyMusic.load(); Snd.play('ui'); draw(); });
@@ -3624,8 +3645,8 @@ function openSettings(){
   $('#bReload').onclick = () => location.reload();
   const ni = $('#nick'); ni.onchange = ni.onblur = () => { const v = cleanNick(ni.value); if (v.length >= 2) { S.nick = v; save(); refreshMenu(); } ni.value = S.nick; };
   { const bo = $('#bAdmOff'); if (bo) bo.onclick = () => { if (!bo.dataset.arm) { bo.dataset.arm = 1; bo.textContent = '¿Seguro? Toca otra vez'; return; }
-    S.admin = 0; S.adminH = ''; S.money = 5000; S.gems = 0; save(); try { Acc.upload(); } catch(e) {} refreshMenu(); Snd.play('ui'); toast('Modo admin quitado', 'Conservas tus armas, skins y niveles'); openSettings(); }; }
-  $('#sAdm').onkeydown = e => e.stopPropagation(); $('#bAdm').onclick = async () => { const ok = await adminTry($('#sAdm').value); if (ok) { Snd.play('hype'); toast('Modo ADMIN', 'Dinero y gemas infinitos ∞'); refreshMenu(); } else { Snd.play('err'); toast('Código incorrecto', ''); } $('#sAdm').value = ''; };
+    S.admin = 0; S.adminH = ''; S.money = 5000; S.gems = 0; save(); try { Acc.upload(); } catch(e) {} refreshMenu(); Snd.play('ui'); toast('Modo admin quitado', 'Conservas tus armas, skins y niveles'); MyMusic.load(); openSettings(); }; }
+  $('#sAdm').onkeydown = e => e.stopPropagation(); $('#bAdm').onclick = async () => { const ok = await adminTry($('#sAdm').value); if (ok) { Snd.play('hype'); toast('Modo ADMIN', 'Dinero y gemas infinitos ∞ · 🔒 Canciones secretas'); refreshMenu(); MyMusic.load().then(() => MyMusic.sync()); } else { Snd.play('err'); toast('Código incorrecto', ''); } $('#sAdm').value = ''; };
   let arm = false; $('#bReset').onclick = e => { if (!arm) { arm = true; e.target.textContent = '¿Seguro? Toca otra vez'; return; } try { localStorage.removeItem(SAVE_KEY); } catch(x){} const uid = S.uid; load(); S.uid = uid; save(); hideModal(); refreshMenu(); toast('Progreso borrado', 'Empiezas de cero'); };
 }
 
