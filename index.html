@@ -833,7 +833,7 @@ const cleanNick = n => String(n||'').replace(/[^\p{L}\p{N}_ .-]/gu,'').trim().sl
 const SAVE_KEY = 'zomblast_v1';
 const DEF = {v:1,nick:'',uid:'',xp:0,lvl:1,money:0,gems:0,outfit:'superv',weapon:'pistola',wOwned:{pistola:1},oOwned:['superv'],best:0,bestWave:0,runs:0,time:0,kills:0,bosses:0,ach:{},
   stats:{grenades:0,coins:0},daily:{date:'',best:0,streak:0,last:''},missions:{date:'',prog:{},done:{}},chest:'',
-  map:'afueras',settings:{v3:1,fireMode:'auto',sfx:1,music:1,vib:1,vs:.85,vm:.6,quality:2,outline:1,shake:0,fps:0,mouseAim:1,aimPC:'auto',v4:1,orient:'v',lowfx:matchMedia('(prefers-reduced-motion: reduce)').matches?1:0},history:[],tut:0,bossGem:null,adDay:null,admin:0,adminH:'',wMods:{},acc:{own:['none'],eq:'none'},radio:{vol:.8,tr:0}};
+  map:'afueras',settings:{v3:1,fireMode:'auto',sfx:1,music:1,vib:1,vs:.85,vm:.6,quality:2,outline:1,shake:0,fps:0,mouseAim:1,aimPC:'auto',v4:1,orient:'v',lowfx:matchMedia('(prefers-reduced-motion: reduce)').matches?1:0},history:[],tut:0,bossGem:null,adDay:null,admin:0,adminH:'',wMods:{},songs:[],acc:{own:['none'],eq:'none'},radio:{vol:.8,tr:0}};
 let S;
 function load(){
   let o = null; try { o = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch(e){}
@@ -888,14 +888,32 @@ const MyMusic = {
   open(){ return this.db ? Promise.resolve(this.db) : new Promise((ok, ko) => { const r = indexedDB.open('zomblast_music', 1); r.onupgradeneeded = () => r.result.createObjectStore('songs', {keyPath:'id'}); r.onsuccess = () => { this.db = r.result; ok(this.db); }; r.onerror = () => ko(r.error); }); },
   async all(){ const db = await this.open(); return new Promise(ok => { const q = db.transaction('songs').objectStore('songs').getAll(); q.onsuccess = () => ok(q.result || []); q.onerror = () => ok([]); }); },
   async put(s){ const db = await this.open(); return new Promise((ok, ko) => { const t = db.transaction('songs', 'readwrite'); t.objectStore('songs').put(s); t.oncomplete = ok; t.onerror = () => ko(t.error); }); },
-  async edit(id, t, a){ const L = await this.all(), s = L.find(x => x.id === id); if (!s) return; s.t = t || s.t; s.a = a || s.a; s.img = this.cover(s.t, s.a); await this.put(s); await this.load(); },
+  async edit(id, t, a){ const L = await this.all(), s = L.find(x => x.id === id); if (!s) return; s.t = t || s.t; s.a = a || s.a; s.img = this.cover(s.t, s.a); await this.put(s);
+    const c = (S.songs || []).find(x => x.id === id); if (c) { c.t = s.t; c.a = s.a; save(); } await this.load(); },
+  // ☁️ copia PRIVADA en tu cuenta (Supabase Storage): solo el dueño de la cuenta puede verlas o bajarlas
+  cloudOn(){ return !!(typeof Acc !== 'undefined' && Acc.on() && Acc.ses && Acc.user); },
+  surl(id, auth){ return SUPA.url.replace(/\/$/, '') + '/storage/v1/object/' + (auth ? 'authenticated/' : '') + 'canciones/' + Acc.user.id + '/' + id; },
+  hdr(){ return {apikey:SUPA.key, Authorization:'Bearer ' + Acc.ses.access_token}; },
+  async up(s){ if (!this.cloudOn() || !(await Acc.fresh())) return false;
+    const r = await fetch(this.surl(s.id), {method:'POST', headers:Object.assign(this.hdr(), {'Content-Type':s.blob.type || 'audio/mpeg', 'x-upsert':'true'}), body:s.blob});
+    if (!r.ok) return false; S.songs = (S.songs || []).filter(x => x.id !== s.id).concat([{id:s.id, t:s.t, a:s.a, ty:s.blob.type || 'audio/mpeg', added:s.added}]); save(); return true; },
+  async sync(){ if (!this.cloudOn() || this.syncing) return; this.syncing = true; let down = 0, upn = 0;
+    try { if (!(await Acc.fresh())) return; const L = await this.all(), have = new Set(L.map(x => x.id)), cloud = new Set((S.songs || []).map(x => x.id));
+      for (const c of (S.songs || [])) { if (have.has(c.id)) continue; try { const r = await fetch(this.surl(c.id, true), {headers:this.hdr()}); if (!r.ok) continue; const b = await r.blob();
+          await this.put({id:c.id, t:c.t, a:c.a, blob:new Blob([b], {type:c.ty || b.type || 'audio/mpeg'}), img:this.cover(c.t, c.a), added:c.added || Date.now()}); down++; } catch(e) {} }
+      for (const s of L) if (!cloud.has(s.id)) { if (await this.up(s)) upn++; }
+      if (down || upn) { await this.load(); toast('☁️ Canciones secretas', down ? down + ' bajada(s) de tu cuenta' : upn + ' guardada(s) en tu cuenta'); }
+    } catch(e) {} finally { this.syncing = false; } },
+  async del(id){ const c = (S.songs || []).some(x => x.id === id); if (c) { S.songs = S.songs.filter(x => x.id !== id); save();
+      if (this.cloudOn() && await Acc.fresh()) { try { await fetch(SUPA.url.replace(/\/$/, '') + '/storage/v1/object/canciones', {method:'DELETE', headers:Object.assign(this.hdr(), {'Content-Type':'application/json'}), body:JSON.stringify({prefixes:[Acc.user.id + '/' + id]})}); } catch(e) {} } }
+    return this.delLocal(id); },
   async share(id){ const s = (await this.all()).find(x => x.id === id); if (!s) return false; const name = (s.a + ' - ' + s.t).replace(/[\\/:*?"<>|]+/g, '') + '.mp3', f = new File([s.blob], name, {type:s.blob.type || 'audio/mpeg'});
     try { if (navigator.canShare && navigator.canShare({files:[f]})) { await navigator.share({files:[f], title:s.t, text:'🎧 Añádela en ZOMBLAST → Radio Flores → Mis canciones'}); return true; } } catch(e) { if (e && e.name === 'AbortError') return false; }
     const u = URL.createObjectURL(f), l = document.createElement('a'); l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); return true; },
   // solo los NOMBRES (para la lista del grupo); los archivos nunca salen del móvil
   names(){ return TRACKS.slice(BASE_TR, BASE_TR + 12).map(t => [songKey(t).slice(0, 40), String(t.t).slice(0, 28), String(t.a).slice(0, 22)]); },
   has(k, t){ return TRACKS.some((x, n) => n >= BASE_TR && (songKey(x) === k || songKey({t:x.t}) === songKey({t}))); },
-  async del(id){ const db = await this.open(); return new Promise(ok => { const t = db.transaction('songs', 'readwrite'); t.objectStore('songs').delete(id); t.oncomplete = ok; t.onerror = ok; }); },
+  async delLocal(id){ const db = await this.open(); return new Promise(ok => { const t = db.transaction('songs', 'readwrite'); t.objectStore('songs').delete(id); t.oncomplete = ok; t.onerror = ok; }); },
   cover(t, a){ try { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); let h = 0; for (const ch of a + t) h = (h*31 + ch.charCodeAt(0)) >>> 0;
       const g = x.createLinearGradient(0, 0, 256, 256); g.addColorStop(0, `hsl(${h % 360},70%,45%)`); g.addColorStop(1, `hsl(${(h >> 8) % 360},70%,18%)`); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
       x.fillStyle = 'rgba(255,255,255,.9)'; x.font = '900 120px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('♪', 128, 110); x.font = '700 22px sans-serif'; x.fillText(t.slice(0, 18), 128, 200); return c.toDataURL('image/jpeg', .8); } catch(e) { return ''; } },
@@ -904,7 +922,7 @@ const MyMusic = {
   async load(){ try { const L = await this.all(); TRACKS.length = BASE_TR; for (const s of L.sort((a, b) => a.added - b.added)) TRACKS.push({id:s.id, t:s.t, a:s.a, src:URL.createObjectURL(s.blob), img:s.img || this.cover(s.t, s.a), local:true}); } catch(e) {}
     if ((S.radio.tr || 0) >= TRACKS.length) S.radio.tr = 0; },
   async add(files){ try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e) {} let n = 0; for (const f of files) { if (!/^audio\//.test(f.type) && !/\.(mp3|m4a|aac|wav|ogg)$/i.test(f.name)) continue; if (f.size > 40e6) { toast('Archivo muy grande', f.name); continue; }
-      const {a, t} = this.parse(f.name); await this.put({id:'m' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t, a, blob:f, img:this.cover(t, a), added:Date.now()}); n++; }
+      const {a, t} = this.parse(f.name), s = {id:'m' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t, a, blob:f, img:this.cover(t, a), added:Date.now()}; await this.put(s); n++; if (this.cloudOn()) { if (!(await this.up(s))) toast('No se pudo subir a tu cuenta', 'Se queda en este dispositivo'); } }
     await this.load(); return n; },
 };
 const Radio = {
@@ -990,6 +1008,7 @@ const Acc = {
       this.username = un; this.ses.username = un; this.store(); S.nick = un; if (auto) this.needName = true; }
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e) {}
     try { refreshMenu(); } catch(e) {}
+    setTimeout(() => { try { MyMusic.sync(); } catch(e) {} }, 800);
   },
   async upload(){ if (!this.ses || this.busy) return; if (!(await this.fresh())) return; this.busy = true;
     try { await this.req('/rest/v1/profiles?id=eq.' + this.user.id, {method:'PATCH', headers:{Prefer:'return=minimal'}, body:{save:S, updated_at:new Date().toISOString()}}); this.lastUp = Date.now(); this.err = ''; } catch(e) { this.err = e.message; }
@@ -3401,7 +3420,7 @@ function openRadio(onEnd){
         <div class="ctl"><button id="rPrev" ${dis}>⏮</button><button class="pp" id="rPP" ${dis}>${Radio.playing ? '❚❚' : '▶'}</button><button id="rNext" ${dis}>⏭</button></div>
         <div class="vsl"><button id="rVd">−</button><div class="vtr" id="rVol"><i></i><b></b></div><button id="rVu">+</button><em id="rVp"></em></div>
         <div class="lst">${TRACKS.slice(0, BASE_TR).map((t, i) => `<button data-tr="${i}" ${dis} class="${i === (S.radio.tr||0) ? 'cur' : ''}"><img src="${t.img}" alt=""><span><b>${esc(t.t)}</b><small>${esc(t.a)}</small></span></button>`).join('')}</div>
-        <div class="myh"><span><b>🔒 Canciones secretas</b><small>Tus MP3 del móvil · solo suenan en tu juego, no se suben a ningún sitio</small></span><button class="myadd" id="rAdd">＋ Añadir MP3</button></div>
+        <div class="myh"><span><b>🔒 Canciones secretas</b><small>${MyMusic.cloudOn() ? '☁️ Guardadas en tu cuenta, en privado: solo tú puedes verlas, en todos tus dispositivos' : 'Solo en este dispositivo · inicia sesión para tenerlas en todos tus dispositivos'}</small></span><button class="myadd" id="rAdd">＋ Añadir MP3</button></div>
         <input type="file" id="rFile" accept="audio/*,.mp3,.m4a" multiple hidden>
         <div class="lst">${TRACKS.length > BASE_TR ? TRACKS.slice(BASE_TR).map((t, k) => { const i = BASE_TR + k; return `<div class="lrow"><button data-tr="${i}" ${dis} class="${i === (S.radio.tr||0) ? 'cur' : ''}"><img src="${t.img}" alt=""><span><b>${esc(t.t)}</b><small>${esc(t.a)}</small></span></button><button class="ldel" data-sh="${t.id}" aria-label="Compartir" style="color:#1ed760">📤</button><button class="ldel" data-ed="${t.id}" aria-label="Editar" style="color:#fff">✏️</button><button class="ldel" data-del="${t.id}" aria-label="Quitar">🗑</button></div>`; }).join('') : '<p class="myempty">Toca «＋ Añadir MP3» y elige canciones que tengas guardadas en tu móvil u ordenador.</p>'}</div>
         ${grpList()}
