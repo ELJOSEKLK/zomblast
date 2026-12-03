@@ -704,6 +704,12 @@ body.rot .mside .mb.coopb{grid-column:1/-1}
 .disco{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;text-align:left;touch-action:pan-x}.disco div{flex:none;width:110px}.disco img{width:110px;height:110px;border-radius:6px;object-fit:cover}.disco b{display:block;font:700 13px var(--cond);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.disco small{font:600 11px var(--cond);color:#b3b3b3}
 .abio{margin-top:10px;padding:12px;border-radius:10px;background:rgba(255,255,255,.06);text-align:left;font:600 13px var(--cond);color:#cfcfcf}.abio b{display:block;font:400 18px Anton,sans-serif;color:#fff;margin-bottom:4px}
 .artlink{background:none;border:0;padding:0;color:#b3b3b3;font:600 14px var(--cond);text-decoration:underline;text-underline-offset:3px}
+
+.myh{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 4px;text-align:left}.myh b{font:400 18px Anton,sans-serif;letter-spacing:.02em}.myh small{display:block;font:600 11px var(--cond);color:#b3b3b3}
+.myadd{padding:7px 12px;border-radius:999px;background:#1ed760;color:#000;font:800 13px var(--cond)}.lst .lrow{display:flex;align-items:center;gap:4px}.lst .lrow>button:first-child{flex:1}.lst .ldel{width:34px;height:34px;flex:none;border-radius:50%;background:rgba(255,255,255,.08);color:#ff8a9a;font-size:15px}
+.myempty{font:600 12px var(--cond);color:#b3b3b3;text-align:left;margin:4px 2px}
+.spot .lst .lrow{display:flex;align-items:center;gap:4px}.spot .lst .lrow>button[data-tr]{flex:1;min-width:0;width:auto}.spot .lst .lrow>button[data-tr] span{min-width:0}.spot .lst .lrow>button[data-tr] b,.spot .lst .lrow>button[data-tr] small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spot .lst .lrow .ldel{width:34px;height:34px;flex:none;padding:0;justify-content:center;border-radius:50%;background:rgba(255,255,255,.08);font-size:15px}.myadd{white-space:nowrap;flex:none}.myh span{min-width:0;padding-right:8px}
 </style>
 </head>
 <body>
@@ -871,6 +877,26 @@ const TRACKS = [
   {t:'El David Halal', src:'music/el_david_halal.mp3', img:'music/covers/el_david_halal.jpg'},
   {t:'El Rey y la Serpiente', src:'music/el_rey_serpiente.mp3', img:'music/covers/el_rey_serpiente.jpg'},
 ].map(x => Object.assign({a:'DJ JOSEFLORES'}, x));
+const BASE_TR = TRACKS.length;   // las 6 de Radio Flores; detrás van las canciones que cada uno añade desde SU móvil
+/* ---------- Mis canciones: archivos del propio dispositivo (IndexedDB). No se suben a ningún sitio ---------- */
+const MyMusic = {
+  db:null,
+  open(){ return this.db ? Promise.resolve(this.db) : new Promise((ok, ko) => { const r = indexedDB.open('zomblast_music', 1); r.onupgradeneeded = () => r.result.createObjectStore('songs', {keyPath:'id'}); r.onsuccess = () => { this.db = r.result; ok(this.db); }; r.onerror = () => ko(r.error); }); },
+  async all(){ const db = await this.open(); return new Promise(ok => { const q = db.transaction('songs').objectStore('songs').getAll(); q.onsuccess = () => ok(q.result || []); q.onerror = () => ok([]); }); },
+  async put(s){ const db = await this.open(); return new Promise((ok, ko) => { const t = db.transaction('songs', 'readwrite'); t.objectStore('songs').put(s); t.oncomplete = ok; t.onerror = () => ko(t.error); }); },
+  async edit(id, t, a){ const L = await this.all(), s = L.find(x => x.id === id); if (!s) return; s.t = t || s.t; s.a = a || s.a; s.img = this.cover(s.t, s.a); await this.put(s); await this.load(); },
+  async del(id){ const db = await this.open(); return new Promise(ok => { const t = db.transaction('songs', 'readwrite'); t.objectStore('songs').delete(id); t.oncomplete = ok; t.onerror = ok; }); },
+  cover(t, a){ try { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); let h = 0; for (const ch of a + t) h = (h*31 + ch.charCodeAt(0)) >>> 0;
+      const g = x.createLinearGradient(0, 0, 256, 256); g.addColorStop(0, `hsl(${h % 360},70%,45%)`); g.addColorStop(1, `hsl(${(h >> 8) % 360},70%,18%)`); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+      x.fillStyle = 'rgba(255,255,255,.9)'; x.font = '900 120px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('♪', 128, 110); x.font = '700 22px sans-serif'; x.fillText(t.slice(0, 18), 128, 200); return c.toDataURL('image/jpeg', .8); } catch(e) { return ''; } },
+  parse(name){ let n = name.replace(/\.[a-z0-9]{2,4}$/i, '').replace(/^[a-f0-9]{6,}[-_]+/i, '').replace(/[_]+/g, ' ').replace(/\s*[\(\[][^)\]]*(official|audio|video|lyric|visuali)[^)\]]*[\)\]]/ig, '').replace(/\s+(official\s+)?(audio|video)\s*$/i, '').trim();
+    const m = n.match(/^(.+?)\s+-\s+(.+)$/); return m ? {a:m[1].trim(), t:m[2].trim()} : {a:'Mi música', t:n || 'Canción'}; },
+  async load(){ try { const L = await this.all(); TRACKS.length = BASE_TR; for (const s of L.sort((a, b) => a.added - b.added)) TRACKS.push({id:s.id, t:s.t, a:s.a, src:URL.createObjectURL(s.blob), img:s.img || this.cover(s.t, s.a), local:true}); } catch(e) {}
+    if ((S.radio.tr || 0) >= TRACKS.length) S.radio.tr = 0; },
+  async add(files){ let n = 0; for (const f of files) { if (!/^audio\//.test(f.type) && !/\.(mp3|m4a|aac|wav|ogg)$/i.test(f.name)) continue; if (f.size > 40e6) { toast('Archivo muy grande', f.name); continue; }
+      const {a, t} = this.parse(f.name); await this.put({id:'m' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t, a, blob:f, img:this.cover(t, a), added:Date.now()}); n++; }
+    await this.load(); return n; },
+};
 const Radio = {
   el:null, playing:false, fol:false,
   own(){ return !!(S.acc && S.acc.eq && S.acc.eq !== 'none'); },
@@ -889,12 +915,13 @@ const Radio = {
     this.fol = true; const [tr, on, tm, ts] = h.rd, a = this.get();
     if (!on) { if (this.playing) this.pause(); return; }
     const want = tm + Math.max(0, Math.min(30, (Date.now() - ts)/1000)); let jump = false;
+    if (tr >= BASE_TR) { if (this.playing) this.pause(); return; }
     if ((S.radio.tr || 0) !== tr || !a.src) { this.load(tr); jump = true; }
     if (jump || (isFinite(a.duration) && Math.abs(a.currentTime - want) > 4)) { try { a.currentTime = want; } catch(e) {} }
     if (!this.playing) this._play(); },
   rd(){ const a = this.el; return [S.radio.tr || 0, this.playing ? 1 : 0, a ? Math.round(a.currentTime || 0) : 0, Date.now()]; },
   get(){ if (!this.el) { this.el = new Audio(); this.el.crossOrigin = 'anonymous'; this.el.preload = 'auto'; this.el.addEventListener('ended', () => this.next()); this.el.addEventListener('error', () => { this.playing = false; toast('Radio', 'No se pudo cargar la canción'); this.sync(); }); } return this.el; },
-  load(i){ const n = TRACKS.length; S.radio.tr = ((i % n) + n) % n; const a = this.get(), tr = TRACKS[S.radio.tr]; if (!a.src.endsWith(tr.src)) a.src = tr.src; },
+  load(i){ const n = TRACKS.length; S.radio.tr = ((i % n) + n) % n; const a = this.get(), tr = TRACKS[S.radio.tr]; if (a.src !== tr.src && !a.src.endsWith(tr.src)) a.src = tr.src; },
   play(){ if (this.lockMsg()) return; if (!this.own()) { toast('Necesitas unos cascos', 'Cómpralos en TIENDA → AURICULARES (desde $800)'); return; } this.load(S.radio.tr || 0); this._play(); },
   // el volumen va por Web Audio: en iPhone el volumen del <audio> no se puede cambiar
   route(){ const a = this.get(); try { Snd.init(); const ac = Snd.ac; if (ac && !this.g) { this.src = ac.createMediaElementSource(a); this.g = ac.createGain(); this.src.connect(this.g); this.g.connect(ac.destination); } if (ac && ac.state === 'suspended') ac.resume(); } catch(e) {} this.applyVol(); },
@@ -3320,16 +3347,16 @@ function openPhones(){
 let RV = 'now';
 function radioArtist(onEnd){
   const pl = S.radio.pl || {}, tot = Object.values(pl).reduce((a, b) => a + b, 0), cur = S.radio.tr || 0, gh = Radio.guest();
-  const order = TRACKS.map((t, i) => i).sort((a, b) => (pl[b] || 0) - (pl[a] || 0) || a - b);
+  const order = TRACKS.slice(0, BASE_TR).map((t, i) => i).sort((a, b) => (pl[b] || 0) - (pl[a] || 0) || a - b);
   showModal(`<div class="mh"><h2>Radio Flores</h2><button class="x" data-close>×</button></div>
     <div class="phone"><div class="notch"></div><div class="spot">
       <div class="arth"><div class="bgc">${TRACKS.slice(0, 6).map(t => `<img src="${t.img}" alt="">`).join('')}</div>
         <div class="rtabs"><button data-rv="now">Reproduciendo</button><button data-rv="art" class="on">Artista</button></div>
         <div class="an"><div class="ver"><i>✓</i>Artista verificado</div><h2>DJ JOSEFLORES</h2></div></div>
-      <div class="arta"><small>${TRACKS.length} canciones · ${fmt(tot)} ${tot === 1 ? 'reproducción tuya' : 'reproducciones tuyas'}</small><button class="fol ${S.radio.fol ? 'on' : ''}" id="aFol">${S.radio.fol ? 'Siguiendo' : 'Seguir'}</button><button class="big" id="aPlay" ${gh ? 'disabled' : ''}>${Radio.playing ? '❚❚' : '▶'}</button></div>
+      <div class="arta"><small>${BASE_TR} canciones · ${fmt(tot)} ${tot === 1 ? 'reproducción tuya' : 'reproducciones tuyas'}</small><button class="fol ${S.radio.fol ? 'on' : ''}" id="aFol">${S.radio.fol ? 'Siguiendo' : 'Seguir'}</button><button class="big" id="aPlay" ${gh ? 'disabled' : ''}>${Radio.playing ? '❚❚' : '▶'}</button></div>
       ${gh ? `<div class="rLock">👑 Radio de <b>${esc(gh.n || 'tu compañero')}</b> · elige la música</div>` : ''}
       <div class="pop"><h4>Populares</h4>${order.map((i, k) => `<button data-tr="${i}" ${gh ? 'disabled' : ''} class="${i === cur ? 'cur' : ''}"><em>${k + 1}</em><img src="${TRACKS[i].img}" alt=""><span><b>${esc(TRACKS[i].t)}</b><small>DJ JOSEFLORES</small></span><span class="n">${pl[i] ? fmt(pl[i]) + '▶' : ''}</span></button>`).join('')}</div>
-      <div class="pop"><h4>Discografía</h4></div><div class="disco">${TRACKS.map(t => `<div><img src="${t.img}" alt=""><b>${esc(t.t)}</b><small>Sencillo · 2026</small></div>`).join('')}</div>
+      <div class="pop"><h4>Discografía</h4></div><div class="disco">${TRACKS.slice(0, BASE_TR).map(t => `<div><img src="${t.img}" alt=""><b>${esc(t.t)}</b><small>Sencillo · 2026</small></div>`).join('')}</div>
       <div class="abio"><b>Sobre DJ JOSEFLORES</b>Creador de ZOMBLAST y de todas las canciones de Radio Flores. Ponte los cascos y escúchalas mientras sobrevives a la horda.</div>
     </div></div>`, onEnd);
   const box = $('#mbox');
@@ -3353,9 +3380,16 @@ function openRadio(onEnd){
         <div class="bar"><i id="rBar"></i></div><div class="tm"><span id="rCur">0:00</span><span id="rDur">0:00</span></div>
         <div class="ctl"><button id="rPrev" ${dis}>⏮</button><button class="pp" id="rPP" ${dis}>${Radio.playing ? '❚❚' : '▶'}</button><button id="rNext" ${dis}>⏭</button></div>
         <div class="vsl"><button id="rVd">−</button><div class="vtr" id="rVol"><i></i><b></b></div><button id="rVu">+</button><em id="rVp"></em></div>
-        <div class="lst">${TRACKS.map((t, i) => `<button data-tr="${i}" ${dis} class="${i === (S.radio.tr||0) ? 'cur' : ''}"><img src="${t.img}" alt=""><span><b>${esc(t.t)}</b><small>${esc(t.a)}</small></span></button>`).join('')}</div>
+        <div class="lst">${TRACKS.slice(0, BASE_TR).map((t, i) => `<button data-tr="${i}" ${dis} class="${i === (S.radio.tr||0) ? 'cur' : ''}"><img src="${t.img}" alt=""><span><b>${esc(t.t)}</b><small>${esc(t.a)}</small></span></button>`).join('')}</div>
+        <div class="myh"><span><b>Mis canciones</b><small>Música de tu móvil · solo suena en tu juego, no se sube a ningún sitio</small></span><button class="myadd" id="rAdd" ${dis}>＋ Añadir</button></div>
+        <input type="file" id="rFile" accept="audio/*,.mp3,.m4a" multiple hidden>
+        <div class="lst">${TRACKS.length > BASE_TR ? TRACKS.slice(BASE_TR).map((t, k) => { const i = BASE_TR + k; return `<div class="lrow"><button data-tr="${i}" ${dis} class="${i === (S.radio.tr||0) ? 'cur' : ''}"><img src="${t.img}" alt=""><span><b>${esc(t.t)}</b><small>${esc(t.a)}</small></span></button><button class="ldel" data-ed="${t.id}" aria-label="Editar" style="color:#fff">✏️</button><button class="ldel" data-del="${t.id}" aria-label="Quitar">🗑</button></div>`; }).join('') : '<p class="myempty">Toca «＋ Añadir» y elige canciones que tengas guardadas en tu móvil u ordenador.</p>'}</div>
       </div></div>`, onEnd);
     $('#mbox').querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { Snd.play('ui'); RV = b.dataset.rv; openRadio(onEnd); });
+    $('#rAdd').onclick = () => { Snd.play('ui'); $('#rFile').click(); };
+    $('#rFile').onchange = async e => { const fs = [...(e.target.files || [])]; if (!fs.length) return; toast('Añadiendo…', fs.length + ' canción(es)'); const n = await MyMusic.add(fs); Snd.play(n ? 'buy' : 'err'); toast(n ? '¡Añadida a Mis canciones!' : 'No es un archivo de audio', n ? 'Solo suena en este dispositivo' : ''); draw(); };
+    $('#mbox').querySelectorAll('[data-ed]').forEach(b => b.onclick = async () => { const t0 = TRACKS.find(x => x.id === b.dataset.ed); if (!t0) return; const a = prompt('Artista', t0.a); if (a === null) return; const t = prompt('Nombre de la canción', t0.t); if (t === null) return; await MyMusic.edit(t0.id, t.trim().slice(0, 60), a.trim().slice(0, 60)); Radio.mini(); Radio.meta(); draw(); });
+    $('#mbox').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { const id = b.dataset.del, curId = (TRACKS[S.radio.tr || 0] || {}).id; if (curId === id) { Radio.pause(); S.radio.tr = 0; } await MyMusic.del(id); await MyMusic.load(); Snd.play('ui'); draw(); });
     $('#rPP').onclick = () => { Radio.toggle(); setTimeout(draw, 700); }; $('#rNext').onclick = () => { Radio.next(1); setTimeout(draw, 700); }; $('#rPrev').onclick = () => { Radio.next(-1); setTimeout(draw, 700); };
     { const tr = $('#rVol'), show = () => { const v = S.radio.vol ?? .8; tr.querySelector('i').style.width = v*100 + '%'; tr.querySelector('b').style.left = v*100 + '%'; $('#rVp').textContent = Math.round(v*100) + '%'; };
       const at = e => { const r = tr.getBoundingClientRect(), rot = document.body.classList.contains('rot'); Radio.vol(Math.round((rot ? (e.clientY - r.top)/r.height : (e.clientX - r.left)/r.width)*20)/20); show(); };
@@ -3591,7 +3625,7 @@ const TIPS = ['Los zombis explosivos también dañan a otros zombis.','Los zombi
 const LMSG = ['Preparando el apocalipsis…','Cargando motor 3D…','Despertando a los zombis…','Afilando armas…','Compilando efectos…','Contactando con supervivientes…','Cerrando puertas y ventanas…'];
 let tipI = 0, tipT = null;
 async function boot(){
-  initMoney(); Acc.boot().catch(() => {});
+  initMoney(); Acc.boot().catch(() => {}); MyMusic.load().catch(() => {});
   setTimeout(function hashJoin(){ const m = location.hash.match(/sala-([A-Z0-9]{5})/i); if (!m) return; if (!Net.ready || state !== 'menu' || !$('#scrMenu') || $('#scrMenu').classList.contains('hidden')) return setTimeout(hashJoin, 800); history.replaceState(null, '', location.pathname + location.search); coJoin(m[1].toUpperCase(), 4, false).then(ok => ok ? coLobby() : toast('No se pudo entrar en la sala', m[1])); }, 1500);
   tipT = setInterval(() => { const e = $('#lTip'); e.style.opacity = 0; setTimeout(() => { tipI = (tipI + 1) % TIPS.length; e.textContent = TIPS[tipI]; e.style.opacity = 1; }, 300); }, 3200);
   const MINL = 9000; let tgt = 0, shown = 0, done = null; const tStart = performance.now();
@@ -3635,7 +3669,7 @@ function enterGame(){
 }
 $('#lStart').onclick = enterGame; $('#scrLoad').addEventListener('pointerdown', e => { if (!$('#lStart').classList.contains('hidden')) enterGame(); });
 boot();
-window.__ZB = {setOrient, Acc, openAccount, openArsenal, chestReveal, openWeaponChest, openShop, welcomeGate, phoneOpen, get CINE(){ return CINE; }, adminTry, Radio, openPhones, openRadio, Net, CO, coJoin, coHostStart, coLobby, transform, O, W, openGemShop, setMap, reroll, levelUp, props:propsChunk, solid, eachProp, get R(){return R}, get G(){return G}, get S(){return S}, joy, keys, newRun, get state(){return state}, choose, throwGrenade, gameOver, openWeaponChest};
+window.__ZB = {MyMusic, TRACKS, setOrient, Acc, openAccount, openArsenal, chestReveal, openWeaponChest, openShop, welcomeGate, phoneOpen, get CINE(){ return CINE; }, adminTry, Radio, openPhones, openRadio, Net, CO, coJoin, coHostStart, coLobby, transform, O, W, openGemShop, setMap, reroll, levelUp, props:propsChunk, solid, eachProp, get R(){return R}, get G(){return G}, get S(){return S}, joy, keys, newRun, get state(){return state}, choose, throwGrenade, gameOver, openWeaponChest};
 
 }
 </script>
