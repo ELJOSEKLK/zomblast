@@ -859,6 +859,7 @@ function loadFrom(o){
   if (!S.uid) S.uid = 'z' + Math.random().toString(36).slice(2,12) + Date.now().toString(36);
   if (!S.nick) S.nick = 'Superviviente' + Math.floor(100+Math.random()*900);
   if (!S.settings.v3) { S.settings.shake = 0; S.settings.quality = 2; S.settings.v3 = 1; }
+  try { MyMusic.fixTr(); } catch(e) {}
   if (!S.settings.v4) { S.settings.aimPC = 'auto'; S.settings.v4 = 1; }
   if (!S.wMods) S.wMods = {};
   if (!S.map || !['afueras','ciudad','noche','desierto','base','nieve'].includes(S.map)) S.map = 'afueras'; if (S.gems == null) S.gems = 0;
@@ -900,6 +901,7 @@ const songKey = t => (String(t.a || '') + '|' + String(t.t || '')).toLowerCase()
 // 🔒 exclusivo: solo tú y tus colegas con código de admin
 const secretOK = () => !!(S && ((S.admin && S.adminH && ADMIN_HS.includes(S.adminH)) || (S.vipH && ADMIN_HS.includes(S.vipH))));
 const MyMusic = {
+  fixTr(){ if (!S.radio) S.radio = {vol:.8, tr:0}; const t = S.radio.tr | 0; if (t < 0 || t >= TRACKS.length) S.radio.tr = 0; },
   db:null,
   open(){ return this.db ? Promise.resolve(this.db) : new Promise((ok, ko) => { const r = indexedDB.open('zomblast_music', 1); r.onupgradeneeded = () => r.result.createObjectStore('songs', {keyPath:'id'}); r.onsuccess = () => { this.db = r.result; ok(this.db); }; r.onerror = () => ko(r.error); }); },
   async all(){ const db = await this.open(); return new Promise(ok => { const q = db.transaction('songs').objectStore('songs').getAll(); q.onsuccess = () => ok(q.result || []); q.onerror = () => ok([]); }); },
@@ -936,7 +938,7 @@ const MyMusic = {
       x.fillStyle = 'rgba(255,255,255,.9)'; x.font = '900 120px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('♪', 128, 110); x.font = '700 22px sans-serif'; x.fillText(t.slice(0, 18), 128, 200); return c.toDataURL('image/jpeg', .8); } catch(e) { return ''; } },
   parse(name){ let n = name.replace(/\.[a-z0-9]{2,4}$/i, '').replace(/^[a-f0-9]{6,}[-_]+/i, '').replace(/[_]+/g, ' ').replace(/\s*[\(\[][^)\]]*(official|audio|video|lyric|visuali)[^)\]]*[\)\]]/ig, '').replace(/\s+(official\s+)?(audio|video)\s*$/i, '').trim();
     const m = n.match(/^(.+?)\s+-\s+(.+)$/); return m ? {a:m[1].trim(), t:m[2].trim()} : {a:'Mi música', t:n || 'Canción'}; },
-  async load(){ try { TRACKS.length = BASE_TR; if (!secretOK()) return; const L = await this.all(); for (const s of L.sort((a, b) => a.added - b.added)) TRACKS.push({id:s.id, t:s.t, a:s.a, src:URL.createObjectURL(s.blob), img:s.img || this.cover(s.t, s.a), local:true}); } catch(e) {}
+  async load(){ try { TRACKS.length = BASE_TR; if (!secretOK()) { this.fixTr(); return; } const L = await this.all(); for (const s of L.sort((a, b) => a.added - b.added)) TRACKS.push({id:s.id, t:s.t, a:s.a, src:URL.createObjectURL(s.blob), img:s.img || this.cover(s.t, s.a), local:true}); } catch(e) {}
     if ((S.radio.tr || 0) >= TRACKS.length) S.radio.tr = 0; },
   async add(files){ try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e) {} let n = 0; for (const f of files) { if (!/^audio\//.test(f.type) && !/\.(mp3|m4a|aac|wav|ogg)$/i.test(f.name)) continue; if (f.size > 40e6) { toast('Archivo muy grande', f.name); continue; }
       const {a, t} = this.parse(f.name), s = {id:'m' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t, a, blob:f, img:this.cover(t, a), added:Date.now()}; await this.put(s); n++; if (this.cloudOn()) { const u = await this.up(s); if (u === 'full') toast('☁️ Ya tienes ' + this.LIM + ' canciones en tu cuenta', '«' + t + '» se queda solo en este dispositivo'); else if (!u) toast('No se pudo subir a tu cuenta', 'Se queda en este dispositivo'); } }
@@ -970,7 +972,7 @@ const Radio = {
     if (!this.playing) this._play(); },
   rd(){ const a = this.el, i = S.radio.tr || 0, t = TRACKS[i] || {}; return [i, this.playing ? 1 : 0, a ? Math.round(a.currentTime || 0) : 0, Date.now(), i >= BASE_TR ? songKey(t) : '', i >= BASE_TR ? String(t.t || '').slice(0, 40) : '']; },
   get(){ if (!this.el) { this.el = new Audio(); this.el.crossOrigin = 'anonymous'; this.el.preload = 'auto'; this.el.addEventListener('ended', () => this.next()); this.el.addEventListener('error', () => { this.playing = false; toast('Radio', 'No se pudo cargar la canción'); this.sync(); }); } return this.el; },
-  load(i){ const n = TRACKS.length; S.radio.tr = ((i % n) + n) % n; const a = this.get(), tr = TRACKS[S.radio.tr]; if (a.src !== tr.src && !a.src.endsWith(tr.src)) a.src = tr.src; },
+  load(i){ const n = TRACKS.length; i = Number(i) || 0; S.radio.tr = ((i % n) + n) % n; const a = this.get(), tr = TRACKS[S.radio.tr]; if (a.src !== tr.src && !a.src.endsWith(tr.src)) a.src = tr.src; },
   play(){ if (this.lockMsg()) return; if (!this.own()) { toast('Necesitas unos cascos', 'Cómpralos en TIENDA → AURICULARES (desde $800)'); return; } this.load(S.radio.tr || 0); this._play(); },
   // el volumen va por Web Audio: en iPhone el volumen del <audio> no se puede cambiar
   route(){ const a = this.get(); try { Snd.init(); const ac = Snd.ac; if (ac && !this.g) { this.src = ac.createMediaElementSource(a); this.g = ac.createGain(); this.src.connect(this.g); this.g.connect(ac.destination); } if (ac && ac.state === 'suspended') ac.resume(); } catch(e) {} this.applyVol(); },
@@ -979,14 +981,14 @@ const Radio = {
     a.play().then(() => { this.playing = true; this.mini(); this.sync(); this.meta();
       if ((a.currentTime || 0) < 1.5 && this.lastCount !== a.src) { this.lastCount = a.src; const pl = S.radio.pl || (S.radio.pl = {}); pl[S.radio.tr || 0] = (pl[S.radio.tr || 0] || 0) + 1; save(); } }).catch(() => { this.playing = false; this.sync(); }); },
   // pantalla de bloqueo / centro de control: DJ JOSEFLORES y la portada
-  meta(){ try { if (!('mediaSession' in navigator)) return; const tr = TRACKS[S.radio.tr || 0], abs = u => new URL(u, location.href).href;
+  meta(){ try { if (!('mediaSession' in navigator)) return; const tr = TRACKS[S.radio.tr || 0] || TRACKS[0], abs = u => new URL(u, location.href).href;
     navigator.mediaSession.metadata = new MediaMetadata({title:tr.t, artist:tr.a, album:'Radio Flores', artwork:[{src:abs(tr.img), sizes:'256x256', type:'image/jpeg'}]});
     if (!this.msh) { this.msh = 1; const ms = navigator.mediaSession, h = (k, f) => { try { ms.setActionHandler(k, f); } catch(e) {} };
       h('play', () => this.play()); h('pause', () => this.pause()); h('nexttrack', () => this.next(1)); h('previoustrack', () => this.next(-1)); } } catch(e) {} },
   pause(){ if (this.el) this.el.pause(); this.playing = false; this.sync(); try { navigator.mediaSession.playbackState = 'paused'; } catch(e) {} },
   toggle(){ if (this.lockMsg()) return; this.playing ? this.pause() : this.play(); },
   next(d=1){ if (this.guest()) return; const was = this.playing || d === 1; this.load((S.radio.tr || 0) + d); if (this.el) this.el.currentTime = 0; save(); if (was) this.play(); else this.sync(); },
-  mini(){ try { const tr = TRACKS[S.radio.tr || 0], m = document.getElementById('rMini'); if (!m) return; m.querySelector('img').src = tr.img; m.querySelector('b').textContent = tr.t; m.querySelector('small').textContent = tr.a; m.classList.remove('hidden'); m.classList.add('show'); clearTimeout(this.mt); this.mt = setTimeout(() => m.classList.remove('show'), 4500); } catch(e) {} },
+  mini(){ try { const tr = TRACKS[S.radio.tr || 0] || TRACKS[0], m = document.getElementById('rMini'); if (!m) return; m.querySelector('img').src = tr.img; m.querySelector('b').textContent = tr.t; m.querySelector('small').textContent = tr.a; m.classList.remove('hidden'); m.classList.add('show'); clearTimeout(this.mt); this.mt = setTimeout(() => m.classList.remove('show'), 4500); } catch(e) {} },
   vol(v){ S.radio.vol = Math.max(0, Math.min(1, v)); this.applyVol(); clearTimeout(this.vt); this.vt = setTimeout(save, 400); },
   sync(){ try { Snd.apply(); } catch(e) {} try { const b = document.getElementById('bRadio'), m = document.getElementById('mRadio'); for (const x of [b, m]) if (x) { x.classList.toggle('on', this.playing); x.classList.toggle('hidden', x === b && !this.can()); } } catch(e) {} if (!this.can() && this.playing) this.pause(); try { if (CO.on && this.amDJ()) coSend(); } catch(e) {} },
 };
@@ -3101,7 +3103,7 @@ $('#bQuit').onclick = () => { paused = false; if (G && G.mode === 'coop') { coLe
 let duel = null;
 function startMode(mode, opt){ Snd.init(); if (mode === 'duel') newRun('duel', opt || {seed:duel.seed, target:duel.score, from:duel.nick}); else newRun(mode === 'daily' ? 'daily' : 'inf', opt || {}); Snd.play('wave'); }
 /* ---------- actualización automática: si hay versión nueva, se recarga sola (solo en el menú, nunca en mitad de una partida) ---------- */
-const BUILD = '20261203021938'; let NEWV = '';
+const BUILD = '20261203022404'; let NEWV = '';
 function goUpdate(v){ try { if (sessionStorage.getItem('zb_upd') === v) return false; sessionStorage.setItem('zb_upd', v); } catch(e) {} try { save(); } catch(e) {} location.replace(location.pathname + '?v=' + v + location.hash); return true; }
 function checkUpdate(){ if (!/^https?:$/.test(location.protocol) || BUILD.startsWith('__')) return;
   fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.v || j.v === BUILD) return; NEWV = j.v;
@@ -3437,11 +3439,13 @@ function radioArtist(onEnd){
   $('#aPlay').onclick = () => { if (Radio.playing) Radio.pause(); else Radio.play(); setTimeout(() => radioArtist(onEnd), 600); };
   box.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => { Radio.load(+b.dataset.tr); if (Radio.el) Radio.el.currentTime = 0; save(); Radio.play(); setTimeout(() => radioArtist(onEnd), 600); });
 }
-function openRadio(onEnd){
+function openRadio(onEnd){ try { return openRadio0(onEnd); } catch(e) { console.error(e); try { S.radio.tr = 0; hideModal(true); } catch(_) {} toast('Radio', 'Se ha reiniciado la radio'); if (onEnd) onEnd(); } }
+function openRadio0(onEnd){
   if (!Radio.can()) { if (onEnd) onEnd(); return openPhones(); }
   if (RV === 'art') return radioArtist(onEnd);
   const fm = s => isFinite(s) ? Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2, '0') : '0:00';
-  const draw = () => { const tr = TRACKS[S.radio.tr || 0], gh = Radio.guest(), dis = gh ? 'disabled' : '';
+  MyMusic.fixTr();
+  const draw = () => { const tr = TRACKS[S.radio.tr || 0] || TRACKS[0], gh = Radio.guest(), dis = gh ? 'disabled' : '';
     showModal(`<div class="mh"><h2>Radio Flores</h2><button class="x" data-close>×</button></div>
       <div class="phone"><div class="notch"></div><div class="spot">
         <div class="rtabs"><button data-rv="now" class="on">Reproduciendo</button><button data-rv="art">Artista</button></div>
