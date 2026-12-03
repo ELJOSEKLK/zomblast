@@ -2211,7 +2211,7 @@ function buildHero(o, w, tf){
     for (let q=0;q<5;q++) { A(tail, C6(2.4 - q*.4, 2 - q*.35, 4.6, 0, -2.3 - q*4.4, 0), sc, .2); A(tail, CONE(.7, 2.2, 4).rotateZ(Math.PI/2).translate(-1.8 + q*.2, -2.3 - q*4.4, 0), sc2, .1); } U.tail = tail;
     heroGun(R, w, 30); break; }
   case 'x_mutante': {
-    R = heroRig({suit:'#ff7a1a', suit2:'#2a2a36', armor:'#3a3a4a', boots:'#e8ecf4', boots2:'#2ad0c8', gloves:'#2a2a36', fore:'#ff7a1a', arms:'#ff7a1a', pad:'#2a2a36', belt:'#2ad0c8', skin:'#f0b888', legs:'#2a2a36'});
+    R = heroRig({suit:'#1a1622', suit2:'#0e0c14', armor:'#2a2434', armor2:'#4a2a6a', boots:'#16121e', boots2:'#4a2a6a', gloves:'#120e18', fore:'#2a2434', arms:'#3a3446', pad:'#2a2434', belt:'#3a2a4a', accent:'#7a3aaa', skin:'#1a1420', legs:'#16121e'});
     const {A, torso, hi} = R;
     A(hi, ICO(5.3, 1).scale(1, 1.08, .95).translate(0, 6.6, 0), '#f0b888', .35);
     for (const s of [-1,1]) { addM(hi, BOX(.5, 1.6, 1.3, 5.1, 7.2, s*1.9), FM('#ffffff')); addM(hi, BOX(.5, 1, .8, 5.35, 7, s*1.8), FM('#1a1030')); A(hi, BOX(.6, .5, 2, 5, 9, s*1.9).rotateX(s*-.2), '#1a2a5a', .05); A(hi, OCT(1.2, 0, 6.6, s*5.4).scale(1, 1.3, .5), '#f0b888', .15); }
@@ -3617,7 +3617,7 @@ const HERO_FX = {
   x_lobo:    {c:'#9a8aff', c2:'#e0dcff', rune:'stars', parts:'star'},
   x_oni:     {c:'#ff3d3d', c2:'#ffd23f', rune:'petal', parts:'petal'},
   x_meca:    {c:'#3de1ff', c2:'#ffffff', rune:'hex', parts:'cube'},
-  x_mutante: {c:'#ff7a1a', c2:'#7dff5a', rune:'flame', parts:'ember'},
+  x_mutante: {c:'#b04dff', c2:'#ff3dd8', rune:'stars', parts:'star'},
   f_golem:   {c:'#ffd23f', c2:'#ff7a1a', rune:'hex', parts:'cube'},
   f_bestia:  {c:'#b04dff', c2:'#ff3dd8', rune:'stars', parts:'star'},
 };
@@ -3697,13 +3697,7 @@ function heroSignature(g, id){
       for (let q=0;q<4;q++) addM(T, BOX(.3, .3, 3, 6.2, 7 + q*1.1, 0), glow('#3de1ff', 1));
       break; }
     case 'x_mutante': {
-      // amuleto mutante brillante con anillo, bufanda que ondea, brazo izquierdo con venas que brillan
-      addM(T, new THREE.OctahedronGeometry(2, 0).scale(.6, 1.1, 1).translate(6.4, 12.2, 0), glow('#7dff5a', 2)); A(T, new THREE.TorusGeometry(2.6, .45, 6, 18).rotateY(Math.PI/2).translate(6.2, 12.2, 0), gold, .1);
-      for (const s of [-1,1]) A(T, RB(2, 8, 1, .4, 4.6, 14, s*2.4).rotateX(s*-.4), '#c8c8d0', .1);
-      const sc = new THREE.Group(); sc.position.set(-4, 17, 2); T.add(sc); U.cape = sc;
-      A(T, new THREE.TorusGeometry(4.2, 1.4, 6, 16).rotateX(Math.PI/2).translate(0, 17.2, 0), '#ff7a1a', .15); for (let q=0;q<2;q++) A(sc, RB(1, 12 - q*3, 2.6, .4, -q*1.2, -6 + q, q*2.4).rotateZ(.2), '#ff7a1a', .15);
-      if (U.armL) for (let q=0;q<4;q++) addM(U.armL, BOX(4, .35, .35).rotateY(q*.5).translate(9 + q*.4, (q%2 ? .9 : -.9), 2.2 - q*1.2), glow('#7dff5a', 1.4));
-      for (let q=0;q<4;q++) addM(H, new THREE.ConeGeometry(.6, 2, 4).translate(-1 + q*1.2, 13.4, -2 + q*1.4), glow('#ff7a1a', 1.2));
+      try { mutDark(g, U, T, H); } catch(e) { console.error(e); }
       break; }
   }
 }
@@ -4222,6 +4216,52 @@ function iceBody(g, U, T){
   for (let q=0;q<6;q++) addM(cape, new THREE.OctahedronGeometry(.9, 0).scale(.6, 2, .6).translate(-3.2, -25, -8 + q*3.2), ice);
 }
 
+/* ---------- Cambiaformas oscuro: encapuchado malvado con energía morada ---------- */
+function mutDark(g, U, T, H){
+  [...H.children].forEach(c => { c.visible = false; });
+  T.children.forEach(c => { if (c.isMesh && c.geometry && (c.geometry.type === 'BoxGeometry' || c.geometry.type === 'OctahedronGeometry' || c.geometry.type === 'CylinderGeometry')) c.visible = false; });
+  const coat = mat('#3a3446'), coatD = mat('#241e2e'), blk = mat('#0e0c14', {gloss:1}), arm = mat('#2a2434', {metal:1}), pur = bmat('#c060ff'), pur2 = bmat('#ff5ae8');
+  const haze = c => new THREE.MeshBasicMaterial({color:c, transparent:true, opacity:.28, depthWrite:false});
+  const A = (p, geo, m, t = .2) => addO(p, geo, m, t);
+  // cara en sombra con máscara y ojos de energía
+  A(H, SPH(5.3, 28, 20).scale(1, 1.06, .95).translate(-.2, 6.5, 0), mat('#120e18'), .2);
+  A(H, SPHP(5.5, 30, 14, Math.PI - 1.2, 2.4, Math.PI*.5, Math.PI*.42).scale(1, 1.06, .97).translate(-.2, 6.5, 0), blk, .1);
+  for (let q=0;q<3;q++) addM(H, new THREE.TorusGeometry(5.55, .07, 4, 30, 1.6).rotateX(Math.PI/2).rotateY(-.8).scale(1, 1, .97).translate(-.2, 4.6 - q*.9, 0), pur);
+  for (const s of [-1,1]) { const e = new THREE.SphereGeometry(1, 16, 10).scale(.35, .38, 1.25).rotateX(s*-.42); addM(H, e.translate(5.05, 7.5, s*2.25), bmat('#f4d8ff'));
+    addM(H, new THREE.SphereGeometry(1, 14, 10).scale(.6, .9, 2.1).rotateX(s*-.42).translate(4.8, 7.5, s*2.3), haze('#c060ff')); }
+  // capucha amplia con forro negro, punta y ribete de energía
+  A(H, SPHP(7.1, 34, 22, Math.PI + .8, Math.PI*2 - 1.6, 0, Math.PI*.66).scale(1.05, 1.08, 1).translate(-.8, 6.8, 0), coat, .3);
+  addM(H, SPHP(6.85, 30, 18, 0, Math.PI*2, 0, Math.PI*.66).scale(1.05, 1.08, 1).translate(-.7, 6.8, 0), mat('#0a0810', {side:THREE.BackSide}));
+  A(H, new THREE.ConeGeometry(3.6, 8, 14).rotateZ(1.25).translate(-8.4, 12.2, 0), coat, .2);
+  addM(H, new THREE.TorusGeometry(6.4, .16, 6, 36, Math.PI*1.1).rotateY(Math.PI/2).rotateX(Math.PI*.0).rotateZ(0).translate(4.2, 6.6, 0).rotateZ(.0), pur);
+  // coraza negra con sigilo
+  A(T, lathe([[5.2,1],[6.2,1.6],[7,5],[7.6,9.5],[7.8,12.6],[7,15],[5.4,16]], 28).scale(.84, 1, 1.18), arm, .3);
+  addM(T, new THREE.TorusGeometry(2.2, .2, 6, 24).rotateY(Math.PI/2).translate(6.75, 11, 0), pur); addM(T, new THREE.OctahedronGeometry(1.6, 0).scale(.5, 1.3, 1).translate(6.9, 11, 0), pur2);
+  for (let q=0;q<3;q++) { const a = q/3*Math.PI*2; addM(T, BOX(.2, 2.4, .2).rotateX(a).translate(6.8, 11, 0).translate(0, Math.cos(a)*0, 0), pur); }
+  for (const s of [-1,1]) addM(T, BOX(.25, 7, .25).rotateX(s*.35).translate(6.6, 5.5, s*2.2), pur);
+  // gabardina: cuello alto, solapas y faldones largos abiertos por delante
+  A(T, new THREE.CylinderGeometry(6.4, 7.4, 5, 30, 1, true, Math.PI*.5 + .7, Math.PI*2 - 1.4).scale(.84, 1, 1.18).translate(0, 17.4, 0), coat, .2);
+  for (const s of [-1,1]) A(T, RB(1, 14, 4.2, .4).rotateX(s*.18).translate(6.2, 9, s*4.6), coat, .15);
+  const tails = new THREE.Group(); tails.position.set(0, 21.5, 0); g.add(tails); U.cape = U.cape || null;
+  A(tails, new THREE.CylinderGeometry(7.4, 10.6, 15, 34, 4, true, Math.PI*.5 + .55, Math.PI*2 - 1.1).scale(.9, 1, 1.12).translate(0, -7.5, 0), mat('#3a3446', {side:THREE.DoubleSide}), .25);
+  addM(tails, new THREE.CylinderGeometry(10.65, 10.65, .4, 34, 1, true, Math.PI*.5 + .55, Math.PI*2 - 1.1).scale(.9, 1, 1.12).translate(0, -14.8, 0), pur);
+  for (const s of [-1,1]) addM(tails, BOX(.4, 15, .4).rotateX(s*.2).translate(6.6, -7.5, s*5.4), pur);
+  A(g, new THREE.TorusGeometry(7.2, .8, 8, 30).rotateX(Math.PI/2).scale(.9, 1, 1.15).translate(0, 22, 0), blk, .12);
+  A(g, RB(2.6, 2.8, 2, .5).translate(6.6, 22, 0), arm, .1); addM(g, SPH(.9, 10, 8).translate(7.7, 22, 0), pur2);
+  // hombreras con púas
+  for (const s of [-1,1]) { const sd = new THREE.Group(); sd.position.set(0, 18, s*9); sd.rotation.x = s*.4; T.add(sd);
+    for (let q=0;q<2;q++) A(sd, SPHP(4.8 + q*.6, 24, 10, 0, Math.PI*2, 0, Math.PI*.32).scale(1.2, .65, 1).translate(0, -q*1.7, 0), q ? blk : arm, .15);
+    for (let q=0;q<4;q++) A(sd, hornGeo([[-2 + q*1.4, 2.2, 0], [-2.6 + q*1.4, 5, s*.8], [-4 + q*1.4, 7.2, s*1.6]], .7, 10, 8), blk, .08);
+    addM(sd, new THREE.TorusGeometry(3.6, .12, 4, 28).rotateX(Math.PI/2).scale(1.2, 1, 1).translate(0, 1.4, 0), pur); }
+  // garras de energía en la mano izquierda
+  if (U.armL) { const hnd = new THREE.Group(); hnd.position.set(16.4, 0, 0); U.armL.add(hnd);
+    for (let q=0;q<4;q++) A(hnd, hornGeo([[0, .8, -1.4 + q*.95], [2.6, 1.6, -1.6 + q*1.05], [4.6, .4, -1.8 + q*1.2]], .45, 10, 6), blk, .06);
+    addM(hnd, SPH(1.8, 14, 10).translate(3, 2.4, 0), pur2); addM(hnd, SPH(3.2, 14, 10).translate(3, 2.4, 0), haze('#ff5ae8'));
+    for (let q=0;q<2;q++) addM(hnd, new THREE.TorusGeometry(2.6 + q*.8, .1, 4, 26).rotateX(1 + q*.9).rotateY(q).translate(3, 2.4, 0), pur); }
+  // amuleto (el de transformarse), ahora oscuro
+  addM(T, new THREE.TorusGeometry(.9, .2, 6, 16).rotateY(Math.PI/2).translate(6.7, 14.6, 0), METAL('#8a84a0'));
+}
+
 /* ====================== LOOP ====================== */
 let last = performance.now();
 // calidad automática: si el móvil va a menos de ~38 FPS en partida, baja los gráficos un nivel (salvo que el jugador los haya elegido a mano)
@@ -4296,7 +4336,7 @@ $('#bQuit').onclick = () => { paused = false; if (G && G.mode === 'coop') { coLe
 let duel = null;
 function startMode(mode, opt){ Snd.init(); if (mode === 'duel') newRun('duel', opt || {seed:duel.seed, target:duel.score, from:duel.nick}); else newRun(mode === 'daily' ? 'daily' : 'inf', opt || {}); Snd.play('wave'); }
 /* ---------- actualización automática: si hay versión nueva, se recarga sola (solo en el menú, nunca en mitad de una partida) ---------- */
-const BUILD = '20261203171640'; let NEWV = '';
+const BUILD = '20261203172055'; let NEWV = '';
 function goUpdate(v){ try { if (sessionStorage.getItem('zb_upd') === v) return false; sessionStorage.setItem('zb_upd', v); } catch(e) {} try { save(); } catch(e) {} location.replace(location.pathname + '?v=' + v + location.hash); return true; }
 function checkUpdate(){ if (!/^https?:$/.test(location.protocol) || BUILD.startsWith('__')) return;
   fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.v || j.v === BUILD) return; NEWV = j.v;
