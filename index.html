@@ -1300,6 +1300,7 @@ const OUTFITS = [
   {id:'e_pirata',name:'Pirata Espacial',r:'p',lvl:999,price:0,gem:8,shirt:'#8a1a1a',skin:'#c98d5c',hat:'none',hatCol:'#16141c',b:{coin:.3,magnet:.5},desc:'Tricornio, casaca y parche · +30% dinero, +50% imán'},
   {id:'e_mago',name:'Mago Arcano',r:'p',lvl:999,price:0,gem:9,shirt:'#4a1a8a',skin:'#f3c8a0',hat:'none',hatCol:'#4a1a8a',b:{rate:.15,magnet:.6},desc:'Sombrero, túnica estrellada y báculo · +15% cadencia, +60% imán'},
   {id:'e_demonio',name:'Demonio Carmesí',r:'p',lvl:999,price:0,gem:10,shirt:'#7a1018',skin:'#c8303a',hat:'none',hatCol:'#1a0a0a',b:{dmg:.18,spd:.08},desc:'Cuernos, alas de murciélago y cola · +18% daño, +8% velocidad'},
+  {id:'e_neon',name:'Chica Neón',r:'p',lvl:999,price:0,gem:10,shirt:'#1a1424',skin:'#f0c8a8',hat:'none',hatCol:'#3de1e0',b:{rate:.15,spd:.12},desc:'Pelo turquesa, cascos de neón y chaqueta ciberpunk · +15% cadencia, +12% velocidad'},
   {id:'e_cyber',name:'Soldado Cibernético',r:'p',lvl:999,price:0,gem:9,shirt:'#1e2838',skin:'#c8b0a0',hat:'none',hatCol:'#22304a',b:{rate:.12,hp:35,armor:.08},desc:'Casco con visor y blindaje de neón · +12% cadencia, +35 vida, -8% daño'},
 ];
 const ZT = {
@@ -2434,6 +2435,7 @@ function zGeos(){
     pcap: mergeG([new THREE.CylinderGeometry(8.6, 7.4, 4, 16).translate(0, 6.6, 0), new THREE.CylinderGeometry(7.6, 7.6, 1.4, 16).translate(0, 4.4, 0), SPH(5, 10, 6, -Math.PI/2, Math.PI, 0, Math.PI/2).scale(1, .2, 1.2).translate(5.4, 4.2, 0)]),
     gas: mergeG([SPH(4.2, 12, 8).scale(1, .9, 1.1).translate(5.6, -2, 0), new THREE.CylinderGeometry(2.2, 2.6, 3, 10).rotateZ(Math.PI/2).translate(9.6, -3.4, 0), new THREE.CylinderGeometry(1.8, 1.8, 1.4, 10).rotateZ(Math.PI/2).translate(6, 1.4, 2.8), new THREE.CylinderGeometry(1.8, 1.8, 1.4, 10).rotateZ(Math.PI/2).translate(6, 1.4, -2.8), SPH(7.6, 14, 8, 0, Math.PI*2, 0, Math.PI*.55).translate(0, 1, 0)]),
     blood: SPH(3, 8, 6).scale(.35, 1, 1),
+    teeth: mergeG([...[-1.8, -.9, 0, .9, 1.8].map(z => new THREE.ConeGeometry(.42, 1.5, 4).rotateZ(Math.PI).translate(0, .4, z)), ...[-1.3, 0, 1.3].map(z => new THREE.ConeGeometry(.4, 1.2, 4).translate(0, -1.6, z))]),
     spBody: mergeG([SPH(6, 12, 9).scale(1.3, .85, 1.05).translate(-7, 9, 0), SPH(4, 12, 9).scale(1.2, .8, 1).translate(2.6, 7.4, 0), SPH(2.6, 10, 8).translate(7, 7, 0)]),
     spLeg: mergeG([new THREE.CylinderGeometry(.6, .8, 9, 6).rotateZ(-Math.PI/2 + .7).translate(3.4, 2.9, 0), new THREE.CylinderGeometry(.2, .6, 11, 6).rotateZ(-Math.PI/2 - .95).translate(10.6, 1.1, 0)]),
     helm: SPH(7.8,10,6,0,6.283,0,Math.PI/2),
@@ -2477,7 +2479,7 @@ function init3D(){
   const I = {
     zLeg: IM(zg.leg, tm(), MZ*2, .5), zTorso: IM(zg.torso, tm(), MZ, .55), zHead: IM(zg.head, tm(), MZ, .55), zArm: IM(zg.arm, tm(), MZ*2, .5), zHand: IM(zg.hand, tm(), MZ*2, .45),
     zEye: IM(zg.eye, new THREE.MeshBasicMaterial({color:'#ffffff'}), MZ*4), zMouth: IM(zg.mouth, tm(), MZ), zWound: IM(zg.wound, tm(), MZ),
-    zGun: IM(zg.gun, tm(), 60, .4), zShield: IM(BOX(3.2, 22, 18, 0, 0, 0), tm(), 80, .45), zSpike: IM(zg.spike, tm(), MZ*3, .35), zHelm: IM(zg.helm, tm(), 60, .4), zNurse: IM(zg.nurse, tm(), MZ, .35), zCross: IM(zg.cross, new THREE.MeshBasicMaterial({color:'#ffffff'}), MZ), zHard: IM(zg.hard, tm(), MZ, .35), zPcap: IM(zg.pcap, tm(), MZ, .35), zGas: IM(zg.gas, tm(), MZ, .35), zBlood: IM(zg.blood, new THREE.MeshToonMaterial({color:'#ffffff', gradientMap:grad()}), MZ*3), zSpBody: IM(zg.spBody, tm(), 120, .5), zGlow: IM(SPH(2.4, 10, 8), glowM({opacity:.55}), MZ*2), zSpLeg: IM(zg.spLeg, tm(), 960, .3),
+    zGun: IM(zg.gun, tm(), 60, .4), zShield: IM(BOX(3.2, 22, 18, 0, 0, 0), tm(), 80, .45), zSpike: IM(zg.spike, tm(), MZ*3, .35), zHelm: IM(zg.helm, tm(), 60, .4), zNurse: IM(zg.nurse, tm(), MZ, .35), zCross: IM(zg.cross, new THREE.MeshBasicMaterial({color:'#ffffff'}), MZ), zHard: IM(zg.hard, tm(), MZ, .35), zPcap: IM(zg.pcap, tm(), MZ, .35), zGas: IM(zg.gas, tm(), MZ, .35), zBlood: IM(zg.blood, new THREE.MeshToonMaterial({color:'#ffffff', gradientMap:grad()}), MZ*3), zSpBody: IM(zg.spBody, tm(), 120, .5), zGlow: IM(SPH(2.4, 10, 8), glowM({opacity:.55}), MZ*2), zTeeth: IM(zg.teeth, new THREE.MeshToonMaterial({color:'#ffffff', gradientMap:grad()}), MZ), zSpLeg: IM(zg.spLeg, tm(), 960, .3),
     shadow: IM(new THREE.CircleGeometry(1, 16).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({color:'#120626', transparent:true, opacity:.35, depthWrite:false}), MZ + 4),
     splat: IM(new THREE.CircleGeometry(1, 10).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({color:'#ffffff', transparent:true, opacity:.6, depthWrite:false}), 160),
     bul: IM(capsule(1.3,10,6,2).rotateZ(Math.PI/2), glowM(), 900),
@@ -3075,7 +3077,7 @@ function render3D(dt){
   R.plight.position.set(p.x, 70, p.y);
   R.muzzle.intensity = p.flash > 0 ? 1.6 : 0; if (p.flash > 0) R.muzzle.position.set(p.x + Math.cos(p.aim)*36, 24, p.y + Math.sin(p.aim)*36);
   // zombis
-  let si = 0, li = 0, ai = 0, ei = 0, zi = 0, gi2 = 0, ki = 0, hi = 0, shi = 0, gw = 0, nu = 0, cr2 = 0, hd2 = 0, pc2 = 0, gs2 = 0, bl2 = 0, sb = 0, sl = 0;
+  let si = 0, li = 0, ai = 0, ei = 0, zi = 0, gi2 = 0, ki = 0, hi = 0, shi = 0, gw = 0, tt = 0, nu = 0, cr2 = 0, hd2 = 0, pc2 = 0, gs2 = 0, bl2 = 0, sb = 0, sl = 0;
   setI(I.shadow, si++, p.x, .3, p.y, 0, 15, 1, 15);
   const bossList = [];
   for (const z of g.zs) {
@@ -3101,6 +3103,8 @@ function render3D(dt){
     partI(I.zTorso, zi, TMP.b, 0, 11, 0, 0, 0, -.35 + s1*.04, shirtR || shirt, fat, 1, fat);
     partI(I.zHead, zi, TMP.b, 6.6, 28.4, 0, Math.sin(ph*.5)*.18, z.id*.7, -.15, skin);
     partI(I.zMouth, zi, TMP.b, 12.6, 25.4, 0, 0, 0, 0, '#3a0018', 1, 1 + Math.max(0, Math.sin(now*3 + z.ph))*.5, 1);
+    if (tt < 280) partI(I.zTeeth, tt++, TMP.b, 13.3, 25.6, 0, 0, 0, 0, '#efe6c8', 1, 1 + Math.max(0, Math.sin(now*3 + z.ph))*.4, 1);
+    if (bl2 < 829) partI(I.zBlood, bl2++, TMP.b, 12.4, 22.4, (z.id % 2 ? 1.2 : -1.2), 0, 0, .1, '#8a0410', .8, 1.5, .7);
     partI(I.zWound, zi, TMP.b, 5, 35, (z.id % 2 ? 2.4 : -2.4), 0, 0, 0, z.type === 'boomer' ? '#d8ff4a' : '#ff6a8a');
     const armed = z.type === 'gunner';
     const cast = z.type === 'necro' && z.cast > 0, jump = z.type === 'leaper' && z.lp > 0;
@@ -3146,7 +3150,7 @@ function render3D(dt){
     U.skinM.emissive.set(z.flash > 0 ? '#ffffff' : '#000000');
     if (U.bossAnim) U.bossAnim(now, legS, z);
   }
-  setCount(I.zLeg, li); setCount(I.zArm, ai); setCount(I.zHand, hi); setCount(I.zEye, ei); setCount(I.zTorso, zi); setCount(I.zHead, zi); setCount(I.zMouth, zi); setCount(I.zWound, zi); setCount(I.zGun, gi2); setCount(I.zHelm, gi2); setCount(I.zShield, shi); setCount(I.zNurse, nu); setCount(I.zCross, cr2); setCount(I.zHard, hd2); setCount(I.zPcap, pc2); setCount(I.zGas, gs2); setCount(I.zBlood, bl2); setCount(I.zSpBody, sb); setCount(I.zSpLeg, sl); setCount(I.zGlow, gw); setCount(I.zSpike, ki); setCount(I.shadow, si);
+  setCount(I.zLeg, li); setCount(I.zArm, ai); setCount(I.zHand, hi); setCount(I.zEye, ei); setCount(I.zTorso, zi); setCount(I.zHead, zi); setCount(I.zMouth, zi); setCount(I.zWound, zi); setCount(I.zGun, gi2); setCount(I.zHelm, gi2); setCount(I.zShield, shi); setCount(I.zNurse, nu); setCount(I.zCross, cr2); setCount(I.zHard, hd2); setCount(I.zPcap, pc2); setCount(I.zGas, gs2); setCount(I.zBlood, bl2); setCount(I.zSpBody, sb); setCount(I.zSpLeg, sl); setCount(I.zGlow, gw); setCount(I.zTeeth, tt); setCount(I.zSpike, ki); setCount(I.shadow, si);
   let k2 = 0; for (const s of g.splats) setI(I.splat, k2++, s.x, .4 + (k2%7)*.02, s.y, s.a, s.r*1.25, 1, s.r*.95, shade(s.col, -.35)); setCount(I.splat, k2);
   // balas
   let bi = 0, oi = 0, ri = 0; const tcol = RAR[W(S.weapon).r].col;
@@ -3832,6 +3836,7 @@ Object.assign(SKIN2, {
   e_pirata:  {hair:'#2a1a12', hairS:'back', pants:'#2a2230', boot:'#1a1418', sole:'#0c0a0c', eye:'#4a3a1a', mouth:'smirk', stubble:1, shirtM:() => mat('#8a1a1a'), glove:'#3a2418', cuff:'#ffd23f', buckle:'#ffd23f', belt:'#3a2418'},
   e_mago:    {hair:'#d8d8e8', hairS:'back', pants:'#2a0a5a', boot:'#2a1a3a', eye:'#c04dff', mouth:'smirk', shirtM:() => tmat('stars', '#4a1a8a', '#2a0a5a', '#ffd23f'), glove:'#2a0a5a', cuff:'#ffd23f', buckle:'#ffd23f'},
   e_demonio: {hair:'#1a0a0a', hairS:'short', pants:'#2a0a0e', boot:'#1a0a0a', sole:'#0a0404', eye:'#ffd23f', mouth:'grin', angry:1, shirtM:() => tmat('scales', '#3a0808', '#7a1018', '#a01822'), glove:'#2a0a0e', cuff:'#ff3d3d', buckle:'#ff3d3d'},
+  e_neon:    {hair:'#3de1e0', hairS:'none', pants:'#1a1424', boot:'#2a1a3a', eye:'#c04dff', mouth:'smirk', shirtM:() => mat('#1a1424'), glove:'#1a1424', cuff:'#ff3dd8', buckle:'#ff3dd8'},
   e_cyber:   {hair:'#1a1a22', hairS:'none', pants:'#1a2230', boot:'#22304a', sole:'#0e1420', eye:'#ff3d3d', mouth:'line', angry:1, shirtM:() => tmat('panel', '#1e2838', '#2e3c52', '#3de1ff'), glove:'#22304a', cuff:'#3de1ff', buckle:'#3de1ff'},
 });
 function skinGearEpic(id, g, U, torso, head, P){
@@ -3968,6 +3973,20 @@ function skinGearEpic(id, g, U, torso, head, P){
       A(tail, new THREE.ConeGeometry(1.6, 3.4, 4).scale(1, 1, .4).rotateZ(1.6).translate(tx - .6, ty, 0), '#2a0a0e', .1);
       U.tail = tail;
       break; }
+    case 'e_neon': {
+      // pelo turquesa (melena con flequillo), cascos de neón, chaqueta negra con líneas de neón y fusil brillante
+      const hair = mat('#3de1e0', {gloss:1}), hair2 = mat('#1aa8b8'), neon = L('#ff3dd8', 1.8), cy = L('#3de1ff', 1.6), blk = mat('#16121e', {gloss:1});
+      A(head, SPHP(8.7, 30, 18, 0, Math.PI*2, 0, Math.PI*.4).scale(1.02, 1.1, 1.04).translate(-.6, 9.2, 0), hair, .25); A(head, SPHP(8.75, 30, 18, Math.PI*-.55, Math.PI*1.1, Math.PI*.38, Math.PI*.3).scale(1.02, 1.1, 1.04).translate(-.6, 9.2, 0), hair, .2);
+      for (let q=0;q<5;q++) A(head, ELL(1.1, .4, .7, .95, 7.9, 13.3 - Math.abs(q - 2)*.3, -3.2 + q*1.6, 14, 10), q % 2 ? hair2 : hair, .08);
+      for (const s of [-1,1]) for (let q=0;q<4;q++) A(head, capsule(1.3 - q*.1, 6 - q*.5, 10).rotateX(s*.12).translate(-2.4 - q*1.6, 4.8 + q*.3, s*(7 - q*.6)), q % 2 ? hair2 : hair, .12);
+      A(head, new THREE.TorusGeometry(9.3, .7, 8, 30, Math.PI).rotateY(Math.PI/2).translate(-.6, 9, 0), blk, .15);
+      for (const s of [-1,1]) { A(head, CYL(3, 3, 2, 20, -.4, 8.8, s*9, Math.PI/2), blk, .2); addM(head, CYL(2.2, 2.2, .3, 20, -.4, 8.8, s*10.05, Math.PI/2), neon); addM(head, new THREE.TorusGeometry(3.05, .25, 6, 24).translate(-.4, 8.8, s*10.1), cy); }
+      A(torso, lathe([[6.4,2.4],[7.6,3.6],[8.4,8],[8.6,11.8],[7.6,14.8],[5.8,15.6]], 22).scale(.86, 1, 1.08), blk, .3);
+      A(torso, TUBE(7.4, 6.6, 3, 22).scale(.92, 1, 1.12).translate(0, 15.4, 0), blk, .2);
+      for (const s of [-1,1]) { addM(torso, BOX(.35, 12, .35).rotateX(s*.12).translate(7.4, 9, s*2.6), neon); addM(torso, BOX(.35, .35, 6).translate(6.6, 14.6, s*3.6), cy); A(torso, RB(5.6, 2.2, 6.6, .8).rotateX(s*.3).translate(.4, 16.8, s*8.6), mat('#2a2038'), .2); addM(torso, BOX(4.6, .3, .3).rotateX(s*.3).translate(.6, 17.8, s*9.6), neon); }
+      addM(torso, new THREE.OctahedronGeometry(1.2, 0).scale(.5, 1, 1).translate(7.5, 11.2, 0), cy);
+      for (const a2 of [U.armL, U.armR]) addM(a2, BOX(4, .35, .35, 9.6, 2, 0), neon);
+      break; }
     case 'e_cyber': {
       // casco cerrado con visor rojo, blindaje con líneas de neón, hombreras, mochila con antena
       const pl = METAL('#2a3a56'), pl2 = METAL('#4a5a78'), cy = L('#3de1ff', 1.6), rd = L('#ff3d3d', 2.2);
@@ -3992,6 +4011,12 @@ function skinGearEpic(id, g, U, torso, head, P){
 function bossExtra2(BD, g, U, V, A, skinM, darkM, torso, head, legs, arms, fores){
   const iron = METAL('#3e424c'), iron2 = METAL('#7a808c'), boneM = mat('#e0d6b8');
   const spikes = (p, n, x, y, z, r, len, m, rz = 0, rx = 0) => { for (let q=0;q<n;q++) { const a = q/n*6.283; A(p, new THREE.ConeGeometry(r, len, 6).rotateZ(rz).rotateX(rx + a*.0).translate(x, y + Math.sin(a)*2.4, z + Math.cos(a)*2.4), m, .2); } };
+  // sangre y heridas en todos los jefes (como la portada)
+  if (BD !== 'spider') { const bl = mat('#7a0410', {gloss:1}), bl2 = mat('#a00a18', {gloss:1}), rr = mulberry32(V.n.length*13);
+    const PR = [[0,6],[3,7],[8,9],[14,12.4],[18,13.4],[21.4,11.4]], rA = y => { for (let i=1;i<PR.length;i++) if (y <= PR[i][0]) { const [y0, r0] = PR[i-1], [y1, r1] = PR[i]; return r0 + (r1 - r0)*(y - y0)/(y1 - y0); } return 11; };
+    for (let q=0;q<7;q++) { const y = 4 + rr()*15, z = (rr() - .5)*7; addM(torso, ELL(1 + rr()*1.1, .22, 1.4 + rr()*.6, 1, rA(y)*.78*torso.scale.x/torso.scale.x - .25, y, z, 10, 8), rr() < .5 ? bl : bl2); }
+    for (const f of fores) for (let q=0;q<2;q++) addM(f, ELL(1.1, .25, 1.2, .9, 4.1, -3 - q*3.4, (rr() - .5)*2, 10, 8), q % 2 ? bl : bl2);
+    if (BD !== 'clown') for (let q=0;q<3;q++) addM(head, new THREE.ConeGeometry(.4, 2.4 + q*.6, 5).rotateZ(Math.PI).translate(6.4, -2.2 - q*.3, -1 + q), bl2); }
   if (BD === 'toxbrute') {
     const tox = bmat('#7dff3a'), glass = mat('#c8ffd0', {transparent:true, opacity:.35, depthWrite:false, gloss:1});
     U.leanBase = -.28; torso.scale.set(1.12, 1, 1.12);
@@ -4175,26 +4200,28 @@ const EPIC_RIG = {
   e_pirata:  {suit:'#8a1a1a', suit2:'#2a2230', armor:'#3a2418', armor2:'#ffd23f', boots:'#1a1418', gloves:'#3a2418', fore:'#8a1a1a', pad:'#8a1a1a', belt:'#3a2418', skin:'#c98d5c', legs:'#2a2230'},
   e_mago:    {suit:'#4a1a8a', suit2:'#2a0a5a', armor:'#5a2a9a', armor2:'#ffd23f', boots:'#2a1a3a', gloves:'#2a0a5a', fore:'#4a1a8a', pad:'#4a1a8a', belt:'#ffd23f', skin:'#e8b890', legs:'#2a0a5a'},
   e_demonio: {suit:'#3a0808', suit2:'#2a0a0e', armor:'#5a1418', armor2:'#ff3d3d', boots:'#1a0a0a', gloves:'#2a0a0e', fore:'#5a1418', pad:'#5a1418', belt:'#ff3d3d', skin:'#c8303a', legs:'#2a0a0e'},
+  e_neon:    {suit:'#1a1424', suit2:'#120e1a', armor:'#2a2038', armor2:'#ff3dd8', boots:'#2a1a3a', gloves:'#1a1424', fore:'#2a2038', pad:'#2a2038', belt:'#ff3dd8', skin:'#f0c8a8', legs:'#1a1424', arms:'#1a1424'},
   e_cyber:   {suit:'#1e2838', suit2:'#141c28', armor:'#2a3a56', armor2:'#3de1ff', boots:'#22304a', gloves:'#22304a', fore:'#2a3a56', pad:'#2a3a56', belt:'#3de1ff', skin:'#c8b0a0', legs:'#1a2230'},
 };
 // cara de adulto: ojos rasgados, cejas marcadas, mandíbula fuerte (nada de cara de bebé)
 function manFace(hg, P, opt = {}){
   const sk = mat(P.skin), dk = mat(shade(P.skin, -.12));
   addO(hg, SPH(8.1, 30, 22).scale(.98, 1.08, .94).translate(-.3, 8.9, 0), sk, .45);
-  addO(hg, ELL(5, 1.02, .72, 1.08, 2.4, 5.2, 0, 24, 16), sk, .3);                                    // mandíbula
-  addO(hg, ELL(1.9, .85, .8, 1.25, 6.5, 3.6, 0, 18, 12), sk, .2);                                     // barbilla
+  if (!opt.fem) { addO(hg, ELL(5, 1.02, .72, 1.08, 2.4, 5.2, 0, 24, 16), sk, .3); addO(hg, ELL(1.9, .85, .8, 1.25, 6.5, 3.6, 0, 18, 12), sk, .2); }
+  else addO(hg, ELL(4.2, 1.05, .7, 1, 3, 5.4, 0, 24, 16), sk, .25);
   if (opt.beard) { addM(hg, SPHP(8.25, 28, 12, Math.PI - 1.3, 2.6, Math.PI*.55, Math.PI*.4).scale(.98, 1.08, .94).translate(-.3, 8.9, 0), mat(opt.beard)); addO(hg, ELL(2.6, .75, 1.35, 1.15, 6.9, 2.2, 0, 18, 12), opt.beard, .2); }
   for (const s of [-1,1]) {
     if (!opt.noEyes) { addM(hg, ELL(1.7, .5, .62, .95, 7.45, 9.1, s*2.9, 16, 10), mat('#f4f0ea'));
       addM(hg, ELL(.9, .5, .95, .95, 8.1, 9.05, s*2.85, 12, 8), opt.glow ? bmat(P.eye) : mat(P.eye)); addM(hg, SPH(.42, 8, 6).translate(8.55, 9.05, s*2.8), bmat('#0c0810'));
       addM(hg, SPH(.18, 6, 4).translate(8.85, 9.35, s*2.6), bmat('#ffffff'));
-      addM(hg, SPHP(1.85, 14, 8, 0, 6.283, 0, Math.PI*.3).scale(.7, .75, 1).rotateZ(-.12).translate(7.4, 9.3, s*2.9), dk); }
-    if (!opt.noBrows) addO(hg, capsule(.55, 2.6, 8).rotateX(Math.PI/2).rotateX(s*.3).translate(8.1, 10.6, s*2.8), opt.brow || shade(P.hair || '#2a1a10', -.2), .1);
+      if (opt.fem) { addM(hg, capsule(.22, 2.4, 6).rotateX(Math.PI/2).rotateX(s*-.2).translate(7.95, 9.75, s*2.95), mat('#120a14')); for (let q=0;q<3;q++) addM(hg, new THREE.ConeGeometry(.12, .9, 4).rotateZ(-.5).translate(8.1, 10, s*(3.6 + q*.35)), mat('#120a14')); }
+      else addM(hg, SPHP(1.85, 14, 8, 0, 6.283, 0, Math.PI*.3).scale(.7, .75, 1).rotateZ(-.12).translate(7.4, 9.3, s*2.9), dk); }
+    if (!opt.noBrows) addO(hg, capsule(opt.fem ? .28 : .55, 2.6, 8).rotateX(Math.PI/2).rotateX(s*.3).translate(8.1, 10.6, s*2.8), opt.brow || shade(P.hair || '#2a1a10', -.2), .1);
     addO(hg, ELL(1.5, .5, 1, .8, -.2, 8.6, s*7.7), sk, .25);
     addM(hg, ELL(.6, .3, .9, .6, 7.4, 5.9, s*2.1), dk);                                                 // pómulos
   }
-  if (!opt.noNose) { addO(hg, ELL(1, .55, 1.5, .7, 7.85, 7.6, 0, 14, 10), sk, .1); addO(hg, ELL(1, .85, .7, 1.2, 8.15, 6.4, 0, 14, 10), sk, .12); }
-  if (!opt.noMouth) addM(hg, capsule(.28, 2.6, 6).rotateX(Math.PI/2).translate(8.15, 4.6, 0), mat('#5a2224'));
+  if (!opt.noNose) { const nk = opt.fem ? .65 : 1; addO(hg, ELL(nk, .55, 1.5, .7, 7.85, 7.6, 0, 14, 10), sk, .1); addO(hg, ELL(nk, .85, .7, 1.2, 8.15 - (1 - nk)*.6, 6.5, 0, 14, 10), sk, .12); }
+  if (!opt.noMouth) { if (opt.fem) { addM(hg, ELL(1.1, .45, .35, 1.3, 7.95, 4.75, 0, 12, 8), mat('#d8406a', {gloss:1})); } else addM(hg, capsule(.28, 2.6, 6).rotateX(Math.PI/2).translate(8.15, 4.6, 0), mat('#5a2224')); }
 }
 function buildEpicHero(o, w){
   const D = SKIN2[o.id], RP = EPIC_RIG[o.id];
@@ -4210,6 +4237,7 @@ function buildEpicHero(o, w){
     e_pirata: {beard:'#2a1a12'},
     e_mago: {beard:'#e8e8f0', brow:'#d8d8e8', glow:1},
     e_demonio: {glow:1, brow:'#1a0606'},
+    e_neon: {fem:1, brow:'#1a8a8a'},
   }[o.id] || {};
   manFace(hg, P, face);
   if (o.id === 'e_pirata') { addO(hg, SPHP(8.3, 26, 14, 0, Math.PI*2, 0, Math.PI*.48).scale(.98, 1.08, .94).translate(-.5, 9, 0), mat('#2a1a12'), .2); for (const s of [-1,1]) for (let q=0;q<3;q++) addO(hg, capsule(1.1, 4, 8).translate(-4 - q*1.4, 4.4, s*(5.6 - q*.8)), mat('#2a1a12'), .12); }
@@ -4226,7 +4254,7 @@ function buildEpicHero(o, w){
 }
 Object.assign(HERO_FX, {
   e_fenix:{c:'#ff9a1a', c2:'#ffe066', rune:'flame', parts:'ember'}, e_sombra:{c:'#b04dff', c2:'#e8a8ff', rune:'stars', parts:'star'}, e_hielo:{c:'#7ad8ff', c2:'#ffffff', rune:'hex', parts:'star'},
-  e_pirata:{c:'#ff5a3a', c2:'#ffd23f', rune:'stars', parts:'cube'}, e_mago:{c:'#d070ff', c2:'#ffd23f', rune:'stars', parts:'star'}, e_demonio:{c:'#ff2a2a', c2:'#ffb13d', rune:'flame', parts:'ember'}, e_cyber:{c:'#3da8ff', c2:'#3de1ff', rune:'hex', parts:'cube'},
+  e_pirata:{c:'#ff5a3a', c2:'#ffd23f', rune:'stars', parts:'cube'}, e_mago:{c:'#d070ff', c2:'#ffd23f', rune:'stars', parts:'star'}, e_demonio:{c:'#ff2a2a', c2:'#ffb13d', rune:'flame', parts:'ember'}, e_cyber:{c:'#3da8ff', c2:'#3de1ff', rune:'hex', parts:'cube'}, e_neon:{c:'#ff3dd8', c2:'#3de1e0', rune:'hex', parts:'star'}, e_neon:{c:'#ff3dd8', c2:'#3de1e0', rune:'hex', parts:'star'},
 });
 
 /* ---------- Guardián Helado: máscara esculpida de lobo de hielo (mismo nivel que el Samurái) ---------- */
@@ -4421,7 +4449,7 @@ $('#bQuit').onclick = () => { paused = false; if (G && G.mode === 'coop') { coLe
 let duel = null;
 function startMode(mode, opt){ Snd.init(); if (mode === 'duel') newRun('duel', opt || {seed:duel.seed, target:duel.score, from:duel.nick}); else newRun(mode === 'daily' ? 'daily' : 'inf', opt || {}); Snd.play('wave'); }
 /* ---------- actualización automática: si hay versión nueva, se recarga sola (solo en el menú, nunca en mitad de una partida) ---------- */
-const BUILD = '20261203173131'; let NEWV = '';
+const BUILD = '20261203173833'; let NEWV = '';
 function goUpdate(v){ try { if (sessionStorage.getItem('zb_upd') === v) return false; sessionStorage.setItem('zb_upd', v); } catch(e) {} try { save(); } catch(e) {} location.replace(location.pathname + '?v=' + v + location.hash); return true; }
 function checkUpdate(){ if (!/^https?:$/.test(location.protocol) || BUILD.startsWith('__')) return;
   fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.v || j.v === BUILD) return; NEWV = j.v;
@@ -4691,7 +4719,7 @@ function getGemsHTML(){
 /* ---------- SKINS EXCLUSIVAS: escaparate con fondos brillantes por skin ---------- */
 const SXBG = {
   x_mutante:['#b04dff','#2a0a4a','swirl'], x_dragon:['#9aff3a','#0e2a10','flame'], x_lobo:['#5aa8ff','#0a1440','moon'], x_oni:['#ff3a3a','#3a0808','torii'], x_meca:['#3de1ff','#0a1a3a','hex'],
-  e_fenix:['#ff9a1a','#3a1204','flame'], e_sombra:['#b04dff','#1a0a2a','swirl'], e_hielo:['#7ad8ff','#0a1a34','ice'], e_pirata:['#ff5a3a','#2a0a14','stars'], e_mago:['#d070ff','#1e0a3a','stars'], e_demonio:['#ff2a2a','#2a0406','flame'], e_cyber:['#3da8ff','#08142a','hex'],
+  e_fenix:['#ff9a1a','#3a1204','flame'], e_sombra:['#b04dff','#1a0a2a','swirl'], e_hielo:['#7ad8ff','#0a1a34','ice'], e_pirata:['#ff5a3a','#2a0a14','stars'], e_mago:['#d070ff','#1e0a3a','stars'], e_demonio:['#ff2a2a','#2a0406','flame'], e_cyber:['#3da8ff','#08142a','hex'], e_neon:['#ff3dd8','#1a0a2a','hex'],
 };
 const SX_U = ['x_mutante','x_dragon','x_lobo','x_oni','x_meca'];
 function sxBack(x, W2, H2, id){
