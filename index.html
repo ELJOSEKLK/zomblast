@@ -691,6 +691,19 @@ body.rot #hype{top:62px!important}
 body.rot #hype span{font-size:24px!important}
 body.rot #bTrans{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 92px);width:54px;height:54px}
 body.rot .mside .mb.coopb{grid-column:1/-1}
+
+.rtabs{display:flex;gap:6px;justify-content:center;margin-bottom:8px}.rtabs button{padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font:700 13px var(--cond);letter-spacing:.04em}.rtabs button.on{background:#fff;color:#000}
+.arth{position:relative;margin:-14px -14px 0;height:190px;border-radius:22px 22px 0 0;overflow:hidden;text-align:left}.arth .bgc{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr)}.arth .bgc img{width:100%;height:100%;object-fit:cover;filter:saturate(1.2)}
+.arth::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 20%,rgba(18,18,18,.95) 100%)}.arth .rtabs{position:absolute;top:10px;left:0;right:0;z-index:2}
+.arth .an{position:absolute;left:14px;bottom:10px;z-index:2}.arth .ver{display:flex;align-items:center;gap:6px;font:600 12px var(--cond);color:#fff}.arth .ver i{width:18px;height:18px;border-radius:50%;background:#3d91f4;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px}
+.arth h2{margin:2px 0 0;font:400 40px/1 Anton,sans-serif;letter-spacing:.01em;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.arta{display:flex;align-items:center;gap:12px;margin:12px 2px 4px;text-align:left}.arta small{flex:1;font:600 13px var(--cond);color:#b3b3b3}.arta .fol{padding:6px 14px;border-radius:999px;border:1px solid #888;background:none;color:#fff;font:700 13px var(--cond)}.arta .fol.on{border-color:#1ed760;color:#1ed760}
+.arta .big{width:54px;height:54px;border-radius:50%;background:#1ed760;color:#000;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(30,215,96,.4)}
+.pop{text-align:left;margin-top:6px}.pop h4{margin:10px 2px 6px;font:400 20px Anton,sans-serif;letter-spacing:.02em}.pop button{display:grid;grid-template-columns:22px 44px 1fr auto;align-items:center;gap:10px;width:100%;padding:6px 4px;border-radius:8px;background:none;color:#fff;text-align:left}
+.pop button.cur{background:rgba(255,255,255,.08)}.pop button.cur b{color:#1ed760}.pop em{font:600 15px var(--cond);font-style:normal;color:#b3b3b3;text-align:center}.pop img{width:44px;height:44px;border-radius:4px;object-fit:cover}.pop b{display:block;font:700 15px var(--cond)}.pop small{font:600 12px var(--cond);color:#b3b3b3}.pop span.n{font:600 12px var(--cond);color:#b3b3b3}
+.disco{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;text-align:left;touch-action:pan-x}.disco div{flex:none;width:110px}.disco img{width:110px;height:110px;border-radius:6px;object-fit:cover}.disco b{display:block;font:700 13px var(--cond);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.disco small{font:600 11px var(--cond);color:#b3b3b3}
+.abio{margin-top:10px;padding:12px;border-radius:10px;background:rgba(255,255,255,.06);text-align:left;font:600 13px var(--cond);color:#cfcfcf}.abio b{display:block;font:400 18px Anton,sans-serif;color:#fff;margin-bottom:4px}
+.artlink{background:none;border:0;padding:0;color:#b3b3b3;font:600 14px var(--cond);text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -887,8 +900,14 @@ const Radio = {
   route(){ const a = this.get(); try { Snd.init(); const ac = Snd.ac; if (ac && !this.g) { this.src = ac.createMediaElementSource(a); this.g = ac.createGain(); this.src.connect(this.g); this.g.connect(ac.destination); } if (ac && ac.state === 'suspended') ac.resume(); } catch(e) {} this.applyVol(); },
   applyVol(){ const v = Math.max(0, Math.min(1, S.radio.vol ?? .8)); if (this.g) { this.g.gain.value = v; if (this.el) this.el.volume = 1; } else if (this.el) this.el.volume = v; },
   _play(){ try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e) {} const a = this.get(); this.route();
-    a.play().then(() => { this.playing = true; this.mini(); this.sync(); }).catch(() => { this.playing = false; this.sync(); }); },
-  pause(){ if (this.el) this.el.pause(); this.playing = false; this.sync(); },
+    a.play().then(() => { this.playing = true; this.mini(); this.sync(); this.meta();
+      if ((a.currentTime || 0) < 1.5 && this.lastCount !== a.src) { this.lastCount = a.src; const pl = S.radio.pl || (S.radio.pl = {}); pl[S.radio.tr || 0] = (pl[S.radio.tr || 0] || 0) + 1; save(); } }).catch(() => { this.playing = false; this.sync(); }); },
+  // pantalla de bloqueo / centro de control: DJ JOSEFLORES y la portada
+  meta(){ try { if (!('mediaSession' in navigator)) return; const tr = TRACKS[S.radio.tr || 0], abs = u => new URL(u, location.href).href;
+    navigator.mediaSession.metadata = new MediaMetadata({title:tr.t, artist:tr.a, album:'Radio Flores', artwork:[{src:abs(tr.img), sizes:'256x256', type:'image/jpeg'}]});
+    if (!this.msh) { this.msh = 1; const ms = navigator.mediaSession, h = (k, f) => { try { ms.setActionHandler(k, f); } catch(e) {} };
+      h('play', () => this.play()); h('pause', () => this.pause()); h('nexttrack', () => this.next(1)); h('previoustrack', () => this.next(-1)); } } catch(e) {} },
+  pause(){ if (this.el) this.el.pause(); this.playing = false; this.sync(); try { navigator.mediaSession.playbackState = 'paused'; } catch(e) {} },
   toggle(){ if (this.lockMsg()) return; this.playing ? this.pause() : this.play(); },
   next(d=1){ if (this.guest()) return; const was = this.playing || d === 1; this.load((S.radio.tr || 0) + d); if (this.el) this.el.currentTime = 0; save(); if (was) this.play(); else this.sync(); },
   mini(){ try { const tr = TRACKS[S.radio.tr || 0], m = document.getElementById('rMini'); if (!m) return; m.querySelector('img').src = tr.img; m.querySelector('b').textContent = tr.t; m.querySelector('small').textContent = tr.a; m.classList.remove('hidden'); m.classList.add('show'); clearTimeout(this.mt); this.mt = setTimeout(() => m.classList.remove('show'), 4500); } catch(e) {} },
@@ -3298,22 +3317,45 @@ function openPhones(){
   box.querySelectorAll('[data-peq]').forEach(b => b.onclick = () => { S.acc.eq = b.dataset.peq; save(); Snd.play('pick'); refreshMenu(); Radio.sync(); openPhones(); });
   box.querySelectorAll('[data-unq]').forEach(b => b.onclick = () => { S.acc.eq = 'none'; save(); Snd.play('ui'); Radio.pause(); refreshMenu(); Radio.sync(); openPhones(); });
 }
+let RV = 'now';
+function radioArtist(onEnd){
+  const pl = S.radio.pl || {}, tot = Object.values(pl).reduce((a, b) => a + b, 0), cur = S.radio.tr || 0, gh = Radio.guest();
+  const order = TRACKS.map((t, i) => i).sort((a, b) => (pl[b] || 0) - (pl[a] || 0) || a - b);
+  showModal(`<div class="mh"><h2>Radio Flores</h2><button class="x" data-close>×</button></div>
+    <div class="phone"><div class="notch"></div><div class="spot">
+      <div class="arth"><div class="bgc">${TRACKS.slice(0, 6).map(t => `<img src="${t.img}" alt="">`).join('')}</div>
+        <div class="rtabs"><button data-rv="now">Reproduciendo</button><button data-rv="art" class="on">Artista</button></div>
+        <div class="an"><div class="ver"><i>✓</i>Artista verificado</div><h2>DJ JOSEFLORES</h2></div></div>
+      <div class="arta"><small>${TRACKS.length} canciones · ${fmt(tot)} ${tot === 1 ? 'reproducción tuya' : 'reproducciones tuyas'}</small><button class="fol ${S.radio.fol ? 'on' : ''}" id="aFol">${S.radio.fol ? 'Siguiendo' : 'Seguir'}</button><button class="big" id="aPlay" ${gh ? 'disabled' : ''}>${Radio.playing ? '❚❚' : '▶'}</button></div>
+      ${gh ? `<div class="rLock">👑 Radio de <b>${esc(gh.n || 'tu compañero')}</b> · elige la música</div>` : ''}
+      <div class="pop"><h4>Populares</h4>${order.map((i, k) => `<button data-tr="${i}" ${gh ? 'disabled' : ''} class="${i === cur ? 'cur' : ''}"><em>${k + 1}</em><img src="${TRACKS[i].img}" alt=""><span><b>${esc(TRACKS[i].t)}</b><small>DJ JOSEFLORES</small></span><span class="n">${pl[i] ? fmt(pl[i]) + '▶' : ''}</span></button>`).join('')}</div>
+      <div class="pop"><h4>Discografía</h4></div><div class="disco">${TRACKS.map(t => `<div><img src="${t.img}" alt=""><b>${esc(t.t)}</b><small>Sencillo · 2026</small></div>`).join('')}</div>
+      <div class="abio"><b>Sobre DJ JOSEFLORES</b>Creador de ZOMBLAST y de todas las canciones de Radio Flores. Ponte los cascos y escúchalas mientras sobrevives a la horda.</div>
+    </div></div>`, onEnd);
+  const box = $('#mbox');
+  box.querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { Snd.play('ui'); RV = b.dataset.rv; openRadio(onEnd); });
+  $('#aFol').onclick = () => { S.radio.fol = !S.radio.fol; save(); Snd.play(S.radio.fol ? 'pick' : 'ui'); if (S.radio.fol) toast('Sigues a DJ JOSEFLORES', '¡Gracias por el apoyo! 🎧'); radioArtist(onEnd); };
+  $('#aPlay').onclick = () => { if (Radio.playing) Radio.pause(); else Radio.play(); setTimeout(() => radioArtist(onEnd), 600); };
+  box.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => { Radio.load(+b.dataset.tr); if (Radio.el) Radio.el.currentTime = 0; save(); Radio.play(); setTimeout(() => radioArtist(onEnd), 600); });
+}
 function openRadio(onEnd){
   if (!Radio.can()) { if (onEnd) onEnd(); return openPhones(); }
+  if (RV === 'art') return radioArtist(onEnd);
   const fm = s => isFinite(s) ? Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2, '0') : '0:00';
   const draw = () => { const tr = TRACKS[S.radio.tr || 0], gh = Radio.guest(), dis = gh ? 'disabled' : '';
     showModal(`<div class="mh"><h2>Radio Flores</h2><button class="x" data-close>×</button></div>
       <div class="phone"><div class="notch"></div><div class="spot">
-        <div class="top"><span>⌄</span><b>REPRODUCIENDO</b><span>⋯</span></div>
+        <div class="rtabs"><button data-rv="now" class="on">Reproduciendo</button><button data-rv="art">Artista</button></div>
         ${gh ? `<div class="rLock">👑 Radio de <b>${esc(gh.n || 'tu compañero')}</b> · ${gh.h ? 'creó el grupo' : 'tiene cascos'} y elige la música</div>` : ''}
         <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1ed760"/><path d="M6.5 9.5c3.8-1.2 8-.9 11.2.9M7.2 12.6c3.2-.9 6.5-.6 9.1.9M7.9 15.5c2.6-.6 5-.4 7.1.7" stroke="#000" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>Radio Flores</div>
         <div class="vinyl ${Radio.playing ? 'spin' : ''}"><img src="${tr.img}" alt=""></div>
-        <h3>${esc(tr.t)}</h3><div class="art">${esc(tr.a)}</div>
+        <h3>${esc(tr.t)}</h3><div class="art"><button class="artlink" data-rv="art">${esc(tr.a)}</button></div>
         <div class="bar"><i id="rBar"></i></div><div class="tm"><span id="rCur">0:00</span><span id="rDur">0:00</span></div>
         <div class="ctl"><button id="rPrev" ${dis}>⏮</button><button class="pp" id="rPP" ${dis}>${Radio.playing ? '❚❚' : '▶'}</button><button id="rNext" ${dis}>⏭</button></div>
         <div class="vsl"><button id="rVd">−</button><div class="vtr" id="rVol"><i></i><b></b></div><button id="rVu">+</button><em id="rVp"></em></div>
         <div class="lst">${TRACKS.map((t, i) => `<button data-tr="${i}" ${dis} class="${i === (S.radio.tr||0) ? 'cur' : ''}"><img src="${t.img}" alt=""><span><b>${esc(t.t)}</b><small>${esc(t.a)}</small></span></button>`).join('')}</div>
       </div></div>`, onEnd);
+    $('#mbox').querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { Snd.play('ui'); RV = b.dataset.rv; openRadio(onEnd); });
     $('#rPP').onclick = () => { Radio.toggle(); setTimeout(draw, 700); }; $('#rNext').onclick = () => { Radio.next(1); setTimeout(draw, 700); }; $('#rPrev').onclick = () => { Radio.next(-1); setTimeout(draw, 700); };
     { const tr = $('#rVol'), show = () => { const v = S.radio.vol ?? .8; tr.querySelector('i').style.width = v*100 + '%'; tr.querySelector('b').style.left = v*100 + '%'; $('#rVp').textContent = Math.round(v*100) + '%'; };
       const at = e => { const r = tr.getBoundingClientRect(), rot = document.body.classList.contains('rot'); Radio.vol(Math.round((rot ? (e.clientY - r.top)/r.height : (e.clientX - r.left)/r.width)*20)/20); show(); };
