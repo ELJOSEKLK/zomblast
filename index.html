@@ -521,6 +521,23 @@ body{font-family:var(--cond)}
 
 .gshop h4{font:400 20px Anton,sans-serif;letter-spacing:.06em;margin:14px 0 8px;background:linear-gradient(90deg,#ff4ae0,#ffd23f,#3de1ff,#ff4ae0);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ultra 3s linear infinite}
 @keyframes ultra{to{background-position:300% 0}}
+.sx{margin:-4px -4px 10px}#mbox.wide{max-width:980px!important}
+.sxh{display:flex;align-items:center;gap:8px;font:400 30px Anton,sans-serif;letter-spacing:.02em;font-style:italic;color:#e8e0ff;margin:4px 2px 10px}.sxh>span{font-style:normal;filter:drop-shadow(0 0 6px #ffb800)}.sxh b{font-weight:400;background:linear-gradient(180deg,#fff27a,#ffb800);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sxh em{margin-left:auto;font:400 15px Anton,sans-serif;font-style:italic;color:#ffd23f;padding:5px 14px;border:2px solid #ffb800;border-radius:10px;background:linear-gradient(180deg,#3a2a08,#1a1004);box-shadow:0 0 14px rgba(255,184,0,.45)}
+.sxU{display:grid;grid-template-columns:repeat(5,minmax(120px,1fr));gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.sxE{display:grid;grid-template-columns:repeat(7,minmax(104px,1fr));gap:6px;margin-top:8px;overflow-x:auto;padding-bottom:4px}
+.sxN{display:grid;grid-template-columns:repeat(10,minmax(62px,1fr));gap:5px;margin-top:8px;overflow-x:auto;padding-bottom:4px}
+.sxc{position:relative;padding:0;border:2px solid color-mix(in srgb,var(--c) 70%,#000);border-radius:10px;overflow:hidden;background:#140a22;cursor:pointer;scroll-snap-align:start;box-shadow:0 0 12px color-mix(in srgb,var(--c) 40%,transparent);transition:transform .15s}
+.sxc:hover,.sxc.sel{transform:translateY(-3px);box-shadow:0 0 0 2px #ffd23f,0 0 22px color-mix(in srgb,var(--c) 70%,transparent)}.sxc.on{border-color:#5cff8a}
+.sxc canvas{display:block;width:100%;height:auto}
+.sxc .plq{position:absolute;left:6%;right:6%;bottom:7px;display:flex;flex-direction:column;align-items:center;padding:4px 4px 5px;border:2px solid #ffb800;border-radius:9px;background:linear-gradient(180deg,#2a1a40,#120a1e);box-shadow:0 0 12px rgba(255,184,0,.5)}
+.sxc .plq b{font:700 15px/1 var(--cond);color:#fff;white-space:nowrap}.sxc .plq small{font:400 11px Anton,sans-serif;font-style:italic;color:#ffd23f;letter-spacing:.04em}
+.sxc .tg{position:absolute;left:5px;top:5px;z-index:1;font:400 11px Anton,sans-serif;font-style:italic;color:#fff;padding:1px 7px;border-radius:4px;background:linear-gradient(90deg,#b04dff,#7a2ad8);box-shadow:0 0 8px #b04dff}
+.sxc.e>b{position:absolute;left:4px;right:4px;bottom:5px;font:700 13px/1.1 var(--cond);color:#fff;text-align:center;padding:3px 2px;border-radius:6px;background:rgba(10,6,20,.78);border:1px solid rgba(255,255,255,.15)}
+.sxc i{position:absolute;right:5px;top:5px;z-index:1;font:700 11px var(--cond);font-style:normal;padding:1px 6px;border-radius:4px}.sxc.u i{top:6px}.sxc.e i{top:24px}
+.sxpr{background:rgba(10,6,20,.8);color:#ff8af0}.sxok{background:#5cff8a;color:#000}.sxeq{background:#ffd23f;color:#000}
+.sxD{margin-top:10px;padding:10px 12px;border-radius:10px;background:linear-gradient(135deg,#2a1438,#140c22);border:1px solid #4a2a6a;display:grid;gap:4px}.sxD p{margin:0;font:500 14px/1.25 var(--cond);color:#d8d0ec}.sxD b{font:400 22px Anton,sans-serif}.sxD .ur{justify-self:start;font:700 11px var(--cond);letter-spacing:.1em;text-transform:uppercase;color:#000;padding:1px 8px;border-radius:2px}.sxD small{color:#ff8a9a;font:600 13px var(--cond)}
+@media(max-width:600px){.sxh{font-size:22px}.sxh em{font-size:11px;padding:3px 8px}.sxU{grid-template-columns:repeat(5,42%)}.sxE{grid-template-columns:repeat(7,31%)}.sxN{grid-template-columns:repeat(10,19%)}}
 .gitem{position:relative;display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;padding:10px;margin-bottom:10px;border-radius:8px;background:linear-gradient(135deg,#2a1438,#140c22);border:2px solid transparent;background-clip:padding-box;box-shadow:0 0 0 2px #ff4ae0,0 0 18px rgba(255,74,224,.35)}
 .gitem canvas{width:120px;height:auto;border-radius:6px;background:radial-gradient(circle at 50% 60%,#4a2a6a,#120a1e)}
 .gitem b{font:400 20px Anton,sans-serif;letter-spacing:.03em;display:block}
@@ -888,7 +905,12 @@ const ADMIN_HS = [
   '725f045338676806a37abe184568d5db08f5cf2e370fc1c1267aa4bcaa8e7f5d',  // AMIGO4
   'b05a9c286fdad15817d904aaf84265ae32cdc01adad7f7da7faef9ae0c72a9b4',  // AMIGO5
 ];
-function adminNorm(c){ c = String(c).toUpperCase().replace(/[\s_.]/g, '').replace(/[–—]/g, '-'); c = c.replace(/^AMIG0/, 'AMIGO').replace(/^FL0RES/, 'FLORES'); if (!c.includes('-') && /^(AMIGO\d|FLORES)/.test(c)) c = c.replace(/^(AMIGO\d|FLORES)/, '$1-'); return c; }
+// Códigos de regalo (NO dan admin): solo oro y gemas, una vez por jugador. Para anular uno, borra su línea.
+const GIFT_HS = {
+  'db2f308f39f153da289d5fa094f28d21c31cd1b67fa1212a4b1dd3b619e1a8fd': {money:10000, gems:50, n:'REGALO1'},
+};
+async function giftTry(code){ try { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(adminNorm(code))); const h = [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join(''); const G2 = GIFT_HS[h]; if (!G2) return null; S.gifts = S.gifts || []; if (S.gifts.includes(h)) return {used:1}; S.gifts.push(h); S.money = (S.money || 0) + G2.money; S.gems = (S.gems || 0) + G2.gems; save(); return G2; } catch(e) {} return null; }
+function adminNorm(c){ c = String(c).toUpperCase().replace(/[\s_.]/g, '').replace(/[–—]/g, '-'); c = c.replace(/^AMIG0/, 'AMIGO').replace(/^FL0RES/, 'FLORES'); if (!c.includes('-') && /^(AMIGO\d|FLORES|REGALO)/.test(c)) c = c.replace(/^(AMIGO\d|FLORES|REGALO)/, '$1-'); return c; }
 async function adminTry(code){ try { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(adminNorm(code))); const h = [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join(''); if (ADMIN_HS.includes(h)) { S.admin = 1; S.adminH = h; S.vipH = h; adminFill(); save(); return true; } } catch(e) {} return false; }
 function adminFill(){ if (!S || !S.admin) return; if (!S.adminH || !ADMIN_HS.includes(S.adminH)) { S.admin = 0; S.adminH = ''; S.money = 5000; S.gems = 0; return; } if (S.money < 9e8) S.money = 999999999; if ((S.gems || 0) < 9e8) S.gems = 999999999; }
 const TRACKS = [
@@ -1271,6 +1293,13 @@ const OUTFITS = [
   {id:'x_oni',name:'Samurái Oni',r:'u',lvl:999,price:0,gem:18,ex:1,shirt:'#8a1a24',skin:'#d9a070',hat:'ex',hatCol:'#1a1420',b:{hp:60,dmg:.2,spd:.12},desc:'Kabuto, máscara de demonio y katana · +60 vida, +20% daño, +12% velocidad'},
   {id:'x_lobo',name:'Lobo Astral',r:'u',lvl:999,price:0,gem:22,ex:1,shirt:'#241e50',skin:'#5a4ac8',hat:'ex',hatCol:'#6a5ad8',b:{hp:90,spd:.18,magnet:1,coin:.25},desc:'Guerrero lobo con capa estelar · +90 vida, +18% velocidad, +25% dinero'},
   {id:'x_dragon',name:'Rey Dragón',r:'u',lvl:999,price:0,gem:30,ex:1,shirt:'#1e5a3a',skin:'#2a8a4a',hat:'ex',hatCol:'#2a8a4a',b:{hp:150,dmg:.2,armor:.15,rate:.1},desc:'Caballero dragón con alas y cola · +150 vida, +20% daño, -15% daño recibido, +10% cadencia'},
+  {id:'e_fenix',name:'Fénix Infernal',r:'p',lvl:999,price:0,gem:10,shirt:'#e0801a',skin:'#f0b888',hat:'none',hatCol:'#ffc93d',b:{dmg:.15,hp:30},desc:'Armadura dorada y alas de fuego · +15% daño, +30 vida'},
+  {id:'e_sombra',name:'Ninja Sombrío',r:'p',lvl:999,price:0,gem:8,shirt:'#1e1630',skin:'#e8c09a',hat:'none',hatCol:'#1e1630',b:{spd:.18,dmg:.08},desc:'Capucha, capa y dagas de energía · +18% velocidad, +8% daño'},
+  {id:'e_hielo',name:'Guardián Helado',r:'p',lvl:999,price:0,gem:9,shirt:'#7aa0c8',skin:'#d8e8f4',hat:'none',hatCol:'#bfe8ff',b:{hp:60,armor:.12},desc:'Armadura de cristal de hielo · +60 vida, -12% daño recibido'},
+  {id:'e_pirata',name:'Pirata Espacial',r:'p',lvl:999,price:0,gem:8,shirt:'#8a1a1a',skin:'#c98d5c',hat:'none',hatCol:'#16141c',b:{coin:.3,magnet:.5},desc:'Tricornio, casaca y parche · +30% dinero, +50% imán'},
+  {id:'e_mago',name:'Mago Arcano',r:'p',lvl:999,price:0,gem:9,shirt:'#4a1a8a',skin:'#f3c8a0',hat:'none',hatCol:'#4a1a8a',b:{rate:.15,magnet:.6},desc:'Sombrero, túnica estrellada y báculo · +15% cadencia, +60% imán'},
+  {id:'e_demonio',name:'Demonio Carmesí',r:'p',lvl:999,price:0,gem:10,shirt:'#7a1018',skin:'#c8303a',hat:'none',hatCol:'#1a0a0a',b:{dmg:.18,spd:.08},desc:'Cuernos, alas de murciélago y cola · +18% daño, +8% velocidad'},
+  {id:'e_cyber',name:'Soldado Cibernético',r:'p',lvl:999,price:0,gem:9,shirt:'#1e2838',skin:'#c8b0a0',hat:'none',hatCol:'#22304a',b:{rate:.12,hp:35,armor:.08},desc:'Casco con visor y blindaje de neón · +12% cadencia, +35 vida, -8% daño'},
 ];
 const ZT = {
   walker:{r:14,hp:26,spd:58,dmg:12,coin:3,xp:1,col:'#7bc96f'},
@@ -2746,11 +2775,15 @@ function mapPreview(canvas, id){
 /* ====================== JEFES: 20 VARIANTES ====================== */
 const BOSSV = [
   {body:'brute', ab:['slam','charge','rocks'], n:'EL CARNICERO', c:'#6e52a8', sx:1, sy:1, spd:1, hp:1, v:{f0:42, d:2.2, drive:10, f:[[300,260],[700,600],[1600,1400]]}},
+  {body:'toxbrute', ab:['spit','charge','slam'], n:'BRUTO TÓXICO', c:'#6a8a5a', sx:1.15, sy:1.1, spd:.95, hp:1.3, v:{f0:36, d:2.6, drive:11, gurgle:.6, f:[[300,250],[700,580],[1500,1300]]}},
   {body:'ape', ab:['reach','dash','reach'], n:'EL ESTIRADO', c:'#3a8a5a', sx:1.1, sy:1.12, spd:1.7, hp:.85, v:{f0:28, d:.18, drive:12, rapid:6, f:[[220,200],[520,480],[1200,1100]]}},
   {body:'armored', ab:['charge','slam'], n:'MAMUT', c:'#8a6a4a', sx:1.3, sy:1.15, spd:.75, hp:1.4, v:{f0:34, d:2.8, drive:8, f:[[260,220],[600,520],[1400,1200]]}},
+  {body:'spider', ab:['leap','spit','summon'], n:'LA ARAÑA REINA', c:'#5a2a3a', sx:1.1, sy:1, spd:1.35, hp:1.15, v:{f0:150, d:.9, drive:8, rapid:4, f:[[900,1000],[2000,2200],[3200,3400]]}},
   {body:'skinny', ab:['leap','spit','dash'], n:'LA VIUDA', c:'#c04a8a', sx:.85, sy:1.25, spd:1.3, hp:.9, v:{f0:170, d:1.4, drive:9, rise:.5, f:[[900,1100],[2000,2400],[3200,3400]]}},
   {body:'brute', ab:['rocks','slam'], n:'TITÁN', c:'#8a3a3a', sx:1.1, sy:1.1, spd:1, hp:1.1, v:{f0:38, d:2.4, drive:12, f:[[300,240],[700,560],[1500,1300]]}},
+  {body:'furnace', ab:['rocks','meteor','charge'], n:'EL HORNO', c:'#8a6a6a', sx:1.2, sy:1.15, spd:.85, hp:1.45, v:{f0:30, d:2.8, drive:14, layer:1, metal:1, f:[[260,220],[620,520],[1400,1200]]}},
   {body:'fat', ab:['spit','slam'], n:'EL GORDO', c:'#a8a040', sx:1.55, sy:.95, spd:.8, hp:1.5, v:{f0:58, d:1.8, drive:5, gurgle:.95, f:[[420,300],[900,700],[2000,1800]]}},
+  {body:'clown', ab:['dash','leap','ring'], n:'EL PAYASO', c:'#e8d8d0', sx:1, sy:1.1, spd:1.5, hp:1.1, v:{f0:190, d:.3, drive:6, rapid:5, rise:.6, f:[[800,1000],[1800,2100],[3000,3200]]}},
   {body:'skinny', ab:['leap','ring'], n:'ESQUELETO', c:'#d8d0c0', sx:.78, sy:1.3, spd:1.45, hp:.8, v:{f0:110, d:1.2, drive:2, breath:1.6, f:[[1200,900],[2600,2200],[3600,3400]]}},
   {body:'fat', ab:['spit','summon'], n:'TÓXICO', c:'#4adc6a', sx:1.1, sy:1, spd:1.1, hp:1.1, v:{f0:70, d:1.6, drive:6, gurgle:.9, f:[[500,380],[1100,900],[2300,2000]]}},
   {body:'spiky', ab:['ring','dash'], n:'GLACIAL', c:'#8ad8ff', sx:1.15, sy:1.1, spd:.9, hp:1.25, v:{f0:52, d:2, drive:4, breath:1.3, f:[[600,500],[1500,1300],[3000,2800]]}},
@@ -2833,7 +2866,7 @@ function endLoadScene(){ if (!LSC) return; LSC.on = false; LSC.sc.traverse(o => 
 /* ---------- jefe musculoso ---------- */
 function buildBoss(mega, vi=0){
   const g = new THREE.Group(), U = {}, V = BOSSV[vi % BOSSV.length];
-  const skinM = new THREE.MeshToonMaterial({color: V.c, gradientMap:grad()}), darkM = mat(shade(V.c, -.35)), bone = '#e0d6b8', pants = '#2a2236', veinM = bmat(['#7dff5a','#ffd23f','#3de1ff','#ff3d5a'][vi % 4]);
+  const skinM = rimify(new THREE.MeshToonMaterial({color: V.c, gradientMap:grad(), map:zTex()}), .85, 0), darkM = mat(shade(V.c, -.35)), bone = '#e0d6b8', pants = '#2a2236', veinM = bmat(['#7dff5a','#ffd23f','#3de1ff','#ff3d5a'][vi % 4]);
   const A = (p, geo, m, t=.55) => addO(p, geo, m, t);
   for (const s of [-1,1]) { const leg = new THREE.Group(); leg.position.set(0,16,s*5.2); g.add(leg); A(leg, capsule(3.8,5,10).translate(0,-4.6,0), pants); A(leg, SPH(3,10,8).translate(1.4,-8.8,0), '#5a5a70', .4); A(leg, capsule(3.3,4.6,10).translate(0,-11.6,0), skinM); A(leg, BOX(9,3.6,7,2,-16,0), '#1e1a2a', .4); U[s < 0 ? 'legL' : 'legR'] = leg; }
   A(g, new THREE.TorusGeometry(7,1.6,8,20).rotateX(Math.PI/2).scale(.8,1,1).translate(0,16.5,0), '#3a2a1a'); addM(g, BOX(1.4,3.6,4.4,6,16.5,0), mat('#ffd23f', {emissive:'#b08000', emissiveIntensity:.4}));
@@ -2894,6 +2927,7 @@ function buildBoss(mega, vi=0){
     for (const s of [-1,1]) { addM(head, BOX(1, 2.2, 3.2, 6.6, 3.6, s*2.2), mat('#0c0c14', {emissive:'#3a2aff', emissiveIntensity:.25})); addM(head, BOX(1.2, 2.8, 4, 6.5, 3.6, s*2.2).scale(1, 1, 1), wht).scale.set(1, 1, 1); }
     addM(head, BOX(1.1, .8, 1.6, 6.8, 3.9, 0), wht); for (const s of [-1,1]) addM(head, SPH(.8, 6, 4).translate(.4, 1.4, s*5.9), ice);
   }
+  try { bossExtra2(BD, g, U, V, A, skinM, darkM, torso, head, legs, arms, fores); } catch(e) { console.error(e); }
   U.body = BD; U.skinM = skinM; g.userData = U; return g;
 }
 /* ---------- frame ---------- */
@@ -3034,6 +3068,7 @@ function render3D(dt){
     B.position.set(z.x, y, z.y);
     U.torso.rotation.z = lean + (U.leanBase||0); U.armL.rotation.z = aL; U.armR.rotation.z = aR; U.foreL.rotation.z = fl; U.foreR.rotation.z = fl; U.head.rotation.z = hd; U.legL.rotation.z = legS; U.legR.rotation.z = -legS;
     U.skinM.emissive.set(z.flash > 0 ? '#ffffff' : '#000000');
+    if (U.bossAnim) U.bossAnim(now, legS, z);
   }
   setCount(I.zLeg, li); setCount(I.zArm, ai); setCount(I.zHand, hi); setCount(I.zEye, ei); setCount(I.zTorso, zi); setCount(I.zHead, zi); setCount(I.zMouth, zi); setCount(I.zWound, zi); setCount(I.zGun, gi2); setCount(I.zHelm, gi2); setCount(I.zShield, shi); setCount(I.zSpike, ki); setCount(I.shadow, si);
   let k2 = 0; for (const s of g.splats) setI(I.splat, k2++, s.x, .4 + (k2%7)*.02, s.y, s.a, s.r*1.25, 1, s.r*.95, shade(s.col, -.35)); setCount(I.splat, k2);
@@ -3445,6 +3480,7 @@ function buildToon(o, w){
   toonArm(g, U, -1, P, o.id === 'superv' ? mat('#7a4a2a') : sleeve, bare && o.id !== 'superv');
   toonArm(g, U, 1, P, o.id === 'superv' ? mat('#7a4a2a') : sleeve, bare && o.id !== 'superv');
   skinGear(o.id, g, U, torso, head, P);
+  try { skinGearEpic(o.id, g, U, torso, head, P); } catch(e) { console.error(e); }
   const gun = buildGun(w.kind, RAR[w.r].col); gun.position.set(12.8, 19.6, 1.6); g.add(gun);
   const fl = new THREE.Group(); fl.position.set(gun.userData.tip + 3, 3.4, 0); gun.add(fl); fl.visible = false;
   addM(fl, new THREE.OctahedronGeometry(5).scale(1.6, 1, 1), bmat('#ffe066')); addM(fl, new THREE.OctahedronGeometry(3).scale(1.2, 1.6, 1.6).rotateX(.8), bmat('#ffffff'));
@@ -3713,6 +3749,236 @@ function zTex(){
   ZTEX = new THREE.CanvasTexture(cv); ZTEX.wrapS = ZTEX.wrapT = THREE.RepeatWrapping; ZTEX.anisotropy = 2; return ZTEX;
 }
 
+/* ====================== SKINS ÉPICAS EXCLUSIVAS ====================== */
+Object.assign(SKIN2, {
+  e_fenix:   {hair:'#ffb13d', hairS:'none', pants:'#5a2a10', boot:'#3a1a0a', sole:'#1a0a04', eye:'#ffb13d', mouth:'line', angry:1, shirtM:() => tmat('scales', '#a04010', '#e0801a', '#ffc93d'), glove:'#ffc93d', cuff:'#c8401a', buckle:'#ffd23f'},
+  e_sombra:  {hair:'#1a1426', hairS:'none', pants:'#16121e', boot:'#16121e', sole:'#0a0810', eye:'#c04dff', noMouth:1, noNose:1, angry:1, shirtM:() => tmat('gi', '#1e1630', '#3a2a5a'), glove:'#16121e', cuff:'#b04dff', belt:'#2a1a40'},
+  e_hielo:   {hair:'#e0f4ff', hairS:'none', pants:'#2a3a5a', boot:'#7aa0c8', sole:'#2a3a5a', eye:'#3de1ff', mouth:'line', angry:1, shirtM:() => mat('#5a7aa8', {metal:1}), glove:'#bfe8ff', cuff:'#3de1ff', buckle:'#bfe8ff'},
+  e_pirata:  {hair:'#2a1a12', hairS:'back', pants:'#2a2230', boot:'#1a1418', sole:'#0c0a0c', eye:'#4a3a1a', mouth:'smirk', stubble:1, shirtM:() => mat('#8a1a1a'), glove:'#3a2418', cuff:'#ffd23f', buckle:'#ffd23f', belt:'#3a2418'},
+  e_mago:    {hair:'#d8d8e8', hairS:'back', pants:'#2a0a5a', boot:'#2a1a3a', eye:'#c04dff', mouth:'smirk', shirtM:() => tmat('stars', '#4a1a8a', '#2a0a5a', '#ffd23f'), glove:'#2a0a5a', cuff:'#ffd23f', buckle:'#ffd23f'},
+  e_demonio: {hair:'#1a0a0a', hairS:'short', pants:'#2a0a0e', boot:'#1a0a0a', sole:'#0a0404', eye:'#ffd23f', mouth:'grin', angry:1, shirtM:() => tmat('scales', '#3a0808', '#7a1018', '#a01822'), glove:'#2a0a0e', cuff:'#ff3d3d', buckle:'#ff3d3d'},
+  e_cyber:   {hair:'#1a1a22', hairS:'none', pants:'#1a2230', boot:'#22304a', sole:'#0e1420', eye:'#ff3d3d', mouth:'line', angry:1, shirtM:() => tmat('panel', '#1e2838', '#2e3c52', '#3de1ff'), glove:'#22304a', cuff:'#3de1ff', buckle:'#3de1ff'},
+});
+function skinGearEpic(id, g, U, torso, head, P){
+  if (!/^e_/.test(id)) return;
+  const A = (p, geo, c, t = .35) => addO(p, geo, typeof c === 'string' ? mat(c) : c, t);
+  const L = (c, i = 1.4) => EMI(c, i);
+  const R0 = (w, h, d, r) => RB(w, h, d, r);
+  const hideFace = () => head.children.forEach((c, i) => { if (i > 0) c.visible = false; });
+  switch (id) {
+    case 'e_fenix': {
+      // peto dorado, hombreras de plumas, alas de fuego, casco con cresta de llamas
+      const gold = METAL('#ffc93d'), red = GLOSS('#c8401a');
+      A(torso, lathe([[6.4,3],[7.6,4],[8.4,8],[8.8,12],[7.6,14.8],[5.8,15.6]], 18).scale(.86, 1, 1.08), gold);
+      addM(torso, new THREE.OctahedronGeometry(1.9, 0).scale(.5, 1.25, 1).translate(7.8, 10.4, 0), L('#ff5a1a', 2.2));
+      A(torso, new THREE.TorusGeometry(2.3, .45, 6, 14).rotateY(Math.PI/2).translate(7.6, 10.4, 0), gold, .1);
+      for (const s of [-1,1]) for (let q=0;q<3;q++) A(torso, R0(6.4 - q, 1.5, 7 - q*.8, .5).rotateX(s*(.35 + q*.12)).translate(.4 - q*.5, 17.2 - q*1.7, s*(8.8 + q*.7)), q % 2 ? red : gold, .2);
+      const wing = new THREE.Group(); wing.position.set(-7.4, 15, 0); torso.add(wing); U.cape = wing;
+      for (const s of [-1,1]) for (let q=0;q<7;q++) { const len = 9 + q*2.4, f = new THREE.Mesh(new THREE.ConeGeometry(1.5 - q*.06, len, 5).translate(0, len/2, 0), L(q < 2 ? '#ffe066' : q < 4 ? '#ffa020' : q < 6 ? '#ff6a1a' : '#ff3a1a', 1.5)); f.rotation.set(s*(.35 + q*.2), 0, .35 + q*.05); wing.add(f); }
+      A(wing, RB(2, 4, 6, .8, 0, 0, 0), gold, .2);
+      A(head, SPHP(9.4, 20, 12, 0, 6.283, 0, Math.PI*.42).translate(-.2, 9.2, 0), gold);
+      A(head, R0(4.4, 1, 9.4, .4).rotateZ(-.18).translate(7.8, 13.4, 0), gold, .2);
+      for (const s of [-1,1]) A(head, R0(1.2, 5, 4, .4).translate(6.4, 9.4, s*8.2), gold, .2);
+      for (let q=0;q<6;q++) { const h = 4 + (q < 3 ? q : 5 - q)*1.6 + 1; addM(head, new THREE.ConeGeometry(1.5 - q*.08, h, 5).rotateZ(.55).translate(5 - q*2.6, 17.6 + h*.3, 0), L(q % 2 ? '#ff6a1a' : '#ffd23f', 1.6)); }
+      addM(head, new THREE.OctahedronGeometry(1, 0).translate(9.6, 14.2, 0), L('#ff3a1a', 2));
+      break; }
+    case 'e_sombra': {
+      // capucha, máscara, capa hecha jirones, fajín y dagas de energía morada
+      const hood = mat('#1e1630'), pur = L('#b04dff', 1.8), dk = mat('#140e20');
+      A(head, SPHP(9.7, 22, 14, -Math.PI + .75, Math.PI*2 - 1.5, 0, Math.PI*.64).translate(-.3, 8.8, 0), hood);
+      A(head, new THREE.ConeGeometry(4, 7, 10).rotateZ(1.2).translate(-9, 14, 0), hood, .25);
+      A(head, SPHP(8.95, 20, 12, 0, 6.283, Math.PI*.53, Math.PI*.47).translate(0, 8.2, 0), dk);
+      for (const s of [-1,1]) addM(head, ELL(1, .6, .55, 1.25, 8.3, 9.1, s*2.9), L('#d68aff', 2.4));
+      const cape = new THREE.Group(); cape.position.set(-6, 16.4, 0); torso.add(cape); U.cape = cape;
+      A(cape, RB(1, 22, 14, .45, 0, -11, 0), hood, .2);
+      for (let q=0;q<5;q++) addM(cape, new THREE.ConeGeometry(1.6, 4 + (q % 2)*2, 3).rotateZ(Math.PI).translate(0, -23.4 - (q % 2), -5.6 + q*2.8), hood);
+      addM(cape, BOX(.4, 22, .5, .6, -11, 6.8), pur); addM(cape, BOX(.4, 22, .5, .6, -11, -6.8), pur);
+      addM(torso, TUBE(6.7, 6.7, 1.6, 20).scale(.83, 1, 1.05).translate(0, 3.4, 0), pur);
+      for (const s of [-1,1]) { A(torso, R0(6, 2, 7, .7).rotateX(s*.35).translate(.2, 17, s*8.8), dk, .2); addM(torso, BOX(5, .4, .4).translate(.4, 17.8, s*9.6), pur); }
+      for (const s of [-1,1]) { const k = new THREE.Group(); k.position.set(-7.6, 9, s*2); k.rotation.set(s*.55, 0, 0); torso.add(k); A(k, RB(1.6, 5, 1.6, .5, 0, 0, 0), dk, .2); addM(k, new THREE.ConeGeometry(1.2, 12, 4).scale(1, 1, .3).translate(0, 8.6, 0), pur); }
+      for (const a2 of [U.armL, U.armR]) for (let q=0;q<2;q++) addM(a2, TUBE(2.45, 2.45, .45, 12).rotateZ(Math.PI/2).translate(9 + q*1.4, 0, 0), pur);
+      break; }
+    case 'e_hielo': {
+      // armadura azul con cristales de hielo brillantes, cuello de pelo, casco con corona de hielo y capa helada
+      const st = METAL('#7aa0c8'), ice = L('#7ad8ff', .9), fur = mat('#eef6ff');
+      A(torso, lathe([[6.4,2.6],[7.6,3.6],[8.6,8],[8.9,12],[7.6,14.8],[5.8,15.6]], 18).scale(.86, 1, 1.08), st);
+      addM(torso, new THREE.OctahedronGeometry(1.7, 0).scale(.5, 1.5, 1).translate(7.9, 10, 0), L('#3de1ff', 2));
+      A(torso, TUBE(7.6, 6.4, 3.4, 20).scale(.94, 1, 1.12).translate(0, 15.6, 0), fur, .2);
+      for (const s of [-1,1]) { A(torso, SPHP(4.8, 14, 10, 0, 6.283, 0, Math.PI/2).scale(1.2, .8, 1).translate(.4, 16.6, s*8.6), st, .25);
+        for (let q=0;q<5;q++) addM(torso, new THREE.OctahedronGeometry(1.1 + (q % 2)*.4, 0).scale(.7, 2.8, .7).rotateX(s*(.15 + q*.28)).rotateZ(.5 - q*.25).translate(.4 - q*.6, 20 + (q % 2), s*(8.8 + q*.4)), ice); }
+      const cape = new THREE.Group(); cape.position.set(-6, 16, 0); torso.add(cape); U.cape = cape;
+      A(cape, RB(1, 20, 14, .45, 0, -10, 0), mat('#9ad0f0'), .2); for (let q=0;q<4;q++) addM(cape, new THREE.OctahedronGeometry(1.2, 0).scale(.6, 2.2, .6).translate(.3, -21, -5 + q*3.4), ice);
+      A(head, SPHP(9.5, 20, 12, 0, 6.283, 0, Math.PI*.44).translate(-.2, 9.2, 0), st);
+      A(head, R0(1, 5.6, 2.4, .4).translate(9.2, 10.6, 0), st, .2);
+      for (let k=0;k<7;k++) { const a = Math.PI*.25 + k/6*Math.PI*1.5, h = k === 3 ? 9 : 5 + (k % 2)*2; addM(head, new THREE.OctahedronGeometry(1.2, 0).scale(.7, h/2.4, .7).translate(Math.cos(a + Math.PI)*-6.4 - .4, 17 + h*.3, Math.sin(a + Math.PI)*6.4), ice); }
+      for (const a2 of [U.armL, U.armR]) A(a2, TUBE(2.7, 2.9, 3.4, 12).rotateZ(Math.PI/2).translate(9.4, 0, 0), st, .2);
+      break; }
+    case 'e_pirata': {
+      // casaca roja con faldones, botones y charreteras de oro, bandolera, tricornio con calavera, parche y barba
+      const gold = METAL('#ffd23f'), coat = mat('#8a1a1a'), blk = mat('#16141c');
+      for (const s of [-1,1]) { A(torso, RB(4.6, 13, 4.4, 1.3, 3.2, 8.4, s*4.6), coat); for (let q=0;q<3;q++) addM(torso, SPH(.55, 8, 6).translate(7.2, 6 + q*2.8, s*2.4), gold); addM(torso, BOX(.4, 12, .5, 7, 8.6, s*2.2 + s*.8), gold); }
+      const tails = new THREE.Group(); tails.position.set(-5.4, 3, 0); torso.add(tails); U.cape = tails;
+      for (const s of [-1,1]) { A(tails, RB(1.2, 13, 6, .5, 0, -6, s*3.2).rotateX(s*.12), coat, .2); addM(tails, BOX(1.3, .6, 6.2, 0, -12.4, s*3.6), gold); }
+      for (const s of [-1,1]) { A(torso, R0(6.4, 1.6, 6, .6).translate(.4, 17.2, s*8.6), gold, .2); for (let q=0;q<5;q++) addM(torso, TUBE(.3, .3, 2.6, 5).translate(-2 + q*1.1, 15.4, s*11.4), gold); }
+      A(torso, R0(16, 1.6, 1.6, .5).rotateZ(.6).translate(.6, 9, 0).scale(1, 1, 1), '#3a2418', .2);
+      A(g, TUBE(6.3, 6.3, 2, 20).scale(.83, 1, 1.05).translate(0, 13.6, 0), '#3a2418', .2); addM(g, RB(1, 2.6, 3.4, .4, 5.4, 13.6, 0), gold);
+      A(g, RB(3, 3, 6, 1, 1, 11, 6.8), '#2a1a12', .2); addM(g, TUBE(.7, .9, 6, 8).rotateZ(Math.PI/2).translate(3.6, 11.4, 6.8), METAL('#8a8aa6'));
+      A(head, CYL(7.6, 8.8, 5.4, 18, 0, 16.4, 0), blk);
+      for (let k=0;k<3;k++) { const a = k/3*6.283; A(head, R0(12, 4.6, 1.2, .5).rotateX(-.45).rotateY(-a + Math.PI/2).translate(Math.cos(a)*7.4, 15.6, Math.sin(a)*7.4), blk, .25);
+        addM(head, BOX(12.2, .5, 1.3).rotateX(-.45).rotateY(-a + Math.PI/2).translate(Math.cos(a)*7.4 - Math.cos(a)*-.9, 17.6, Math.sin(a)*7.4 + Math.sin(a)*.9), gold); }
+      addM(head, SPH(1.4, 10, 8).scale(.5, 1, 1).translate(9, 16.6, 0), mat('#f4f0e8')); for (const s of [-1,1]) addM(head, BOX(.5, .4, 3).rotateX(s*.7).translate(9.2, 15, 0), mat('#f4f0e8'));
+      addM(head, ELL(1.6, .4, 1, 1.1, 8.5, 9, 2.9), blk); addM(head, TUBE(8.55, 8.55, .45, 24).rotateX(.45).translate(-.2, 9.6, 0), blk);
+      A(head, ELL(4, .8, .95, 1.25, 6.4, 3.4, 0), '#2a1a12', .2);
+      break; }
+    case 'e_mago': {
+      // sombrero puntiagudo con estrella, túnica larga estrellada, cuello alto, runa brillante y báculo con orbe
+      const robe = tmat('stars', '#4a1a8a', '#2a0a5a', '#ffd23f', {side:THREE.DoubleSide}), gold = METAL('#ffd23f'), pur = mat('#4a1a8a');
+      A(g, lathe([[6.8,13.2],[8.2,9],[9.6,4.4],[10.4,1.6],[10.6,1.2]], 22).scale(.86, 1, 1.06), robe, .3);
+      addM(g, TUBE(9.3, 9.3, .8, 22).scale(.86, 1, 1.06).translate(0, 1.6, 0), gold);
+      A(torso, TUBE(6.6, 7.8, 4, 20).scale(.9, 1, 1.1).translate(-1, 17, 0), pur, .2); addM(torso, TUBE(7.85, 7.85, .5, 20).scale(.9, 1, 1.1).translate(-1, 19, 0), gold);
+      addM(torso, new THREE.TorusGeometry(2.4, .3, 5, 18).rotateY(Math.PI/2).translate(7.6, 10, 0), L('#e070ff', 2)); addM(torso, new THREE.OctahedronGeometry(1.2, 0).translate(7.8, 10, 0), L('#ffffff', 1.6));
+      A(head, CYL(15, 15, .8, 28, 0, 14, 0), pur, .3);
+      A(head, new THREE.ConeGeometry(7.4, 15, 20).translate(0, 7.5, 0).rotateZ(.22).translate(.6, 14.4, 0), pur, .3);
+      addM(head, new THREE.ConeGeometry(2.4, 6, 10).rotateZ(1.3).translate(-6.4, 28, 0), pur);
+      addM(head, TUBE(7.6, 7.8, 1.6, 20).translate(.4, 15.6, 0), gold);
+      addM(head, new THREE.OctahedronGeometry(1.6, 0).scale(.4, 1, 1).translate(8, 15.6, 0), L('#ffd23f', 1.8));
+      for (let q=0;q<5;q++) addM(head, new THREE.OctahedronGeometry(.6, 0).translate(Math.cos(q*1.3)*5.6 + 1, 19 + q*1.6, Math.sin(q*1.3)*5.6*.8), L('#ffe066', 1.6));
+      const st = new THREE.Group(); st.position.set(-7.6, 8, -2); st.rotation.set(-.35, 0, .1); torso.add(st);
+      A(st, TUBE(.8, .8, 34, 8).translate(0, 4, 0), '#5a3418', .2);
+      for (let q=0;q<4;q++) A(st, new THREE.ConeGeometry(.6, 4, 5).rotateX((q - 1.5)*.5).rotateZ((q % 2 ? 1 : -1)*.4).translate((q % 2 ? -1 : 1)*1.2, 22, (q - 1.5)*.8), gold, .1);
+      addM(st, SPH(2.3, 14, 10).translate(0, 23.4, 0), L('#c04dff', 2)); addM(st, SPH(3.4, 14, 10).translate(0, 23.4, 0), new THREE.MeshBasicMaterial({color:'#e070ff', transparent:true, opacity:.25, depthWrite:false}));
+      break; }
+    case 'e_demonio': {
+      // cuernos curvos, alas de murciélago, cola con punta, peto con pinchos y ojos de fuego
+      const hornM = mat('#2a1a14', {gloss:1}), wingM = mat('#8a1018', {side:THREE.DoubleSide}), bone = mat('#3a0a0e'), dk = METAL('#3a1418');
+      for (const s of [-1,1]) { let x = 1, y = 15, z = s*5, a = 0; for (let q=0;q<4;q++) { const r1 = 1.7 - q*.35, len = 3.6; A(head, new THREE.ConeGeometry(Math.max(.3, r1), len, 8).rotateZ(.9 - q*.55).rotateX(s*(-.5 + q*.15)).translate(x, y, z), hornM, .15); x -= 1.6 - q*.2; y += 2.2 - q*.9; z += s*1.4; } }
+      for (const s of [-1,1]) addM(head, SPH(.95, 8, 6).translate(8.7, 9, s*2.9), L('#ffd23f', 2.2));
+      const wing = new THREE.Group(); wing.position.set(-7, 16, 0); torso.add(wing); U.cape = wing;
+      for (const s of [-1,1]) { const sh = new THREE.Shape(), pts = [[0,0],[4,6],[10,13],[17,11],[15,6],[13,7],[11,1],[8,3.4],[6,-2],[0,-2]];
+        sh.moveTo(pts[0][0], pts[0][1]); for (const [u, v] of pts.slice(1)) sh.lineTo(u, v);
+        const geo = new THREE.ShapeGeometry(sh); geo.scale(s, 1, 1); geo.rotateY(-Math.PI/2); geo.rotateZ(.25); const m = new THREE.Mesh(geo, wingM); wing.add(m);
+        for (const [u, v] of [[10,13],[15,6],[11,1]]) { const L2 = Math.hypot(u, v), b = new THREE.Mesh(new THREE.CylinderGeometry(.35, .5, L2, 5).translate(0, L2/2, 0), bone); b.rotation.set(s*Math.atan2(u, v), 0, .25); wing.add(b); } }
+      A(torso, lathe([[6.4,6],[7.6,7],[8.6,10],[8.8,12.4],[7.6,14.8],[5.8,15.6]], 18).scale(.86, 1, 1.08), dk);
+      for (const s of [-1,1]) { A(torso, SPHP(4.6, 14, 10, 0, 6.283, 0, Math.PI/2).scale(1.1, .8, 1).translate(.4, 16.6, s*8.6), dk, .25); for (let q=0;q<3;q++) A(torso, new THREE.ConeGeometry(.8, 4, 5).rotateX(s*(.2 + q*.3)).translate(-1 + q*1.4, 20.4, s*(8.6 + q*.5)), hornM, .1); }
+      addM(torso, new THREE.OctahedronGeometry(1.5, 0).scale(.5, 1.2, 1).translate(7.9, 11, 0), L('#ff3d3d', 2));
+      const tail = new THREE.Group(); tail.position.set(-5, 1, 0); g.add(tail); g.userData.tail = tail;
+      let tx = 0, ty = 0; for (let q=0;q<6;q++) { A(tail, SPH(1.2 - q*.12, 8, 6).translate(tx, ty, 0), '#c8303a', .15); tx -= 1.8; ty += q < 3 ? -1.2 : .8; }
+      A(tail, new THREE.ConeGeometry(1.6, 3.4, 4).scale(1, 1, .4).rotateZ(1.6).translate(tx - .6, ty, 0), '#2a0a0e', .1);
+      U.tail = tail;
+      break; }
+    case 'e_cyber': {
+      // casco cerrado con visor rojo, blindaje con líneas de neón, hombreras, mochila con antena
+      const pl = METAL('#2a3a56'), pl2 = METAL('#4a5a78'), cy = L('#3de1ff', 1.6), rd = L('#ff3d3d', 2.2);
+      hideFace();
+      A(head, SPH(9.1, 24, 18).scale(1.02, 1, 1).translate(-.2, 8.6, 0), pl, .5);
+      A(head, R0(2.4, 3.8, 11.6, 1.1).translate(7.6, 9.2, 0), mat('#0a0a12', {gloss:1}), .2);
+      addM(head, R0(.6, 1.2, 10, .4).translate(8.9, 9.4, 0), rd);
+      A(head, R0(3, 3, 10, 1).translate(6.6, 3.6, 0), pl2, .2); for (let q=0;q<3;q++) addM(head, BOX(.4, .4, 6, 8.2, 2.6 + q*1.1, 0), mat('#111'));
+      for (const s of [-1,1]) { A(head, CYL(2.6, 2.6, 1.4, 14, 0, 8.8, s*9.2, Math.PI/2), pl2, .2); addM(head, CYL(1.4, 1.4, .3, 12, 0, 8.8, s*10, Math.PI/2), cy); }
+      A(head, R0(10, 2, 1.4, .6).translate(-1, 17.6, 0), pl2, .2); addM(head, BOX(8, .4, 1.5, -1, 18.4, 0), cy);
+      A(torso, lathe([[6.4,2.6],[7.6,3.6],[8.6,8],[8.9,12],[7.6,14.8],[5.8,15.6]], 18).scale(.86, 1, 1.08), pl);
+      for (const s of [-1,1]) { addM(torso, BOX(.4, 8, .5).rotateX(s*.25).translate(7.6, 9.6, s*2.6), cy); A(torso, R0(7, 2.6, 7.4, .9).rotateX(s*.3).translate(.4, 17.4, s*8.8), pl2, .2); addM(torso, BOX(6, .4, .4).rotateX(s*.3).translate(.6, 18.4, s*9.8), cy); }
+      addM(torso, CYL(1.6, 1.6, .5, 12, 7.8, 12.6, 0, Math.PI/2).rotateZ(Math.PI/2), cy);
+      A(torso, RB(5, 11, 9.4, 1.4, -7.6, 9.4, 0), pl2); addM(torso, SPH(1.8, 12, 8).scale(.5, 1, 1).translate(-10.2, 10, 0), cy); for (let q=0;q<3;q++) addM(torso, BOX(.4, .5, 6, -10.2, 6 + q*1.2, 0), cy);
+      addM(torso, CYL(.25, .25, 10, 4, -8.4, 20, -3), mat('#111')); addM(torso, SPH(.7, 8, 6).translate(-8.4, 25.2, -3), rd);
+      for (const a2 of [U.armL, U.armR]) { A(a2, RB(5, 3.6, 3.6, 1, 9.6, 0, 0), pl2, .2); addM(a2, BOX(4, .4, .4, 9.6, 1.9, 0), cy); }
+      break; }
+  }
+}
+
+/* ====================== JEFES NUEVOS: BRUTO TÓXICO, ARAÑA REINA, EL HORNO, EL PAYASO ====================== */
+function bossExtra2(BD, g, U, V, A, skinM, darkM, torso, head, legs, arms, fores){
+  const iron = METAL('#3e424c'), iron2 = METAL('#7a808c'), boneM = mat('#e0d6b8');
+  const spikes = (p, n, x, y, z, r, len, m, rz = 0, rx = 0) => { for (let q=0;q<n;q++) { const a = q/n*6.283; A(p, new THREE.ConeGeometry(r, len, 6).rotateZ(rz).rotateX(rx + a*.0).translate(x, y + Math.sin(a)*2.4, z + Math.cos(a)*2.4), m, .2); } };
+  if (BD === 'toxbrute') {
+    const tox = bmat('#7dff3a'), glass = mat('#c8ffd0', {transparent:true, opacity:.35, depthWrite:false, gloss:1});
+    U.leanBase = -.28; torso.scale.set(1.12, 1, 1.12);
+    for (const s of [-1,1]) {
+      A(torso, SPHP(7, 16, 10, 0, 6.283, 0, Math.PI*.56).scale(1, .9, 1).translate(1, 19.4, s*12.2), iron, .45);
+      for (let q=0;q<4;q++) A(torso, new THREE.ConeGeometry(1.7, 8, 6).rotateX(s*(.25 + q*.32)).rotateZ(-.3 + q*.25).translate(-3 + q*2.4, 25.2, s*(12.6 + q*.6)), iron2, .2);
+    }
+    A(torso, RB(5, 18, 20, 2, -9.6, 12, 0), iron, .45);
+    for (let q=0;q<5;q++) A(torso, new THREE.ConeGeometry(1.6, 7, 6).rotateZ(Math.PI/2).translate(-14, 5 + q*3.6, (q % 2 ? 1 : -1)*3), iron2, .2);
+    for (const s of [-1,1]) { A(torso, TUBE(3, 3, 11, 14).translate(-13.6, 15, s*6), glass, .3); addM(torso, TUBE(2.3, 2.3, 9, 12).translate(-13.6, 14.6, s*6), tox); A(torso, TUBE(3.3, 3.3, 1.4, 14).translate(-13.6, 20.8, s*6), iron2, .15); A(torso, TUBE(3.3, 3.3, 1.4, 14).translate(-13.6, 9.2, s*6), iron2, .15); }
+    A(torso, new THREE.TorusGeometry(6, 1.6, 8, 18).rotateX(Math.PI/2).translate(2, 23.4, 0), iron, .2);
+    for (let q=0;q<8;q++) { const a = q/8*6.283; A(torso, new THREE.ConeGeometry(.9, 4, 5).translate(2 + Math.cos(a)*6, 25.4, Math.sin(a)*6), iron2, .1); }
+    const rr = mulberry32(77); for (let q=0;q<22;q++) { const pr = [torso, arms[0], arms[1], fores[0], fores[1]][q % 5], r = .8 + rr()*1.2; addM(pr, SPH(r, 8, 6).translate(pr === torso ? 4 + rr()*6 : 2 + rr()*2, pr === torso ? 4 + rr()*16 : -2 - rr()*12, (rr() - .5)*(pr === torso ? 18 : 5)), tox); }
+    for (const f of fores) { A(f, TUBE(5, 5.4, 6, 14).translate(0, -8, 0), iron, .3); for (let q=0;q<5;q++) { const a = q/5*6.283; A(f, new THREE.ConeGeometry(1, 4.4, 5).rotateZ(Math.PI/2).rotateY(a).translate(Math.cos(a)*5.6, -8, -Math.sin(a)*5.6), iron2, .1); } }
+    head.traverse(o => { if (o.isMesh && o.geometry) { o.geometry.computeBoundingBox(); if (o.geometry.boundingBox.max.y > 7.2) o.visible = false; } });
+    A(head, SPHP(6.3, 14, 10, 0, 6.283, 0, Math.PI*.45).translate(-.6, 3.4, 0), iron, .3); for (let q=0;q<5;q++) A(head, new THREE.ConeGeometry(.9, 5, 5).rotateZ(.3).translate(-3 + q*1.4, 9.6, -3 + q*1.5), iron2, .1);
+    for (const s of [-1,1]) addM(head, SPH(1.4, 8, 6).translate(5.5, 3.4, s*2.2), bmat('#c8ff3a'));
+    for (let q=0;q<4;q++) addM(head, new THREE.ConeGeometry(.5, 2.6 + q*.4, 5).rotateZ(Math.PI).translate(6.4, -3.4 - q*.3, -2 + q*1.3), tox);
+  }
+  else if (BD === 'spider') {
+    torso.visible = false; legs.forEach(l => l.visible = false); g.children.forEach(o => { if (o.isMesh) o.visible = false; });
+    const body = new THREE.Group(); g.add(body); U.spBody = body;
+    const leg = mat('#241820'), joint = bmat('#d8201a'), red = bmat('#ff2a1a');
+    A(body, SPH(9, 18, 12).scale(1.25, .78, 1).translate(5, 15, 0), skinM, .6);
+    A(body, SPH(14, 20, 16).scale(1.3, 1, 1.1).translate(-17, 20, 0), skinM, .7);
+    for (let q=0;q<3;q++) addM(body, new THREE.OctahedronGeometry(2.2 - q*.4, 0).scale(1.4, .4, 1).translate(-11 - q*6, 33.2 - q*1.2, 0), red);
+    const rr = mulberry32(11); for (let q=0;q<26;q++) { const a = rr()*6.283, b = rr()*1.3; A(body, new THREE.ConeGeometry(.7, 4 + rr()*3, 5).rotateZ(-Math.cos(b)*1.2).rotateX(Math.sin(a)*.8).translate(-17 + Math.cos(a)*14*Math.sin(b + .3), 20 + Math.cos(b)*13, Math.sin(a)*14*Math.sin(b + .3)), leg, .1); }
+    A(body, SPH(6.4, 16, 12).scale(1.1, .9, 1).translate(16.4, 15, 0), darkM, .45);
+    for (const [y, z, r] of [[17.6,1.8,1.3],[17.6,-1.8,1.3],[19.4,3.4,.9],[19.4,-3.4,.9],[15.6,3.8,.8],[15.6,-3.8,.8],[20.2,1,.7],[20.2,-1,.7]]) addM(body, SPH(r, 8, 6).translate(21.6 - Math.abs(z)*.3, y, z), red);
+    for (const s of [-1,1]) { A(body, new THREE.ConeGeometry(1.4, 9, 6).rotateZ(Math.PI*.82).rotateX(s*.25).translate(22.4, 9, s*2.6), boneM, .2); addM(body, new THREE.ConeGeometry(.6, 2.4, 5).rotateZ(Math.PI*.82).translate(23.6, 4.4, s*3.6), joint); }
+    U.sLegs = [];
+    for (const s of [-1,1]) for (let i=0;i<4;i++) {
+      const pv = new THREE.Group(); pv.position.set(9 - i*3.6, 15, s*5.4); body.add(pv); const phi = s*(.55 + i*.55); pv.rotation.y = -phi; pv.userData.base = -phi;
+      const a1 = .75, l1 = 16, kx = Math.cos(a1)*l1, ky = Math.sin(a1)*l1, fx = 23 + (i === 0 || i === 3 ? 3 : 0), fy = -15, l2 = Math.hypot(fx - kx, fy - ky), a2 = Math.atan2(fy - ky, fx - kx);
+      A(pv, capsule(1.9, l1, 8).rotateZ(-Math.PI/2 + a1).translate(kx/2, ky/2, 0), leg, .3);
+      addM(pv, SPH(2.3, 10, 8).translate(kx, ky, 0), joint);
+      A(pv, new THREE.ConeGeometry(1.7, l2, 7).rotateZ(-Math.PI/2 + a2 + Math.PI).translate((kx + fx)/2, (ky + fy)/2, 0), leg, .3);
+      for (let q=0;q<2;q++) A(pv, new THREE.ConeGeometry(.5, 3, 4).translate(kx*(.4 + q*.3), ky*(.4 + q*.3) + 2, 0), boneM, .1);
+      U.sLegs.push({g:pv, i, s});
+    }
+    U.bossAnim = (now, legS) => { const mv = Math.abs(legS) > .01 ? 1 : .25; for (const L of U.sLegs) { const ph = now*9 + L.i*1.6 + (L.s > 0 ? 0 : Math.PI); L.g.rotation.y = L.g.userData.base + Math.sin(ph)*.22*mv; L.g.rotation.z = Math.max(0, Math.cos(ph))*.18*mv; } body.position.y = Math.sin(now*9)*.6*mv; };
+  }
+  else if (BD === 'furnace') {
+    const fire = bmat('#ff6a10'), fireY = bmat('#ffd23f'), rust = mat('#7a4a2a', {metal:1});
+    A(torso, RB(7, 13, 15, 2, 8.6, 12, 0), iron, .45);
+    addM(torso, RB(1, 8, 10, .6, 12.1, 12, 0), fire); addM(torso, SPH(4, 14, 10).scale(.6, 1, 1.2).translate(10.8, 12, 0), fireY);
+    for (let q=0;q<5;q++) A(torso, BOX(1, 8.6, .9, 12.6, 12, -4 + q*2), iron2, .1);
+    for (let q=0;q<10;q++) addM(torso, SPH(.55, 6, 4).translate(12.2, 5.6 + (q % 5)*3.2, q < 5 ? -7 : 7), iron2);
+    for (const s of [-1,1]) { A(torso, SPHP(7, 16, 10, 0, 6.283, 0, Math.PI*.56).scale(1, .9, 1).translate(1, 19.4, s*12.2), iron, .45); for (let q=0;q<6;q++) addM(torso, SPH(.6, 6, 4).translate(1 + Math.cos(q*1.05)*5.4, 22.6, s*12.2 + Math.sin(q*1.05)*5.4), iron2); }
+    for (const s of [-1,1]) { A(torso, TUBE(2.4, 2.8, 14, 12).translate(-9.4, 26, s*5), rust, .3); A(torso, TUBE(3, 3, 1.4, 12).translate(-9.4, 33, s*5), iron2, .15); addM(torso, SPH(2, 8, 6).translate(-9.4, 34, s*5), fire); }
+    head.traverse(o => { if (o.isMesh && o.geometry) { o.geometry.computeBoundingBox(); if (o.geometry.boundingBox.max.y > 7.2) o.visible = false; } });
+    for (const y of [-.8, 3, 6.6]) A(head, TUBE(6.8, 6.8, 1.1, 16).translate(0, y, 0), iron, .2);
+    for (let q=0;q<8;q++) { const a = -1.2 + q/7*2.4; A(head, BOX(.9, 9, .9).translate(Math.cos(a)*6.8, 2.8, Math.sin(a)*6.8), iron2, .1); }
+    A(head, SPHP(6.9, 16, 10, 0, 6.283, 0, Math.PI/2).translate(0, 7, 0), iron, .3);
+    for (const s of [-1,1]) addM(head, SPH(1.4, 8, 6).translate(5.5, 3.4, s*2.2), fireY);
+    const cf = fores[1]; cf.children.forEach(c => c.visible = false);
+    A(cf, TUBE(5.6, 6.4, 18, 16).translate(0, -10, 0), iron, .45); A(cf, TUBE(7, 7, 2.4, 16).translate(0, -18.4, 0), iron2, .2);
+    for (const y of [-4, -10]) A(cf, TUBE(6.6, 6.6, 1.4, 16).translate(0, y, 0), rust, .15);
+    addM(cf, CYL(4.4, 4.4, .6, 16, 0, -19.8, 0), fire); addM(cf, CYL(2.6, 2.6, .7, 14, 0, -19.9, 0), fireY);
+    A(fores[0], TUBE(5, 5.6, 7, 14).translate(0, -8, 0), iron, .3); A(fores[0], SPH(6, 12, 10).translate(.8, -12.4, 0), iron2, .4);
+    A(torso, new THREE.TorusGeometry(10, .9, 6, 20, Math.PI).rotateX(Math.PI/2).rotateY(1.2).translate(-4, 9, 4), rust, .15);
+  }
+  else if (BD === 'clown') {
+    torso.scale.set(.88, 1.05, .9);
+    const wht = mat('#f2ede4'), red = GLOSS('#d8202a'), blu = mat('#2a3ab0');
+    const prof = [[0,6],[3,7],[8,9],[14,12.4],[18,13.4],[21.4,11.4]], rAt = y => { for (let i=1;i<prof.length;i++) if (y <= prof[i][0]) { const [y0, r0] = prof[i-1], [y1, r1] = prof[i]; return r0 + (r1 - r0)*(y - y0)/(y1 - y0); } return 11; };
+    A(torso, lathe([[0,0],[6.2,0],[7.2,3],[9.2,8],[12.6,14],[13.6,18],[11.6,21.4],[6.2,23.4],[0,23.8]], 16).scale(.8, 1, 1.1), wht, .6);
+    for (let q=0;q<5;q++) { const y = 2 + q*4; addM(torso, TUBE(rAt(y + 1)*1.03, rAt(y)*1.03, 2, 16).scale(.8, 1, 1.1).translate(0, y + 1, 0), red); }
+    for (let q=0;q<3;q++) addM(torso, SPH(1.4, 8, 6).translate(rAt(6 + q*5)*.82, 6 + q*5, 0), blu);
+    for (let q=0;q<14;q++) { const a = q/14*6.283; A(torso, SPH(3, 8, 6).scale(1, .55, 1).translate(Math.cos(a)*8.4 + 1, 23.4, Math.sin(a)*9.4), q % 2 ? wht : red, .15); }
+    for (const l of legs) { A(l, capsule(4.6, 5.6, 10).translate(0, -4.8, 0), blu, .4); A(l, SPH(4, 12, 8).scale(2, .9, 1.1).translate(4, -15.4, 0), red, .4); }
+    for (const a2 of arms) A(a2, capsule(4, 5, 10).translate(0, -5, 0), wht, .35);
+    for (const f of fores) { A(f, SPH(6, 12, 10).translate(.8, -12, 0), wht, .45); A(f, TUBE(5, 5, 2, 14).translate(0, -7.6, 0), red, .2); }
+    head.traverse(o => { if (o.isMesh) o.visible = false; });
+    A(head, SPH(6.2, 18, 14).scale(1.05, 1.08, 1).translate(.4, 3, 0), wht, .5);
+    addM(head, SPH(1.9, 12, 8).translate(6.8, 3, 0), red);
+    for (const s of [-1,1]) { addM(head, new THREE.OctahedronGeometry(1.8, 0).scale(.3, 1.3, .8).translate(5.6, 5.2, s*2.6), blu); addM(head, SPH(.9, 8, 6).translate(6.1, 5, s*2.4), bmat('#ff2a2a')); }
+    A(head, RB(1.6, 2.6, 8.4, .8).rotateY(0).translate(5.7, -.4, 0), red, .2); addM(head, RB(1, 1.4, 7, .5, 6.3, -.4, 0), mat('#1a0a0e'));
+    for (let q=0;q<7;q++) { addM(head, new THREE.ConeGeometry(.5, 1.4, 4).rotateZ(Math.PI).translate(6.7, .3, -3 + q), mat('#fff8e0')); addM(head, new THREE.ConeGeometry(.45, 1.2, 4).translate(6.7, -1.1, -2.6 + q*.9), mat('#fff8e0')); }
+    const hairM = mat('#e0302a'); for (const s of [-1,1]) for (let q=0;q<7;q++) A(head, SPH(2.4 + (q % 3)*.5, 10, 8).translate(-1.6 - (q % 3)*1.4, 3 + q*1.2, s*(6 + (q % 2)*1.4)), hairM, .2);
+    for (let q=0;q<5;q++) A(head, new THREE.ConeGeometry(1.4, 4.6, 6).rotateZ(.6 + q*.2).rotateX((q - 2)*.35).translate(-2 + q*.6, 9.4, (q - 2)*1.6), hairM, .15);
+    const mf = fores[1];
+    A(mf, CYL(1, 1, 12, 8, 0, -16, 3, 0), '#5a3418', .2);
+    for (let q=0;q<4;q++) addM(mf, new THREE.TorusGeometry(1, .35, 4, 8).rotateY(q % 2 ? Math.PI/2 : 0).translate(0, -22.6 - q*1.6, 3), iron2);
+    A(mf, SPH(5.4, 14, 10).translate(0, -32, 3), iron, .4);
+    const ic = new THREE.IcosahedronGeometry(1, 0), vp = ic.attributes.position; for (let q=0;q<vp.count;q+=3) { const v = new THREE.Vector3(vp.getX(q), vp.getY(q), vp.getZ(q)).normalize(); const c = new THREE.ConeGeometry(1.1, 4.4, 5).translate(0, 6.6, 0).rotateX(Math.PI/2); c.lookAt(v); c.translate(0, -32, 3); A(mf, c, iron2, .1); }
+  }
+}
+
 /* ====================== LOOP ====================== */
 let last = performance.now();
 // calidad automática: si el móvil va a menos de ~38 FPS en partida, baja los gráficos un nivel (salvo que el jugador los haya elegido a mano)
@@ -3787,7 +4053,7 @@ $('#bQuit').onclick = () => { paused = false; if (G && G.mode === 'coop') { coLe
 let duel = null;
 function startMode(mode, opt){ Snd.init(); if (mode === 'duel') newRun('duel', opt || {seed:duel.seed, target:duel.score, from:duel.nick}); else newRun(mode === 'daily' ? 'daily' : 'inf', opt || {}); Snd.play('wave'); }
 /* ---------- actualización automática: si hay versión nueva, se recarga sola (solo en el menú, nunca en mitad de una partida) ---------- */
-const BUILD = '20261203164301'; let NEWV = '';
+const BUILD = '20261203165811'; let NEWV = '';
 function goUpdate(v){ try { if (sessionStorage.getItem('zb_upd') === v) return false; sessionStorage.setItem('zb_upd', v); } catch(e) {} try { save(); } catch(e) {} location.replace(location.pathname + '?v=' + v + location.hash); return true; }
 function checkUpdate(){ if (!/^https?:$/.test(location.protocol) || BUILD.startsWith('__')) return;
   fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.v || j.v === BUILD) return; NEWV = j.v;
@@ -3916,7 +4182,7 @@ setInterval(() => { const end = new Date(); end.setUTCHours(24,0,0,0); const ms 
 /* ====================== MODALS ====================== */
 let onClose = null;
 let modalAt = 0;
-function showModal(html, close){ $('#mbox').innerHTML = html; if ($('#modal').classList.contains('hidden')) modalAt = performance.now(); $('#modal').classList.remove('hidden'); onClose = close || null; }
+function showModal(html, close){ $('#mbox').classList.remove('wide'); $('#mbox').innerHTML = html; if ($('#modal').classList.contains('hidden')) modalAt = performance.now(); $('#modal').classList.remove('hidden'); onClose = close || null; }
 function hideModal(silent){ if ($('#modal').classList.contains('hidden')) return; $('#modal').classList.add('hidden'); const f = onClose; onClose = null; if (f && !silent) f(); }
 $('#modal').addEventListener('click', e => { if ($('#modal').dataset.lock && !e.target.closest('button')) return; if (e.target.id === 'modal' && performance.now() - modalAt < 400) return; if (e.target.id === 'modal' || e.target.closest('[data-close]')) { Snd.play('ui'); hideModal(); } });
 $('#bChange').onclick = () => { Snd.init(); Snd.play('ui'); openArmory(); };
@@ -4051,6 +4317,49 @@ function getGemsHTML(){
     <div class="getg">${packs.map((k, i) => `<button class="pack" data-pack="${k.id}" ${pay ? '' : 'disabled'}>${i === 2 ? '<span class="tag">POPULAR</span>' : i === 3 ? '<span class="tag">MEJOR PRECIO</span>' : ''}<b>${k.gems} 💎</b><small>${['Pack pequeño','Pack mediano','Pack grande','Cofre de gemas'][i] || ''}</small><em>${fmtMoney(k.cents)}</em></button>`).join('')}</div>
     <p class="paynote">${pay ? 'Pago seguro con tarjeta, Apple Pay o Google Pay (Stripe). Las gemas se añaden al volver al juego.' : 'La compra de gemas funciona en la versión online del juego (tu web con la tienda activada). Aquí puedes ganarlas gratis: jefes +2 (hasta 15 jefes al día) y logros +2.'}${MONEY.ads ? '' : ''}</p>`;
 }
+/* ---------- SKINS EXCLUSIVAS: escaparate con fondos brillantes por skin ---------- */
+const SXBG = {
+  x_mutante:['#b04dff','#2a0a4a','swirl'], x_dragon:['#9aff3a','#0e2a10','flame'], x_lobo:['#5aa8ff','#0a1440','moon'], x_oni:['#ff3a3a','#3a0808','torii'], x_meca:['#3de1ff','#0a1a3a','hex'],
+  e_fenix:['#ff9a1a','#3a1204','flame'], e_sombra:['#b04dff','#1a0a2a','swirl'], e_hielo:['#7ad8ff','#0a1a34','ice'], e_pirata:['#ff5a3a','#2a0a14','stars'], e_mago:['#d070ff','#1e0a3a','stars'], e_demonio:['#ff2a2a','#2a0406','flame'], e_cyber:['#3da8ff','#08142a','hex'],
+};
+const SX_U = ['x_mutante','x_dragon','x_lobo','x_oni','x_meca'];
+function sxBack(x, W2, H2, id){
+  const [c1, c2, kind] = SXBG[id] || ['#ff4ae0','#1a0a2a','stars'], r = mulberry32(id.length*31 + id.charCodeAt(2));
+  const gr = x.createRadialGradient(W2/2, H2*.55, 4, W2/2, H2*.55, H2*.75); gr.addColorStop(0, c1); gr.addColorStop(.35, shade(c1, -.45)); gr.addColorStop(1, c2); x.fillStyle = gr; x.fillRect(0, 0, W2, H2);
+  x.save(); x.globalAlpha = .18; x.fillStyle = c1; for (let i=0;i<10;i++) { const a = i/10*6.283; x.beginPath(); x.moveTo(W2/2, H2*.5); x.lineTo(W2/2 + Math.cos(a)*H2, H2*.5 + Math.sin(a)*H2); x.lineTo(W2/2 + Math.cos(a + .14)*H2, H2*.5 + Math.sin(a + .14)*H2); x.fill(); } x.restore();
+  x.save(); x.globalAlpha = .55; x.strokeStyle = c1; x.fillStyle = c1; x.lineWidth = 3;
+  if (kind === 'torii') { x.globalAlpha = .45; x.fillStyle = '#ff5a3a'; x.fillRect(W2*.12, H2*.16, W2*.76, H2*.05); x.fillRect(W2*.18, H2*.25, W2*.64, H2*.03); x.fillRect(W2*.24, H2*.16, W2*.06, H2*.6); x.fillRect(W2*.7, H2*.16, W2*.06, H2*.6); }
+  else if (kind === 'moon') { x.globalAlpha = .7; x.fillStyle = '#e8f0ff'; x.beginPath(); x.arc(W2*.72, H2*.18, W2*.12, 0, 6.283); x.fill(); x.fillStyle = c2; x.beginPath(); x.arc(W2*.77, H2*.15, W2*.1, 0, 6.283); x.fill(); }
+  else if (kind === 'hex') { x.globalAlpha = .25; for (let j=0;j<8;j++) for (let i=0;i<6;i++) { const cx2 = i*W2/5 + (j % 2)*W2/10, cy2 = j*H2/7; x.beginPath(); for (let k=0;k<6;k++) x.lineTo(cx2 + Math.cos(k*1.047)*W2*.07, cy2 + Math.sin(k*1.047)*W2*.07); x.closePath(); x.stroke(); } }
+  else if (kind === 'swirl') { x.globalAlpha = .35; for (let k=0;k<3;k++) { x.beginPath(); for (let t=0;t<12;t+=.1) x.lineTo(W2/2 + Math.cos(t + k*2)*t*W2*.035, H2*.5 + Math.sin(t + k*2)*t*W2*.035); x.stroke(); } }
+  else if (kind === 'ice') { x.globalAlpha = .4; x.fillStyle = '#c8f0ff'; for (let i=0;i<7;i++) { const bx = r()*W2, h = 20 + r()*H2*.3; x.beginPath(); x.moveTo(bx - 8, H2); x.lineTo(bx, H2 - h); x.lineTo(bx + 8, H2); x.fill(); } }
+  x.restore();
+  for (let i=0;i<34;i++) { x.globalAlpha = .3 + r()*.7; x.fillStyle = kind === 'flame' ? (r() < .5 ? '#ffd23f' : c1) : r() < .7 ? '#ffffff' : c1; const px = r()*W2, py = (kind === 'flame' ? .35 + r()*.65 : r())*H2, sz = 1 + r()*2.6; x.beginPath(); x.arc(px, py, sz, 0, 6.283); x.fill(); }
+  x.globalAlpha = 1; const fl = x.createLinearGradient(0, H2*.7, 0, H2); fl.addColorStop(0, 'rgba(0,0,0,0)'); fl.addColorStop(1, 'rgba(0,0,0,.65)'); x.fillStyle = fl; x.fillRect(0, H2*.7, W2, H2*.3);
+  x.fillStyle = c1; x.globalAlpha = .5; x.beginPath(); x.ellipse(W2/2, H2*.9, W2*.34, H2*.04, 0, 0, 6.283); x.fill(); x.globalAlpha = 1;
+}
+function sxThumb(canvas, o){ const x = canvas.getContext('2d'); sxBack(x, canvas.width, canvas.height, o.id); const src = thumb(() => buildChar(o, W(S.weapon)), canvas.width, canvas.height, [1, .2, .62], .74); if (src) x.drawImage(src, 0, 0); }
+function sxHTML(){
+  const own = id => S.oOwned.includes(id), EP = OUTFITS.filter(o => o.gem && !o.ex), UL = SX_U.map(O).filter(Boolean), NO = OUTFITS.filter(o => !o.gem);
+  const st = o => S.outfit === o.id ? '<i class="sxeq">EQUIPADO</i>' : own(o.id) ? '<i class="sxok">✓</i>' : `<i class="sxpr">${o.gem} 💎</i>`;
+  return `<div class="sx"><div class="sxh"><span>👑</span><b>SKINS</b> EXCLUSIVAS<em>👑 ULTRAMÍTICO</em></div>
+    <div class="sxU">${UL.map(o => `<button class="sxc u ${S.outfit === o.id ? 'on' : ''}" data-sx="${o.id}" style="--c:${(SXBG[o.id] || [])[0]}"><canvas width="220" height="300"></canvas><span class="plq"><b>${esc(o.name)}</b><small>👑 ULTRAMÍTICO</small></span>${st(o)}</button>`).join('')}</div>
+    <div class="sxE">${EP.map(o => `<button class="sxc e ${S.outfit === o.id ? 'on' : ''}" data-sx="${o.id}" style="--c:${(SXBG[o.id] || [])[0]}"><span class="tg">ÉPICO</span><canvas width="180" height="210"></canvas><b>${esc(o.name)}</b>${st(o)}</button>`).join('')}</div>
+    <div class="sxN">${NO.map(o => `<button class="sxc n ${S.outfit === o.id ? 'on' : ''}" data-sxn="${o.id}" style="--c:${RAR[o.r].col}"><canvas width="120" height="130"></canvas></button>`).join('')}</div>
+    <div class="sxD" id="sxD"><p>Toca una skin para verla y comprarla con gemas.</p></div></div>`;
+}
+function sxBind(box){
+  const q = [...box.querySelectorAll('.sxc')]; let i = 0;
+  const step = () => { const t0 = performance.now(); while (i < q.length && performance.now() - t0 < 30) { const b = q[i++], c = b.querySelector('canvas'), o = O(b.dataset.sx || b.dataset.sxn); try { if (b.dataset.sx) sxThumb(c, o); else { const x = c.getContext('2d'); const gr = x.createRadialGradient(60, 75, 4, 60, 75, 90); gr.addColorStop(0, shade(RAR[o.r].col, -.2)); gr.addColorStop(1, '#140a22'); x.fillStyle = gr; x.fillRect(0, 0, 120, 130); const src = thumb(() => buildChar(o, W(S.weapon)), 120, 130, [1, .25, .7], .8); if (src) x.drawImage(src, 0, 0); } } catch(e) {} } if (i < q.length && document.body.contains(box)) setTimeout(step, 16); };
+  setTimeout(step, 30);
+  box.querySelectorAll('[data-sxn]').forEach(b => b.onclick = () => { Snd.play('ui'); openClothes(); });
+  box.querySelectorAll('[data-sx]').forEach(b => b.onclick = () => { Snd.play('ui'); const o = O(b.dataset.sx), own = S.oOwned.includes(o.id), eq = S.outfit === o.id, D = $('#sxD');
+    box.querySelectorAll('.sxc.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel');
+    D.innerHTML = `<span class="ur" style="background:${RAR[o.r].col}">${RAR[o.r].n}</span><b>${esc(o.name)}</b><p>${esc(o.desc)}</p>${eq ? '<button class="btn" disabled>Equipado</button>' : own ? `<button class="btn cy" id="sxGo">Equipar</button>` : `<button class="btn pri" id="sxGo" ${(S.gems||0) < o.gem ? 'disabled' : ''}>Comprar · ${o.gem} 💎</button>${(S.gems||0) < o.gem ? `<small>Te faltan ${o.gem - (S.gems||0)} 💎</small>` : ''}`}`;
+    D.scrollIntoView({block:'nearest', behavior:'smooth'});
+    const go = $('#sxGo'); if (go) go.onclick = () => { if (own) { S.outfit = o.id; save(); Snd.play('pick'); refreshMenu(); openGemShop(); return; }
+      if ((S.gems||0) < o.gem) return Snd.play('err'); S.gems -= o.gem; S.oOwned.push(o.id); S.outfit = o.id; save(); Snd.play('hype'); vib([30,40,30]); toast(o.r === 'u' ? '¡ULTRAMÍTICO!' : '¡ÉPICO!', o.name); refreshMenu(); openGemShop(); }; });
+}
 function openGemShop(){
   const GW = WEAPONS.filter(w => w.gem), GO = OUTFITS.filter(o => o.gem), gems = S.gems||0;
   const card = (it, isW) => { const own = isW ? !!S.wOwned[it.id] : S.oOwned.includes(it.id), eq = isW ? S.weapon === it.id : S.outfit === it.id;
@@ -4058,10 +4367,10 @@ function openGemShop(){
     const btn = (eq ? '<button class="btn" disabled>Equipado</button>' : own ? `<button class="btn cy" data-geq="${it.id}" data-k="${isW ? 'w' : 'o'}">Equipar</button>` : `<button class="btn pri" data-gbuy="${it.id}" data-k="${isW ? 'w' : 'o'}" ${gems < it.gem ? 'disabled' : ''}>Comprar · ${it.gem} 💎</button>`) + upB;
     return `<div class="gitem"><canvas data-${isW ? 'gw' : 'go'}="${it.id}" width="240" height="${isW ? 130 : 200}"></canvas><div><span class="ur">Ultramítico</span><b>${esc(it.name)}</b><p>${esc(it.desc)}${isW ? ` · Daño ${Math.round(it.dmg*upMult(it, S.wOwned[it.id] || 1))}×${it.n}` : ''}</p>${btn}</div></div>`; };
   showModal(`<div class="mh"><h2>Tienda de gemas</h2><button class="x" data-close>×</button></div><p class="note">Tienes <b style="color:#ff8af0">${gems} 💎</b>. Gratis: jefes +2 (hasta 15 al día) y logros +2.</p>
-    <div class="gshop">${getGemsHTML()}<h4>SKINS EXCLUSIVAS</h4>${GO.map(o => card(o, false)).join('')}<h4>ARMAS ULTRAMÍTICAS</h4>${GW.map(w => card(w, true)).join('')}</div>`);
+    <div class="gshop">${sxHTML()}${getGemsHTML()}<h4>ARMAS ULTRAMÍTICAS</h4>${GW.map(w => card(w, true)).join('')}</div>`);
   const box = $('#mbox');
   box.querySelectorAll('[data-pack]').forEach(b => b.onclick = () => buyPack(b.dataset.pack)); const ba = $('#bAd'); if (ba) ba.onclick = () => watchAd(() => openGemShop());
-  box.querySelectorAll('canvas[data-go]').forEach(c => charThumb(c, O(c.dataset.go), W(S.weapon)));
+  box.classList.add('wide'); sxBind(box);
   box.querySelectorAll('canvas[data-gw]').forEach(c => gunThumb(c, W(c.dataset.gw)));
   box.querySelectorAll('[data-gup]').forEach(b => b.onclick = () => { const w = W(b.dataset.gup), l = S.wOwned[w.id] || 1; if (l >= MAXL || S.money < upCost(w, l)) return Snd.play('err'); S.money -= upCost(w, l); S.wOwned[w.id] = l + 1; save(); Snd.play('lvl'); toast('¡' + w.name + ' Nv.' + (l + 1) + '!', 'Más daño'); refreshMenu(); openGemShop(); });
   box.querySelectorAll('[data-geq]').forEach(b => b.onclick = () => { if (b.dataset.k === 'w') S.weapon = b.dataset.geq; else S.outfit = b.dataset.geq; save(); Snd.play('pick'); refreshMenu(); openGemShop(); });
@@ -4073,7 +4382,7 @@ function openLegChest(){
   const c = $('#chestCv'); try { drawChest(c, 0, 'l'); } catch(e){}
   $('#bLeg').onclick = () => { if ((S.gems||0) < LEG_PRICE) return Snd.play('err'); S.gems -= LEG_PRICE; $('#bLeg').disabled = true;
     let r = Math.random(), rar = r < .08 ? 'm' : r < .4 ? 'l' : 'p';
-    const isW = Math.random() < .6, poolW = WEAPONS.filter(w => w.r === rar), poolO = OUTFITS.filter(o => o.r === rar);
+    const isW = Math.random() < .6, poolW = WEAPONS.filter(w => w.r === rar), poolO = OUTFITS.filter(o => o.r === rar && !o.gem);
     let item, msg, kind = isW && poolW.length || !poolO.length ? 'w' : 'o';
     if (kind === 'w') { item = poolW[Math.floor(Math.random()*poolW.length)] || WEAPONS[WEAPONS.length-1]; if (!S.wOwned[item.id]) { grantWeapon(item.id); msg = '¡NUEVA ARMA!'; } else if (S.wOwned[item.id] < 5) { S.wOwned[item.id]++; msg = 'Mejorada a nivel ' + S.wOwned[item.id]; } else { S.money += 1500; msg = 'Repetida · +$1.500'; } }
     else { item = poolO[Math.floor(Math.random()*poolO.length)]; if (!S.oOwned.includes(item.id)) { S.oOwned.push(item.id); msg = '¡NUEVA ROPA!'; } else { S.money += 1500; msg = 'Repetida · +$1.500'; } }
@@ -4366,7 +4675,7 @@ function openSettings(){
   const ni = $('#nick'); ni.onchange = ni.onblur = () => { const v = cleanNick(ni.value); if (v.length >= 2) { S.nick = v; save(); refreshMenu(); } ni.value = S.nick; };
   { const bo = $('#bAdmOff'); if (bo) bo.onclick = () => { if (!bo.dataset.arm) { bo.dataset.arm = 1; bo.textContent = '¿Seguro? Toca otra vez'; return; }
     S.admin = 0; S.adminH = ''; S.money = 5000; S.gems = 0; /* el pase de canciones secretas (S.vipH) se mantiene */ save(); try { Acc.upload(); } catch(e) {} refreshMenu(); Snd.play('ui'); toast('Modo admin quitado', 'Conservas tus armas, skins y niveles'); MyMusic.load(); openSettings(); }; }
-  $('#sAdm').onkeydown = e => e.stopPropagation(); $('#bAdm').onclick = async () => { const ok = await adminTry($('#sAdm').value); if (ok) { Snd.play('hype'); toast('Modo ADMIN', 'Dinero y gemas infinitos ∞ · 🔒 Canciones secretas'); refreshMenu(); MyMusic.load().then(() => MyMusic.sync()); } else { Snd.play('err'); toast('Código incorrecto', ''); } $('#sAdm').value = ''; };
+  $('#sAdm').onkeydown = e => e.stopPropagation(); $('#bAdm').onclick = async () => { const gf = await giftTry($('#sAdm').value); if (gf) { if (gf.used) { Snd.play('err'); toast('Código ya usado', 'Solo se puede canjear una vez'); } else { Snd.play('hype'); vib([30,40,30]); toast('¡REGALO!', '+$' + fmt(gf.money) + ' · +' + gf.gems + ' 💎'); refreshMenu(); } $('#sAdm').value = ''; return; } const ok = await adminTry($('#sAdm').value); if (ok) { Snd.play('hype'); toast('Modo ADMIN', 'Dinero y gemas infinitos ∞ · 🔒 Canciones secretas'); refreshMenu(); MyMusic.load().then(() => MyMusic.sync()); } else { Snd.play('err'); toast('Código incorrecto', ''); } $('#sAdm').value = ''; };
   let arm = false; $('#bReset').onclick = e => { if (!arm) { arm = true; e.target.textContent = '¿Seguro? Toca otra vez'; return; } try { localStorage.removeItem(SAVE_KEY); } catch(x){} const uid = S.uid; load(); S.uid = uid; save(); hideModal(); refreshMenu(); toast('Progreso borrado', 'Empiezas de cero'); };
 }
 
