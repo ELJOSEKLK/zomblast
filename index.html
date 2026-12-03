@@ -2389,7 +2389,7 @@ function init3D(){
   // instanciados
   const IM = (geo, m, n, ol) => { const im = new THREE.InstancedMesh(geo, m, n); im.frustumCulled = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); const c = new THREE.Color('#ffffff'); for (let i=0;i<n;i++) im.setColorAt(i, c); im.count = 0; scene.add(im);
     if (ol && S.settings.outline !== 0) { const o = new THREE.InstancedMesh(outlineGeo(geo, ol), OLM(), n); o.frustumCulled = false; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.count = 0; scene.add(o); im.userData.ol = o; } return im; };
-  const MZ = 280, tm = () => new THREE.MeshToonMaterial({color:'#ffffff', gradientMap:grad()}), zg = zGeos();
+  const MZ = 280, tm = () => rimify(new THREE.MeshToonMaterial({color:'#ffffff', gradientMap:grad(), map:zTex()}), .9, 0), zg = zGeos();
   const glowM = (o) => new THREE.MeshBasicMaterial(Object.assign({color:'#ffffff', transparent:true, blending:THREE.AdditiveBlending, depthWrite:false}, o||{}));
   const I = {
     zLeg: IM(zg.leg, tm(), MZ*2, .5), zTorso: IM(zg.torso, tm(), MZ, .55), zHead: IM(zg.head, tm(), MZ, .55), zArm: IM(zg.arm, tm(), MZ*2, .5), zHand: IM(zg.hand, tm(), MZ*2, .45),
@@ -2487,6 +2487,7 @@ function groundTex(id){
     cracks('#3a3552', 9); specks(220, .05);
     for (let i=0;i<6;i++) { x.fillStyle = 'rgba(90,140,70,.35)'; x.beginPath(); x.ellipse(rr()*512, rr()*512, 12 + rr()*20, 6 + rr()*10, rr()*3, 0, 6.283); x.fill(); }
   }
+  try { texDetail(x, 512, id.length*13 + id.charCodeAt(0)); } catch(e) {}
   const tex = new THREE.CanvasTexture(tc); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(15, 15); tex.anisotropy = 8;
   return TEXC[id] = tex;
 }
@@ -2590,6 +2591,7 @@ function groundTex2(id){
     blobs(['rgba(60,50,40,.35)'], 10, 14, 30); blobs(['rgba(120,20,30,.45)'], 6, 6, 16);
     x.strokeStyle = 'rgba(40,40,40,.4)'; x.lineWidth = 2; for (let k=0;k<10;k++) { let px = rr()*512, py = rr()*512; x.beginPath(); x.moveTo(px, py); for (let s=0;s<4;s++) { px += (rr()-.5)*50; py += (rr()-.5)*50; x.lineTo(px, py); } x.stroke(); } }
   else return groundTex(id);
+  try { texDetail(x, 512, id.length*13 + id.charCodeAt(0)); } catch(e) {}
   const tex = new THREE.CanvasTexture(tc); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(15, 15); tex.anisotropy = 8;
   return TEXC[id] = tex;
 }
@@ -3690,6 +3692,27 @@ function mergeMeshes(root){
 }
 function buildChar0(o, w, tf){ return mergeMeshes(buildCharV2(o, w, tf)); }
 
+/* ---------- texturas del escenario y de los zombis ---------- */
+// detalle fino para todos los suelos: grano, manchas de luz/sombra y suciedad
+function texDetail(x, S, seed){
+  const r = mulberry32(seed*131 + 7);
+  for (let i=0;i<26;i++) { const cx = r()*S, cy = r()*S, rad = 30 + r()*90, gr = x.createRadialGradient(cx, cy, 0, cx, cy, rad), dark = r() < .55;
+    gr.addColorStop(0, dark ? 'rgba(0,0,0,.10)' : 'rgba(255,255,255,.07)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(cx - rad, cy - rad, rad*2, rad*2); }
+  for (let i=0;i<5200;i++) { const v = r(); x.fillStyle = v < .5 ? `rgba(0,0,0,${.05 + r()*.10})` : `rgba(255,255,255,${.03 + r()*.07})`; const s = r() < .85 ? 1 : 2; x.fillRect(r()*S, r()*S, s, s); }
+  for (let i=0;i<60;i++) { x.fillStyle = `rgba(30,20,10,${.06 + r()*.08})`; x.beginPath(); x.ellipse(r()*S, r()*S, 1 + r()*3, 1 + r()*2, r()*3, 0, 6.283); x.fill(); }
+}
+// tela/piel de zombi: tono neutro (se multiplica por el color de cada zombi) con manchas, desgarros y costuras
+let ZTEX = null;
+function zTex(){
+  if (ZTEX) return ZTEX; const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'), r = mulberry32(991);
+  x.fillStyle = '#ececec'; x.fillRect(0, 0, 128, 128);
+  for (let i=0;i<900;i++) { x.fillStyle = r() < .6 ? `rgba(0,0,0,${.04 + r()*.08})` : `rgba(255,255,255,${.05 + r()*.08})`; x.fillRect(r()*128, r()*128, 1 + (r() < .2), 1); }
+  for (let i=0;i<10;i++) { const cx = r()*128, cy = r()*128, rad = 6 + r()*14, gr = x.createRadialGradient(cx, cy, 0, cx, cy, rad); gr.addColorStop(0, `rgba(${r() < .4 ? '90,30,30' : '40,40,30'},.35)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(cx - rad, cy - rad, rad*2, rad*2); }
+  x.strokeStyle = 'rgba(40,30,30,.45)'; x.lineWidth = 1; for (let i=0;i<6;i++) { let px = r()*128, py = r()*128; x.beginPath(); x.moveTo(px, py); for (let s=0;s<5;s++) { px += 4; py += (s % 2 ? 2 : -2); x.lineTo(px, py); } x.stroke(); }
+  for (let i=0;i<5;i++) { x.fillStyle = 'rgba(20,10,20,.4)'; x.beginPath(); const cx = r()*128, cy = r()*128; x.moveTo(cx, cy); x.lineTo(cx + 6, cy + 3); x.lineTo(cx + 2, cy + 9); x.closePath(); x.fill(); }
+  ZTEX = new THREE.CanvasTexture(cv); ZTEX.wrapS = ZTEX.wrapT = THREE.RepeatWrapping; ZTEX.anisotropy = 2; return ZTEX;
+}
+
 /* ====================== LOOP ====================== */
 let last = performance.now();
 // calidad automática: si el móvil va a menos de ~38 FPS en partida, baja los gráficos un nivel (salvo que el jugador los haya elegido a mano)
@@ -3764,7 +3787,7 @@ $('#bQuit').onclick = () => { paused = false; if (G && G.mode === 'coop') { coLe
 let duel = null;
 function startMode(mode, opt){ Snd.init(); if (mode === 'duel') newRun('duel', opt || {seed:duel.seed, target:duel.score, from:duel.nick}); else newRun(mode === 'daily' ? 'daily' : 'inf', opt || {}); Snd.play('wave'); }
 /* ---------- actualización automática: si hay versión nueva, se recarga sola (solo en el menú, nunca en mitad de una partida) ---------- */
-const BUILD = '20261203164220'; let NEWV = '';
+const BUILD = '20261203164301'; let NEWV = '';
 function goUpdate(v){ try { if (sessionStorage.getItem('zb_upd') === v) return false; sessionStorage.setItem('zb_upd', v); } catch(e) {} try { save(); } catch(e) {} location.replace(location.pathname + '?v=' + v + location.hash); return true; }
 function checkUpdate(){ if (!/^https?:$/.test(location.protocol) || BUILD.startsWith('__')) return;
   fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.v || j.v === BUILD) return; NEWV = j.v;
