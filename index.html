@@ -1568,9 +1568,12 @@ function spawnZ(type, near){
   const g = G, p = g.coop ? coSpawnCenter() : g.p, a = g.rng()*6.283, dist = near || viewR(), npk = g.coop ? 1 + .6*(coNP() - 1) : 1;
   const t = ZT[type], hpk = (1 + (g.wave-1)*.28 + Math.max(0, g.wave-8)*.22)*(MAPS[S.map] || MAPS.afueras).diff*npk;
   const z = {id:g.zid++, type, x:p.x + Math.cos(a)*dist, y:p.y + Math.sin(a)*dist, r:t.r, hp:t.hp*hpk, maxHp:t.hp*hpk, spd:t.spd*(1 + Math.min(.6, g.wave*.025))*(.9 + g.rng()*.2), dmg:t.dmg*(1 + g.wave*.06), hitCD:0, flash:0, kx:0, ky:0, act:g.rng()*3, ph:g.rng()*6.28, sawCD:0};
-  if (type === 'boss') { const mega = g.wave % 5 === 0, vi = (g.wave - 1) % BOSSV.length, V = BOSSV[vi]; z.v = vi; z.mega = mega; z.rb = mega ? 62 : 48; z.r = z.rb*Math.max(.85, V.sx); z.hp = z.maxHp = (mega ? 2.2 : 1)*V.hp*650*(1 + (g.wave-1)*.55)*(MAPS[S.map] || MAPS.afueras).diff*(g.coop ? 1 + .85*(coNP() - 1) : 1); z.dmg = 32 + g.wave*4; z.spd = (50 + Math.min(30, g.wave*2))*V.spd; z.name = (mega ? 'MEGA ' : '') + V.n; z.voiceT = 3;
+  if (type === 'boss') { const TRAPI = BOSSV.findIndex(b => b && b.trap), mega = g.wave % 5 === 0, vi = (g.wave % 30 === 0 && TRAPI >= 0) ? TRAPI : (g.wave - 1) % BOSSV.length, V = BOSSV[vi]; z.v = vi; z.mega = mega; z.rb = mega ? 62 : 48; z.r = z.rb*Math.max(.85, V.sx); z.hp = z.maxHp = (mega ? 2.2 : 1)*V.hp*650*(1 + (g.wave-1)*.55)*(MAPS[S.map] || MAPS.afueras).diff*(g.coop ? 1 + .85*(coNP() - 1) : 1); z.dmg = 32 + g.wave*4; z.spd = (50 + Math.min(30, g.wave*2))*V.spd; z.name = (mega ? 'MEGA ' : '') + V.n; z.voiceT = 3;
     const a2 = g.rng()*6.283, dd = 230; z.x = p.x + Math.cos(a2)*dd; z.y = p.y + Math.sin(a2)*dd; z.intro = 2.4; z.act = 2.5; z.slamT = 5;
-    if (g.mode !== 'demo') { Snd.play('bossv', 0, {v:BOSSV[z.v].v}); Snd.play('boss');  g.cam.shake = 18; vib([60,40,60]); g.splats.push({x:z.x, y:z.y, r:z.r*1.8, a:0, col:'#2a1a3a'}); burst(z.x, z.y, 60, '#6a5a4a', 380, 1.2, 8); } }
+    if (g.mode !== 'demo') { Snd.play('bossv', 0, {v:BOSSV[z.v].v}); Snd.play('boss');  g.cam.shake = 18; vib([60,40,60]); g.splats.push({x:z.x, y:z.y, r:z.r*1.8, a:0, col:'#2a1a3a'}); burst(z.x, z.y, 60, '#6a5a4a', 380, 1.2, 8);
+      if (BOSSV[z.v].trap) { burst(z.x, z.y, 70, '#ffcf3a', 420, 1.4, 6); setTimeout(() => { try { banner('👑 OLEADA ' + g.wave + ' · ¡HA LLEGADO!', 'EL DIOS DEL TRAP'); } catch(e) {} }, 900);
+        // su frase: si existe music/dios_trap.mp3 (tu propia voz), suena al aparecer
+        try { const vo = new Audio('music/dios_trap.mp3'); vo.volume = .95; vo.play().catch(() => {}); } catch(e) {} } } }
   if (type === 'mutant' && g.mode !== 'demo' && Math.random() < .5) Snd.play('scream');
   if (type === 'shield') { z.sh = z.shMax = z.maxHp*1.2; }
   { const NZ = {leaper:['¡NUEVO ZOMBI!', 'SALTARÍN'], shield:['¡NUEVO ZOMBI! · rompe su escudo', 'ESCUDERO'], necro:['¡NUEVO ZOMBI! · levanta muertos', 'NIGROMANTE']}; if (NZ[type] && g.mode !== 'demo') { g.seenZ = g.seenZ || {}; if (!g.seenZ[type]) { g.seenZ[type] = 1; setTimeout(() => { try { banner(NZ[type][0], NZ[type][1]); } catch(e) {} }, 400); } } }
@@ -2762,6 +2765,7 @@ const BOSSV = [
   {body:'spiky', ab:['meteor','dash','ring'], n:'EL VOLCÁN', c:'#ff5a1a', sx:1.2, sy:1.2, spd:1, hp:1.45, v:{f0:30, d:2.4, drive:15, layer:1, f:[[260,220],[620,520],[1400,1200]]}},
   {body:'twohead', ab:['meteor','summon','charge'], n:'EL NIGROMANTE', c:'#7a3ab0', sx:1.05, sy:1.3, spd:1.1, hp:1.35, v:{f0:44, d:2.2, drive:7, breath:1.4, f:[[380,320],[860,760],[1900,1700]]}},
   {body:'twohead', ab:['slam','ring','reach','summon','rocks'], n:'APOCALIPSIS', c:'#1a0a1a', sx:1.3, sy:1.35, spd:1.15, hp:2, v:{f0:26, d:3.2, drive:16, layer:1, f:[[240,200],[560,480],[1300,1100]]}},
+  {body:'trap', ab:['ring','summon','charge','meteor'], n:'EL DIOS DEL TRAP', c:'#7fa86a', sx:1.1, sy:1.15, spd:1.05, hp:1.6, trap:1, v:{f0:40, d:2.6, drive:9, f:[[320,280],[780,700],[1800,1600]]}}
 ];
 
 /* ====================== ESCENA 3D DE CARGA ====================== */
@@ -2866,6 +2870,28 @@ function buildBoss(mega, vi=0){
   else if (BD === 'spiky') { for (let q=0;q<14;q++) { const yy = 3 + (q%7)*3, zz = (q < 7 ? -1 : 1)*(3 + (q%3)*2.5); A(torso, new THREE.ConeGeometry(1.8, 9, 6).rotateZ(Math.PI/2 + .3).rotateX(zz*.06).translate(-10, yy, zz), shade(V.c, .45), .3); } arms.forEach(a2 => { for (let q=0;q<3;q++) A(a2, new THREE.ConeGeometry(1.2, 5, 5).rotateZ(Math.PI/2).translate(-3.5, -3 - q*3, 0), shade(V.c, .45), .2); }); }
   else if (BD === 'twohead') { head.position.z = -5.5; const h2 = new THREE.Group(); h2.position.set(3, 23, 6.5); h2.rotation.x = .35; torso.add(h2); A(h2, lumpy(4.8, 2, 10).translate(0, 2.4, 0), skinM, .45); A(h2, BOX(6.4, 3, 7, 2.4, -1, 0), darkM, .3); for (const s of [-1,1]) addM(h2, SPH(1.1, 8, 6).translate(4.6, 3.2, s*1.8), bmat('#ff3d3d')); U.head2 = h2; }
   else if (BD === 'armored') { const met = mat('#6a7080'), met2 = mat('#9aa0b0'); for (const s of [-1,1]) { A(torso, SPH(7.5, 12, 8, 0, 6.283, 0, Math.PI/2).scale(1, .7, 1).translate(1, 20, s*12.4), met, .4); for (let q=0;q<3;q++) A(torso, new THREE.ConeGeometry(1.2, 4, 5).translate(1 + q*2 - 2, 25.5, s*12.4), met2, .2); } A(torso, BOX(4, 14, 16, 8.6, 11, 0), met, .4); A(head, SPH(6.2, 14, 10, 0, 6.283, 0, Math.PI/2).translate(0, 3.4, 0), met, .4); addM(head, BOX(1.2, 1.2, 8, 5.8, 3.6, 0), bmat('#ff3d3d')); }
+  else if (BD === 'trap') {
+    // jefe trapero original: gorra, barba, gafas, cadenas de oro, sudadera oversize y zapatillas
+    const blk = mat('#16141c'), blk2 = mat('#24222c'), gold = mat('#ffcf3a', {emissive:'#b07a00', emissiveIntensity:.45}), wht = mat('#f2f2f2'), red = mat('#e0303a'), ice = mat('#dff6ff', {emissive:'#7ad0ff', emissiveIntensity:.5});
+    A(torso, lathe([[0,0],[7.4,0],[8.4,3],[10.4,8],[13.6,14],[14.6,18],[12.4,21.8],[6.6,24],[0,24.4]],16).scale(.82,1,1.12), blk2, .6);
+    for (let k=0;k<26;k++) { const a = Math.random()*6.283, y = 2 + Math.random()*19; addM(torso, SPH(.32, 4, 3).translate(Math.cos(a)*(9 + y*.2), y, Math.sin(a)*(10 + y*.2)), ice); }
+    addM(torso, BOX(.6, 4, 9, 11.6, 13, 0), red); addM(torso, BOX(.65, 1.2, 9.4, 11.7, 15.6, 0), wht);
+    for (const s of [-1,1]) { A(arms[s < 0 ? 0 : 1], capsule(4.2, 4, 10).translate(0, -3.4, 0), blk2, .4); }
+    // quitar cuernos del jefe base (y sus contornos): la gorra va encima
+    head.traverse(o => { if (o.isMesh && o.geometry) { o.geometry.computeBoundingBox(); if (o.geometry.boundingBox.max.y > 7.2) o.visible = false; } });
+    // cadenas de oro en U colgando del cuello + medallón
+    const chain = (rad, tube, m2, x0, y0, tilt) => addM(torso, new THREE.TorusGeometry(rad, tube, 6, 22, Math.PI).rotateZ(Math.PI).rotateY(Math.PI/2).scale(1, 1, .95).rotateZ(tilt).translate(x0, y0, 0), m2);
+    chain(6.4, 1.05, gold, 10.6, 23, .28); chain(8, 1.25, gold, 10.4, 23.4, .34); chain(9.4, 1.4, gold, 10.2, 23.8, .4); chain(7.2, .6, ice, 10.6, 23.2, .3);
+    const mx = 10.2 + 9.4*Math.sin(.4) + 1.2, my = 23.8 - 9.4*Math.cos(.4) - 2.6;
+    addM(torso, BOX(1.6, 5.6, 5, mx, my, 0).rotateZ(-.1), gold); addM(torso, BOX(1.8, 2.6, 2.6, mx + .4, my, 0), ice); addM(torso, new THREE.TorusGeometry(1.7, .55, 5, 10).rotateY(Math.PI/2).translate(mx + .3, my + 3.4, 0), gold);
+    for (const f of fores) { addM(f, new THREE.TorusGeometry(4.6, .9, 6, 16).rotateX(Math.PI/2).translate(0, -8.6, 0), gold); addM(f, BOX(3, 1.6, 3.4, 4.6, -8.6, 0), ice); for (let q=0;q<3;q++) addM(f, new THREE.TorusGeometry(1.2, .45, 5, 10).rotateY(Math.PI/2).translate(4.4, -13 - q*1.1, -1.6 + q*1.6), gold); }
+    for (const l of legs) { A(l, capsule(4.1, 5, 10).translate(0, -4.6, 0), blk, .4); A(l, BOX(10, 4.4, 6.6, 2, -15.4, 0), wht, .5); addM(l, BOX(10.4, 1.4, 7, 2, -17.2, 0), blk); addM(l, BOX(5, 1.8, 6.8, 3.4, -14, 0), blk); }
+    A(head, SPH(6.1, 14, 10, 0, 6.283, 0, Math.PI/2).scale(1.05, .78, 1).translate(-.2, 5.2, 0), blk, .35);
+    A(head, BOX(7.6, .8, 10.4, 6.4, 5.6, 0).rotateZ(-.12), blk, .3); addM(head, BOX(1.2, 2.6, 2.6, 5.4, 7.4, 0), gold);
+    A(head, lumpy(4.4, 3, 9).scale(.9, .85, 1.25).translate(3.6, -.6, 0), '#2a1a10', .35); for (const s of [-1,1]) A(head, BOX(2.2, 4.4, 1.6, 2.6, 1.6, s*4.6), '#2a1a10', .25);
+    for (const s of [-1,1]) { addM(head, BOX(1, 2.2, 3.2, 6.6, 3.6, s*2.2), mat('#0c0c14', {emissive:'#3a2aff', emissiveIntensity:.25})); addM(head, BOX(1.2, 2.8, 4, 6.5, 3.6, s*2.2).scale(1, 1, 1), wht).scale.set(1, 1, 1); }
+    addM(head, BOX(1.1, .8, 1.6, 6.8, 3.9, 0), wht); for (const s of [-1,1]) addM(head, SPH(.8, 6, 4).translate(.4, 1.4, s*5.9), ice);
+  }
   U.body = BD; U.skinM = skinM; g.userData = U; return g;
 }
 /* ---------- frame ---------- */
@@ -3176,7 +3202,7 @@ $('#bQuit').onclick = () => { paused = false; if (G && G.mode === 'coop') { coLe
 let duel = null;
 function startMode(mode, opt){ Snd.init(); if (mode === 'duel') newRun('duel', opt || {seed:duel.seed, target:duel.score, from:duel.nick}); else newRun(mode === 'daily' ? 'daily' : 'inf', opt || {}); Snd.play('wave'); }
 /* ---------- actualización automática: si hay versión nueva, se recarga sola (solo en el menú, nunca en mitad de una partida) ---------- */
-const BUILD = '20261203031822'; let NEWV = '';
+const BUILD = '20261203110500'; let NEWV = '';
 function goUpdate(v){ try { if (sessionStorage.getItem('zb_upd') === v) return false; sessionStorage.setItem('zb_upd', v); } catch(e) {} try { save(); } catch(e) {} location.replace(location.pathname + '?v=' + v + location.hash); return true; }
 function checkUpdate(){ if (!/^https?:$/.test(location.protocol) || BUILD.startsWith('__')) return;
   fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.v || j.v === BUILD) return; NEWV = j.v;
