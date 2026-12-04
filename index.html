@@ -924,6 +924,14 @@ const TRACKS = [
   {t:'El Rey y la Serpiente', src:'music/el_rey_serpiente.mp3', img:'music/covers/el_rey_serpiente.jpg'},
 ].map(x => Object.assign({a:'DJ JOSEFLORES'}, x));
 const BASE_TR = TRACKS.length;
+// nombre "limpio" de una canción para reconocerla aunque cada uno tenga el archivo con otro nombre
+const songCore = t => { let x = String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\.(mp3|m4a|aac|wav|ogg|opus|webm|flac)$/, '');
+  if (x.includes(' - ')) x = x.split(' - ').slice(1).join(' ');
+  x = x.replace(/[\(\[\{][^\)\]\}]*[\)\]\}]/g, ' ').replace(/\b(official|oficial|video|videoclip|audio|lyrics?|letra|visualizer|hd|hq|4k|mp3|prod|ft|feat|featuring)\b.*$/g, ' ');
+  return x.replace(/[^a-z0-9]+/g, ''); };
+function findSong(k, title){ let j = k ? TRACKS.findIndex((x, n) => n >= BASE_TR && songKey(x) === k) : -1; if (j >= 0 || !title) return j;
+  const c = songCore(title); if (!c) return -1; j = TRACKS.findIndex((x, n) => n >= BASE_TR && songCore(x.t) === c); if (j >= 0) return j;
+  if (c.length >= 2) j = TRACKS.findIndex((x, n) => { if (n < BASE_TR) return false; const d = songCore(x.t); return d && (d.startsWith(c) || c.startsWith(d)) && Math.min(d.length, c.length) >= 2; }); return j; }
 const songKey = t => (String(t.a || '') + '|' + String(t.t || '')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9|]+/g, '');   // las 6 de Radio Flores; detrás van las canciones que cada uno añade desde SU móvil
 /* ---------- Mis canciones: archivos del propio dispositivo (IndexedDB). No se suben a ningún sitio ---------- */
 // 🔒 exclusivo: solo tú y tus colegas con código de admin
@@ -969,7 +977,7 @@ const MyMusic = {
     const u = URL.createObjectURL(f), l = document.createElement('a'); l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); return true; },
   // solo los NOMBRES (para la lista del grupo); los archivos nunca salen del móvil
   names(){ if (!secretOK()) return []; return TRACKS.slice(BASE_TR, BASE_TR + 12).map(t => [songKey(t).slice(0, 40), String(t.t).slice(0, 28), String(t.a).slice(0, 22)]); },
-  has(k, t){ return TRACKS.some((x, n) => n >= BASE_TR && (songKey(x) === k || songKey({t:x.t}) === songKey({t}))); },
+  has(k, t){ return findSong(k, t) >= 0; },
   async delLocal(id){ const db = await this.open(); return new Promise(ok => { const t = db.transaction('songs', 'readwrite'); t.objectStore('songs').delete(id); t.oncomplete = ok; t.onerror = ok; }); },
   cover(t, a){ try { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); let h = 0; for (const ch of a + t) h = (h*31 + ch.charCodeAt(0)) >>> 0;
       const g = x.createLinearGradient(0, 0, 256, 256); g.addColorStop(0, `hsl(${h % 360},70%,45%)`); g.addColorStop(1, `hsl(${(h >> 8) % 360},70%,18%)`); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
@@ -1002,7 +1010,7 @@ const Radio = {
     const want = tm + Math.max(0, Math.min(30, (Date.now() - ts)/1000)); let jump = false;
     let ti = tr;
     if (tr >= BASE_TR && !(typeof Acc !== 'undefined' && Acc.ses)) { if (this.playing) this.pause(); if (this.missKey !== 'acc') { this.missKey = 'acc'; toast('🎧 ' + (h.n || 'Tu colega') + ' pone su playlist', 'Crea una cuenta para escuchar la playlist de tus colegas'); } return; }
-    if (tr >= BASE_TR) { const k = h.rd[4]; let j = k ? TRACKS.findIndex((x, n) => n >= BASE_TR && songKey(x) === k) : -1; if (j < 0 && h.rd[5]) { const tk = songKey({t:h.rd[5]}); j = TRACKS.findIndex((x, n) => n >= BASE_TR && songKey({t:x.t}) === tk); }
+    if (tr >= BASE_TR) { const k = h.rd[4]; let j = findSong(k, h.rd[5]);
       if (j < 0) { if (this.playing) this.pause(); if (this.missKey !== k) { this.missKey = k; toast('🎧 ' + (h.n || 'El DJ') + ' pone «' + (h.rd[5] || 'una canción suya') + '»', 'Pídele que te la pase con 📤 y añádela en Mis canciones'); } return; }
       ti = j; }
     if ((S.radio.tr || 0) !== ti || !a.src) { this.load(ti); jump = true; }
@@ -4583,7 +4591,7 @@ $('#bQuit').onclick = () => { paused = false; if (G && G.mode === 'coop') { coLe
 let duel = null;
 function startMode(mode, opt){ Snd.init(); if (mode === 'duel') newRun('duel', opt || {seed:duel.seed, target:duel.score, from:duel.nick}); else newRun(mode === 'daily' ? 'daily' : 'inf', opt || {}); Snd.play('wave'); }
 /* ---------- actualización automática: si hay versión nueva, se recarga sola (solo en el menú, nunca en mitad de una partida) ---------- */
-const BUILD = '20261203180102'; let NEWV = '';
+const BUILD = '20261204121354'; let NEWV = '';
 function goUpdate(v){ try { if (sessionStorage.getItem('zb_upd') === v) return false; sessionStorage.setItem('zb_upd', v); } catch(e) {} try { save(); } catch(e) {} location.replace(location.pathname + '?v=' + v + location.hash); return true; }
 function checkUpdate(){ if (!/^https?:$/.test(location.protocol) || BUILD.startsWith('__')) return;
   fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.v || j.v === BUILD) return; NEWV = j.v;
