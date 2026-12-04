@@ -2025,14 +2025,14 @@ function update(dt){
     if (z.type === 'gunner') { if (d < 240) sp = -z.spd*.5; else if (d < 300) sp = 0; if (z.act <= 0 && d < 470) { z.act = 1.5 + g.rng()*.6; const a = Math.atan2(dy, dx) + (g.rng() - .5)*.25; g.ebul.push({x:z.x + Math.cos(a)*16, y:z.y + Math.sin(a)*16, vx:Math.cos(a)*360, vy:Math.sin(a)*360, life:1.6, dmg:z.dmg, kind:'bullet'}); if (d < 520) Snd.play('eshot'); } }
     if (z.type === 'leaper') { if (z.lp > 0) { z.lp -= dt; const u = Math.min(1, 1 - z.lp/.8); z.x = z.lsx + (z.ltx - z.lsx)*u; z.y = z.lsy + (z.lty - z.lsy)*u; z.lh = Math.sin(u*Math.PI)*46; sp = 0; if (z.lp <= 0) { z.lp = 0; z.lh = 0; burst(z.x, z.y, 8, '#8a7a6a', 140, .35, 4); } }
       else if (z.act <= 0 && d < 300 && d > 70) { z.act = 2.2 + g.rng()*1.4; z.lp = .8; z.lsx = z.x; z.lsy = z.y; const ov = Math.min(1, (d + 30)/d); z.ltx = z.x + dx*ov; z.lty = z.y + dy*ov; if (g.mode !== 'demo') Snd.play('scream', 0, {pan:(z.x - p.x)/300}); } }
-    if (z.type === 'necro') { if (z.cast > 0) { z.cast -= dt; sp = 0; if (z.cast <= 0) { z.cast = 0; if (g.zs.length < 200) for (let q=0;q<2;q++) { const m = spawnZ(BOSSV[z.v].spiders ? 'spider' : g.rng() < .5 ? 'runner' : 'walker'), a = g.rng()*6.283; m.x = z.x + Math.cos(a)*36; m.y = z.y + Math.sin(a)*36; burst(m.x, m.y, 12, '#b06ae0', 160, .45, 5); } Snd.play('scream', 0, {pan:(z.x - p.x)/300}); } }
+    if (z.type === 'necro') { if (z.cast > 0) { z.cast -= dt; sp = 0; if (z.cast <= 0) { z.cast = 0; if (g.zs.length < 200) for (let q=0;q<2;q++) { const m = spawnZ(z.type === 'boss' && BOSSV[z.v] && BOSSV[z.v].spiders ? 'spider' : g.rng() < .5 ? 'runner' : 'walker'), a = g.rng()*6.283; m.x = z.x + Math.cos(a)*36; m.y = z.y + Math.sin(a)*36; burst(m.x, m.y, 12, '#b06ae0', 160, .45, 5); } Snd.play('scream', 0, {pan:(z.x - p.x)/300}); } }
       else { if (d < 250) sp = -z.spd*.6; else if (d < 320) sp = 0; if (z.act <= 0 && d < 560) { z.act = 5 + g.rng()*2; z.cast = .9; } } }
     if (z.type === 'mutant') { if (z.act <= 0 && d < 280) { z.act = 3 + g.rng()*1.5; z.charge = .55; z.cdx = dx/d; z.cdy = dy/d; Snd.play('scream'); } if (z.charge > 0) { z.charge -= dt; if (z.charge < .35) { z.x += z.cdx*z.spd*3.4*dt; z.y += z.cdy*z.spd*3.4*dt; } sp = 0; } }
     if (z.type === 'boss') {
       z.voiceT -= dt; if (z.voiceT <= 0 && !(z.intro > 0)) { z.voiceT = 2.5 + g.rng()*3; Snd.play('bossv', 0, {v:BOSSV[z.v].v, pan:(z.x - p.x)/300}); }
       if (z.intro > 0) { z.intro -= dt/(g.slow || 1); sp = 0; z.kx = z.ky = 0; if (z.intro <= 0) Snd.play('bossv', 0, {v:BOSSV[z.v].v}); }
       else {
-        const AB = z.mini ? (BOSSV[z.v].spiders ? ['charge','summon'] : ['charge','dash']) : (BOSSV[z.v].ab || ['slam','charge']), busy = z.slam || z.charge > 0 || z.reach > 0 || z.leap > 0 || z.ringW > 0 || z.sumW > 0 || z.spitN > 0 || z.dashN > 0;
+        const BV0 = BOSSV[z.v] || BOSSV[0], AB = z.mini ? (BV0.spiders ? ['charge','summon'] : ['charge','dash']) : (BV0.ab || ['slam','charge']), busy = z.slam || z.charge > 0 || z.reach > 0 || z.leap > 0 || z.ringW > 0 || z.sumW > 0 || z.spitN > 0 || z.dashN > 0;
         if (z.abT == null) z.abT = 1.5; if (!busy) z.abT -= dt;
         if (!busy && z.abT <= 0) { const ab = AB[(z.abI = (z.abI || 0) + 1) % AB.length]; z.abT = (z.mega ? 2.4 : 3) + g.rng()*1.4;
           if (ab === 'slam') { if (d < 320) { z.slam = 1.1; z.slamX = z.x; z.slamY = z.y; } else z.abT = .3; }
@@ -2051,7 +2051,7 @@ function update(dt){
         if (z.spitN > 0) { sp = 0; z.spitT -= dt; if (z.spitT <= 0) { z.spitN--; z.spitT = .38; const a0 = Math.atan2(dy, dx); for (let q=-3;q<=3;q++) { const a = a0 + q*.16; g.ebul.push({x:z.x, y:z.y, vx:Math.cos(a)*250, vy:Math.sin(a)*250, life:2, dmg:z.dmg*.35}); } Snd.play('eshot'); } }
         if (z.rocks && z.rocks.length) { for (const rk of z.rocks) { rk.t += dt; if (rk.t >= rk.dur && !rk.done) { rk.done = 1; g.booms.push({x:rk.tx, y:rk.ty, r:62, t:0}); burst(rk.tx, rk.ty, 22, rk.met ? '#ff7a2a' : '#6a5e58', 260, .6, 7); Snd.play('boom'); g.cam.shake = 6; zoneHit(rk.tx, rk.ty, 62, z.dmg*.6); } } z.rocks = z.rocks.filter(rk => !rk.done); }
         if (z.ringW > 0) { sp = 0; z.ringW -= dt; if (z.ringW <= 0) { z.ringW = 0; const n = z.mega ? 22 : 16, o = g.rng(); for (let q=0;q<n;q++) { const a = o + q/n*6.283; g.ebul.push({x:z.x, y:z.y, vx:Math.cos(a)*230, vy:Math.sin(a)*230, life:2.4, dmg:z.dmg*.4, kind:'bullet'}); } Snd.play('boom'); g.cam.shake = 8; } }
-        if (z.sumW > 0) { sp = 0; z.sumW -= dt; if (z.sumW <= 0) { z.sumW = 0; for (let q=0;q<(z.mega ? 6 : 4);q++) { const m = spawnZ(BOSSV[z.v].spiders ? 'spider' : g.rng() < .5 ? 'runner' : 'walker'), a = q/4*6.283; m.x = z.x + Math.cos(a)*z.r*1.6; m.y = z.y + Math.sin(a)*z.r*1.6; burst(m.x, m.y, 10, '#6a5a4a', 160, .4, 5); } } }
+        if (z.sumW > 0) { sp = 0; z.sumW -= dt; if (z.sumW <= 0) { z.sumW = 0; for (let q=0;q<(z.mega ? 6 : 4);q++) { const m = spawnZ(z.type === 'boss' && BOSSV[z.v] && BOSSV[z.v].spiders ? 'spider' : g.rng() < .5 ? 'runner' : 'walker'), a = q/4*6.283; m.x = z.x + Math.cos(a)*z.r*1.6; m.y = z.y + Math.sin(a)*z.r*1.6; burst(m.x, m.y, 10, '#6a5a4a', 160, .4, 5); } } }
         if (z.slam) { z.slam -= dt; sp = 0; if (z.slam <= 0) { z.slam = 0; const R0 = z.mega ? 200 : 160; g.booms.push({x:z.x, y:z.y, r:R0, t:0}); burst(z.x, z.y, 40, '#8a7a6a', 420, .9, 8); Snd.play('boom'); g.cam.shake = 22; vib(60); zoneHit(z.x, z.y, R0, z.dmg); } }
         else { if (z.charge > 0) { z.charge -= dt; if (z.charge < .5) { z.x += z.cdx*z.spd*4.8*dt; z.y += z.cdy*z.spd*4.8*dt; } sp = 0; } }
       }
@@ -2477,6 +2477,7 @@ function drawBreath(F, x, y, aim, ice, grow, fade, L, heroH, dt, now){ const Rr 
   F.o.scale.set(L, Rr*grow, Rr*grow); F.i.scale.set(L*.92, Rr*.5*grow, Rr*.5*grow); F.tex.offset.y -= dt*(ice ? 2.2 : 3.4); F.tex.offset.x += dt*.3;
   F.o.material.color.set(ice ? '#3aa8ff' : '#ff6a1a'); F.i.material.color.set(ice ? '#bff0ff' : '#ffd23f'); F.core.material.color.set(ice ? '#e8faff' : '#fff0a0');
   F.o.material.opacity = (ice ? .38 : .5)*fade; F.i.material.opacity = (ice ? .55 : .85)*fade; F.core.scale.setScalar(5 + Math.sin(now*30)*1.2); F.core.material.opacity = .9*fade; }
+function disposeTree(o){ const keep = new Set(); o.traverse(m => { if (m.geometry && !keep.has(m.geometry)) { keep.add(m.geometry); try { m.geometry.dispose(); } catch(e) {} } }); }
 function mergeG(list){ const ps = [], ns = []; for (let g of list) { g = g.index ? g.toNonIndexed() : g; g.computeVertexNormals(); ps.push(...g.attributes.position.array); ns.push(...g.attributes.normal.array); }
   const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(ps, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(ns, 3)); out.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(ps.length/3*2).fill(.5), 2)); return out; }
 function zGeos(){
@@ -3206,11 +3207,13 @@ function render3D(dt){
     zi++;
     setI(I.shadow, si++, z.x, .3, z.y, 0, z.r*1.05, 1, z.r*1.05);
   }
-  R.bosses = R.bosses || [];
-  for (let i=0;i<Math.max(bossList.length, R.bosses.length);i++) {
-    const z = bossList[i]; let bm = R.bosses[i];
-    if (!z) { if (bm) bm.g.visible = false; continue; }
-    if (!bm || bm.key !== (z.mega ? 'm' : '') + z.v) { if (bm) R.scene.remove(bm.g); bm = R.bosses[i] = {g:buildBoss(!!z.mega, z.v || 0), key:(z.mega ? 'm' : '') + z.v}; R.scene.add(bm.g); }
+  // cada jefe guarda SU modelo (por id) y los modelos se reciclan: antes, al morir uno se reconstruían todos y se llenaba la memoria
+  R.bossM = R.bossM || new Map(); R.bossPool = R.bossPool || {}; const seenB = new Set();
+  const poolB = bm => { bm.g.visible = false; const L = R.bossPool[bm.key] = R.bossPool[bm.key] || []; L.push(bm); bm.at = performance.now(); let all = []; for (const k in R.bossPool) for (const x of R.bossPool[k]) all.push([k, x]); if (all.length > 6) { all.sort((a, b) => a[1].at - b[1].at); for (const [k, x] of all.slice(0, all.length - 6)) { const LL = R.bossPool[k]; LL.splice(LL.indexOf(x), 1); R.scene.remove(x.g); disposeTree(x.g); } } };
+  for (const z of bossList) {
+    const bkey = (z.mega ? 'm' : '') + z.v; let bm = R.bossM.get(z.id); seenB.add(z.id);
+    if (bm && bm.key !== bkey) { poolB(bm); bm = null; }
+    if (!bm) { const L = R.bossPool[bkey]; bm = L && L.length ? L.pop() : {g:buildBoss(!!z.mega, z.v || 0), key:bkey}; if (!bm.g.parent) R.scene.add(bm.g); R.bossM.set(z.id, bm); }
     const B = bm.g, U = B.userData, k = (z.rb || z.r)/14*.92, ph = now*5 + z.ph, s1 = Math.sin(ph); B.visible = true;
     const ry = z.fa != null ? -z.fa : -Math.atan2(p.y - z.y, p.x - z.x); B.rotation.set(0, ry, 0); const VV = BOSSV[(z.v || 0) % BOSSV.length]; B.scale.set(k*VV.sx, k*VV.sy, k*VV.sx);
     let y = Math.abs(Math.cos(ph))*1.2*k, lean = -.08, aL = s1*.45, aR = -s1*.45, fl = -.5, hd = 0, legS = s1*.5;
@@ -3232,6 +3235,7 @@ function render3D(dt){
     if (z.frz > 0 && ic < MZI) { const kb = (z.rb || z.r)/14*1.25; setI(I.zIce, ic, z.x, 0, z.y, 0, kb*1.2, kb*1.1, kb*1.2); setI(I.zIceIn, ic, z.x, 0, z.y, .4, kb*1.2, kb*1.1, kb*1.2); setI(I.zFrost, ic, z.x, .5, z.y, 0, z.r*1.6, 1, z.r*1.6); ic++; }
     if (z.frz > 0) { U.skinM.emissive.set('#3a8ac8'); }
   }
+  for (const [id, bm] of R.bossM) if (!seenB.has(id)) { R.bossM.delete(id); poolB(bm); }
   setCount(I.zIce, ic); setCount(I.zIceIn, ic); setCount(I.zFrost, ic);
   setCount(I.zLeg, li); setCount(I.zArm, ai); setCount(I.zHand, hi); setCount(I.zEye, ei); setCount(I.zTorso, zi); setCount(I.zHead, zi); setCount(I.zMouth, zi); setCount(I.zWound, zi); setCount(I.zGun, gi2); setCount(I.zHelm, gi2); setCount(I.zShield, shi); setCount(I.zNurse, nu); setCount(I.zCross, cr2); setCount(I.zHard, hd2); setCount(I.zPcap, pc2); setCount(I.zGas, gs2); setCount(I.zBlood, bl2); setCount(I.zSpBody, sb); setCount(I.zSpLeg, sl); setCount(I.zGlow, gw); setCount(I.zTeeth, tt); setCount(I.zSpike, ki); setCount(I.shadow, si);
   let k2 = 0; for (const s of g.splats) setI(I.splat, k2++, s.x, .4 + (k2%7)*.02, s.y, s.a, s.r*1.25, 1, s.r*.95, shade(s.col, -.35)); setCount(I.splat, k2);
@@ -4598,7 +4602,7 @@ $('#bQuit').onclick = () => { paused = false; if (G && G.mode === 'coop') { coLe
 let duel = null;
 function startMode(mode, opt){ Snd.init(); if (mode === 'duel') newRun('duel', opt || {seed:duel.seed, target:duel.score, from:duel.nick}); else newRun(mode === 'daily' ? 'daily' : 'inf', opt || {}); Snd.play('wave'); }
 /* ---------- actualización automática: si hay versión nueva, se recarga sola (solo en el menú, nunca en mitad de una partida) ---------- */
-const BUILD = '20261204122226'; let NEWV = '';
+const BUILD = '20261204155420'; let NEWV = '';
 function goUpdate(v){ try { if (sessionStorage.getItem('zb_upd') === v) return false; sessionStorage.setItem('zb_upd', v); } catch(e) {} try { save(); } catch(e) {} location.replace(location.pathname + '?v=' + v + location.hash); return true; }
 function checkUpdate(){ if (!/^https?:$/.test(location.protocol) || BUILD.startsWith('__')) return;
   fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.v || j.v === BUILD) return; NEWV = j.v;
