@@ -1756,13 +1756,13 @@ function chimeraTick(D, dt){
   D.lt = (D.lt == null ? 2 : D.lt) - dt; if (D.lt <= 0) { D.lt = 3.2; D.lz = 1.4; Snd.play('boss'); }
   if (D.lz > 0) { const L = 1000; D.lp = (D.lp || 0) - dt; const smash = D.lp <= 0; if (smash) D.lp = .1;
     for (let q=0;q<3;q++) { const a = p.aim + (q - 1)*.32 + Math.sin(D.t*5 + q)*.22, ex = p.x + Math.cos(a)*L, ey = p.y + Math.sin(a)*L;
-      D.bm.push({x1:p.x, y1:p.y, h1:145, x2:ex, y2:ey, h2:0, c:['#ff2a4a', '#7df4ff', '#ffd23f'][q], w:5, t:dt*1.5});
+      D.bm.push({s:'l', x1:p.x, y1:p.y, h1:145, x2:ex, y2:ey, h2:0, c:['#ff2a4a', '#ff7a2a', '#ffd23f'][q], w:5, t:dt*1.5});
       for (const z of g.zs) { if (z.dead) continue; const t = (z.x - p.x)*Math.cos(a) + (z.y - p.y)*Math.sin(a); if (t < 0 || t > L) continue; if (Math.hypot(z.x - p.x - Math.cos(a)*t, z.y - p.y - Math.sin(a)*t) < 34 + z.r) hitZ(z, Math.cos(a)*400, Math.sin(a)*400); }
       if (smash) { for (let k=2;k<=7;k++) smashProps(p.x + Math.cos(a)*k*140, p.y + Math.sin(a)*k*140, 50); burst(ex, ey, 6, '#ffffff', 200, .3, 5); } } }
   // 5) los tentáculos de la espalda latigan a lo que esté cerca
-  D.tn = (D.tn || 0) - dt; if (D.tn <= 0) { D.tn = .12; let n = 0; for (const z of g.zs) { if (z.dead || n >= 5) continue; const d = Math.hypot(z.x - p.x, z.y - p.y); if (d < 620 && Math.random() < .55) { n++; D.atkT = .3; D.bm.push({x1:p.x - Math.cos(p.aim)*30, y1:p.y - Math.sin(p.aim)*30, h1:130, x2:z.x, y2:z.y, h2:20, c:'#c84aff', w:4.5, t:.16}); hitZ(z, (z.x - p.x)*4, (z.y - p.y)*4); Snd.play('throw'); burst(z.x, z.y, 8, '#c84aff', 200, .35, 6); } } }
+  D.tn = (D.tn || 0) - dt; if (D.tn <= 0) { D.tn = .12; let n = 0; for (const z of g.zs) { if (z.dead || n >= 5) continue; const d = Math.hypot(z.x - p.x, z.y - p.y); if (d < 620 && Math.random() < .55) { n++; D.atkT = .3; D.bm.push({s:'t', k:n, x1:p.x - Math.cos(p.aim)*30, y1:p.y - Math.sin(p.aim)*30, h1:130, x2:z.x, y2:z.y, h2:20, c:'#c84aff', w:4.5, t:.16}); hitZ(z, (z.x - p.x)*4, (z.y - p.y)*4); Snd.play('throw'); burst(z.x, z.y, 8, '#c84aff', 200, .35, 6); } } }
   // 6) la cabeza de LOBO escupe hielo hacia un lado y congela
-  D.ic = (D.ic == null ? .8 : D.ic) - dt; if (D.ic <= 0) { D.ic = .15; const a0 = p.aim - .55, L = 520; for (let q=0;q<4;q++) { const a = a0 + (Math.random() - .5)*.5, l = L*(.6 + Math.random()*.4); D.bm.push({x1:p.x, y1:p.y, h1:135, x2:p.x + Math.cos(a)*l, y2:p.y + Math.sin(a)*l, h2:6, c:q % 2 ? '#bff4ff' : '#6ad8ff', w:2.5 + Math.random()*3, t:.16}); }
+  D.ic = (D.ic == null ? .8 : D.ic) - dt; if (D.ic <= 0) { D.ic = .15; const a0 = p.aim - .55, L = 520; for (let q=0;q<4;q++) { const a = a0 + (Math.random() - .5)*.5, l = L*(.6 + Math.random()*.4); D.bm.push({s:'i', x1:p.x, y1:p.y, h1:135, x2:p.x + Math.cos(a)*l, y2:p.y + Math.sin(a)*l, h2:6, c:q % 2 ? '#bff4ff' : '#6ad8ff', w:2.5 + Math.random()*3, t:.16}); }
     for (const z of g.zs) { if (z.dead) continue; const dx = z.x - p.x, dy = z.y - p.y, d = Math.hypot(dx, dy) || 1; if (d > L) continue; let da = Math.atan2(dy, dx) - a0; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) < .45) { if (!(z.frz > 0)) { z.frz = z.type === 'boss' ? 2 : 6; coFrz(z); } hurtZ(z, z.type === 'boss' ? z.maxHp*.01 : z.hp*.5 + 5, 0, 0, true); } }
     burst(p.x + Math.cos(a0)*260, p.y + Math.sin(a0)*260, 6, '#bff4ff', 220, .4, 6); if (Math.random() < .3) g.splats.push({x:p.x + Math.cos(a0)*(150 + Math.random()*300), y:p.y + Math.sin(a0)*(150 + Math.random()*300), r:20 + Math.random()*20, a:Math.random()*6.28, col:'#dff2ff'}); }
   // 7) campo de fuerza: los tentáculos empujan y azotan a todo lo que se acerque
@@ -2567,9 +2567,9 @@ function disposeTree(o){ const keep = new Set(); o.traverse(m => { if (m.geometr
 // transformación en dragón: el héroe tiembla y crece con un pilar de energía, estalla y sale el dragón gigante
 
 // se desploma al suelo y convulsiona (k: 0..1)
-function heroFall(pl, u, k, now, yaw){ const f = Math.min(1, Math.max(0, k)*4), e = f*f*(3 - 2*f), cv = Math.min(1, k*1.5);
-  pl.position.y = 2 + Math.abs(Math.sin(now*26))*2*cv; pl.position.x += (Math.random() - .5)*4*cv; pl.position.z += (Math.random() - .5)*4*cv;
-  pl.rotation.set(Math.sin(now*31)*.18*cv, yaw + Math.sin(now*7)*.15*cv, -e*Math.PI/2*.92 + Math.sin(now*24)*.12*cv); pl.scale.setScalar(1 + Math.sin(now*19)*.05*cv);
+function heroFall(pl, u, k, now, yaw){ const f = Math.min(1, Math.max(0, k)*4), e = f*f*(3 - 2*f), cv = Math.min(1, .5 + k), jerk = Math.random() < .3 ? 1 : .35;
+  pl.position.y = 2 + Math.abs(Math.sin(now*29))*5*cv*jerk; pl.position.x += (Math.random() - .5)*9*cv; pl.position.z += (Math.random() - .5)*9*cv;
+  pl.rotation.set(Math.sin(now*33)*.45*cv*jerk + Math.sin(now*3)*.25, yaw + (Math.random() - .5)*.5*cv, -e*Math.PI/2*.92 + Math.sin(now*27)*.3*cv*jerk); pl.scale.set(1 + Math.sin(now*21)*.08*cv, 1 - Math.sin(now*21)*.06*cv, 1 + Math.sin(now*17)*.08*cv);
   if (u.head) u.head.rotation.set(Math.sin(now*37)*.6*cv, Math.sin(now*23)*.5*cv, Math.sin(now*29)*.4*cv);
   if (u.armL) u.armL.rotation.z = (u.arm0i == null ? (u.arm0i = u.armL.rotation.z) : u.arm0i) + 1.2 + Math.sin(now*27)*1.1*cv;
   if (u.armR) u.armR.rotation.z = (u.arm0r == null ? (u.arm0r = u.armR.rotation.z) : u.arm0r) - 1.2 - Math.sin(now*25 + 1)*1.1*cv;
@@ -2639,9 +2639,18 @@ function dragonForm(R, _, u, D, x, y, aim, moving, now, dt, key, holder){
     if (mon) fly = 0; else if (!wolf) { const up = Math.min(1, Math.max(0, (t - 1.3)/1.1)), down = Math.min(1, Math.max(0, (dur + 1.2 - t)/.7)); fly = ease(Math.min(up, down))*(150 + Math.sin(now*2.2)*10); }
     else fly = t < 1.25 ? Math.max(0, 1 - (t - .9)/.35)*60*(1 - Math.min(1, (t - .9)/.35)) : 0;
     DG.scale.setScalar(S2); DG.position.set(x, fly, y); DG.rotation.set(0, -aim, !wolf && moving ? Math.sin(now*1.3)*.08 : 0);
-    DG.userData.anim(now, moving, mon ? !!D.atk : t >= 1.4 && t < dur + 1.3, dt, {fly:!wolf && !mon && fly > 8, howl:(wolf || mon) && t < 2.1, roar:!wolf && !mon && t < 1.9}); }
+    DG.userData.anim(now, moving, mon ? !!D.atk : t >= 1.4 && t < dur + 1.3, dt, {fly:!wolf && !mon && fly > 8, howl:(wolf || mon) && t < 2.1, roar:!wolf && !mon && t < 1.9});
+    // convulsiones: al nacer la bestia y, en la quimera descontrolada, ataques cada pocos segundos
+    let sz = t < 2.6 ? Math.max(0, 1 - (t - .9)/1.7) : 0; if (mon && t > 3 && (t % 4.5) < 1.1) sz = Math.max(sz, .9); if (mon && t > dur + .4) sz = Math.max(sz, .7);
+    const UB = DG.userData; if (sz > 0) { const j = () => (Math.random() - .5)*2*sz; DG.position.x += j()*5; DG.position.z += j()*5; DG.rotation.x += j()*.16; DG.rotation.z += j()*.16; DG.scale.multiplyScalar(1 + j()*.05);
+      if (UB.body) { UB.body.rotation.x += j()*.22; UB.body.rotation.y += j()*.2; } (UB.heads || []).forEach(h2 => { h2.n.rotation.y = j()*.7; h2.jaw.rotation.z = -.5 + j()*.4; }); if (UB.neck) UB.neck.rotation.y = j()*.6; if (UB.head) UB.head.rotation.x = j()*.5;
+      (UB.arms || []).forEach(a2 => { a2.Arm.rotation.x += j()*.6; a2.El.rotation.z += j()*.5; }); (UB.legs || []).forEach(L2 => { L2.L.rotation.z += j()*.4; }); }
+    if (mon) { DG.updateMatrixWorld(true); const v = new THREE.Vector3(), wp = o2 => { o2.getWorldPosition(v); return {x:v.x, y:v.y, z:v.z}; }; H.mth = {d:wp(UB.heads[0].mg), w:wp(UB.heads[1].mg), f:wp(UB.heads[2].mg), tips:UB.tent.map(T => wp(T.tip))}; } else H.mth = null; }
   if (!holder) R.dragonFly = fly; else H.dragonFly = fly;
-  if (mon && show && t > 1.4) { let L = D.bm; if (!L && D.ml) { L = []; for (let q=0;q<3;q++) { const a = aim + (q - 1)*.32 + Math.sin(now*5 + q)*.22; L.push({x1:x, y1:y, h1:145, x2:x + Math.cos(a)*1000, y2:y + Math.sin(a)*1000, h2:0, c:['#ff2a4a', '#7df4ff', '#ffd23f'][q], w:5}); } } drawBeams(H, L); } else drawBeams(H, null);
+  if (mon && show && t > 1.4) { let L = D.bm; if (!L) { L = []; if (D.ml) for (let q=0;q<3;q++) { const a = aim + (q - 1)*.32 + Math.sin(now*5 + q)*.22; L.push({s:'l', x2:x + Math.cos(a)*1000, y2:y + Math.sin(a)*1000, h2:0, c:['#ff2a4a', '#ff7a2a', '#ffd23f'][q], w:5}); }
+      if (D.atk && Math.random() < .5) { const a = aim + (Math.random() - .5)*2.4, r = 200 + Math.random()*380; L.push({s:'t', k:Math.floor(Math.random()*6), x2:x + Math.cos(a)*r, y2:y + Math.sin(a)*r, h2:20, c:'#c84aff', w:4.5}); } }
+    const M2 = H.mth; if (M2) L = L.map(B => { const src = B.s === 'l' ? M2.d : B.s === 'i' ? M2.w : B.s === 't' ? M2.tips[(B.k || 0) % M2.tips.length] : null; return src ? Object.assign({}, B, {x1:src.x, y1:src.z, h1:src.y}) : B; });
+    drawBeams(H, L); } else drawBeams(H, null);
   F.shadowD.visible = show && fly > 5; if (F.shadowD.visible) { const ss = H.dragonS*46*(1 - Math.min(.4, fly/500)); F.shadowD.scale.set(ss*1.6, 1, ss); F.shadowD.rotation.y = -aim; F.shadowD.position.set(x, .8, y); F.shadowD.material.opacity = .45 - Math.min(.25, fly/600); }
   F.snow.visible = wolf && show; if (F.snow.visible) { const P = F.snow.geometry.attributes.position; for (let i=0;i<P.count;i++) { let yy = P.getY(i) - dt*(70 + (i % 7)*12), xx = P.getX(i) + Math.sin(now + i)*dt*14; if (yy < 0) { yy = 300; xx = (Math.random() - .5)*760; P.setZ(i, (Math.random() - .5)*760); } P.setXY(i, xx, yy); } P.needsUpdate = true; F.snow.position.set(x, 0, y); }
   return {heroScale: pre ? 1 + ch*.7 : 1, shake: pre ? ch*(mon ? 9 : 4) : (ex > 0 && ex < .5 ? 6 : 0), hideHero: show, lift: mon ? lift*.4 : lift, spin: pre ? ch*ch*14 : 0};
@@ -3249,7 +3258,8 @@ function coRenderOthers(dt, now){
     if (q.dg > 0) { if (o.dgSrc !== q.dg) { o.dgSrc = q.dg; o.dgT = q.dg - 3.5; } else o.dgT += dt; } else o.dgT = -9;
     { const dr = dragonForm(R, null, u, q.dg > 0 && o.dgT > -3.5 ? {t:o.dgT, dur:q.dgd || 13, k:q.dk === 2 ? 'm' : q.dk ? 'w' : '', atk:q.ma, ml:q.ml} : null, q.rx, q.ry, q.a || 0, !!q.mv, now, dt, q.key, o); if (dr) { if (dr.hideHero) m.visible = false; else { m.visible = true; if (o.dgT < -1) heroFall(m, u, (o.dgT + 3)/2, now, -(q.a || 0)); else if (o.dgT < .9) heroSuffer(m, u, Math.max(0, Math.min(1, (o.dgT + 1)/1.9)), now, q.dk === 2 ? 'm' : q.dk ? 'w' : 'd', -(q.a || 0)); else { m.scale.setScalar(dr.heroScale); m.position.y = dr.lift || 0; } } } else { m.visible = true; m.scale.setScalar(1); } }
     if (q.br && !q.dn) { if (!o.fx) o.fx = breathFx(R.scene); o.bt = (o.bt || 0) + dt; const gr = Math.min(1, o.bt/.3);
-      if (q.dg > 4.9 && (q.br === 2 || q.dk === 1)) { const DS = o.dragonS || 1.7; drawBreath(o.fx, q.rx, q.ry, q.a || 0, q.br === 1, gr, 1, 480*gr, 64*DS + (o.dragonFly || 0), dt, now, 62*DS, 160, (o.dragonFly || 0) > 8 ? -.6 : -.2); }
+      if (q.dg > 4.9 && q.dk === 2 && q.br === 2 && o.mth) { const f = o.mth.f; drawBreath(o.fx, f.x, f.z, q.a || 0, false, 1, 1, 520, f.y, dt, now, 4, 120, -.32); }
+      else if (q.dg > 4.9 && (q.br === 2 || q.dk === 1)) { const DS = o.dragonS || 1.7; drawBreath(o.fx, q.rx, q.ry, q.a || 0, q.br === 1, gr, 1, 480*gr, 64*DS + (o.dragonFly || 0), dt, now, 62*DS, 160, (o.dragonFly || 0) > 8 ? -.6 : -.2); }
       else drawBreath(o.fx, q.rx, q.ry, q.a || 0, q.br === 1, gr, 1, (q.br === 1 ? 340 : 250)*gr, (O(q.sk) && (O(q.sk).ex || /^e_/.test(q.sk))) ? 40 : 34, dt, now); }
     else if (o.fx) { o.fx.g.visible = false; o.bt = 0; } }
   for (const [k, o] of CO.others) if (!keep.has(k)) { R.scene.remove(o.g); if (o.fx) R.scene.remove(o.fx.g); if (o.dragon) R.scene.remove(o.dragon); if (o.drgFx) R.scene.remove(o.drgFx.fx); CO.others.delete(k); }
@@ -3335,7 +3345,8 @@ function render3D(dt){
         const fl2 = new THREE.Mesh(new THREE.ConeGeometry(2.4, 14, 10).rotateZ(Math.PI).translate(0, -6, 0), new THREE.MeshBasicMaterial({color:'#ffb13d', transparent:true, opacity:.85, depthWrite:false, blending:THREE.AdditiveBlending})); mg.add(fl2); mg.rotation.x = Math.PI; mg.visible = false; R.scene.add(mg); R.fx.mis.push(mg); } }
     const F = R.fx, B = p.breath;
     if (B && !g.dead) { const ice = B.k === 'ice', age = B.d - B.t, grow = Math.min(1, age/.3), fade = Math.min(1, B.t/.3); const L = B.big ? 470 : (ice ? 360*Math.sqrt(B.pw || 1) : 250)*grow;
-      if (B.big && p.drg) { const D = p.drg, gr2 = Math.min(1, (D.t - 1.4)/.3), fd2 = Math.min(1, (D.dur + 1.4 - D.t)/.4), DS = R.dragonS || 1; drawBreath(F, p.x, p.y, p.aim, B.k === 'ice', gr2, fd2, 480*gr2, 64*DS + (R.dragonFly || 0), dt, now, 62*DS, 160, (R.dragonFly || 0) > 8 ? -.6 : -.2); }
+      if (B.big && p.drg && p.drg.k === 'm' && R.mth) { const f = R.mth.f; drawBreath(F, f.x, f.z, p.aim, false, 1, 1, 520, f.y, dt, now, 4, 120, -.32); }
+      else if (B.big && p.drg) { const D = p.drg, gr2 = Math.min(1, (D.t - 1.4)/.3), fd2 = Math.min(1, (D.dur + 1.4 - D.t)/.4), DS = R.dragonS || 1; drawBreath(F, p.x, p.y, p.aim, B.k === 'ice', gr2, fd2, 480*gr2, 64*DS + (R.dragonFly || 0), dt, now, 62*DS, 160, (R.dragonFly || 0) > 8 ? -.6 : -.2); }
       else drawBreath(F, p.x, p.y, p.aim, ice, grow, fade, (ice ? 360*Math.sqrt(B.pw || 1) : 250)*grow, (O(S.outfit).ex || /^e_/.test(S.outfit)) ? 40 : 34, dt, now);
       if (Math.random() < .12) burst(p.x + Math.cos(p.aim + (Math.random() - .5)*.8)*L*Math.random(), p.y + Math.sin(p.aim + (Math.random() - .5)*.8)*L*Math.random(), 1, ice ? '#bfefff' : '#ff8a2a', 30, .4, ice ? 4 : 6); }
     else F.g.visible = false;
@@ -4995,9 +5006,15 @@ function buildChimera(){
     U.legs.push({L, kn, ph:z > 0 ? 0 : Math.PI}); };
   legA(-14, true); legA(14, false);
   // --- tentáculos (BESTIA SOMBRA) ---
-  for (let t=0;t<6;t++) { const root = new THREE.Group(); const a = (t/5 - .5)*2.4; root.position.set(-16, 80, Math.sin(a)*14); root.rotation.set(Math.sin(a)*.8, 0, 1.2 + Math.cos(a)*.2); body.add(root); const segs = []; let par = root;
-    for (let i=0;i<12;i++) { const sg = new THREE.Group(); sg.position.y = i ? 6.5 : 0; par.add(sg); const r = 3.8 - i*.25; A(sg, new THREE.SphereGeometry(r, 10, 8).scale(1, 1.6, 1).translate(0, 3.2, 0), t % 2 ? shadow : flesh, .1); segs.push(sg); par = sg; }
-    addM(par, new THREE.SphereGeometry(1.6, 8, 6).translate(0, 7, 0), [eyeM, eyeR, eyeB][t % 3]); U.tent.push({segs, ph:t*1.3}); }
+  { const tentM = mat('#6a3a7e'), tentB = mat('#3a1a4a'), suck = mat('#f0b0d0', {gloss:1}), tipG = bmat('#ff3dff');
+    for (let t=0;t<6;t++) { const root = new THREE.Group(), a = (t/5 - .5)*2.6; root.position.set(-12, 88 + Math.cos(a)*6, Math.sin(a)*17); root.rotation.set(Math.sin(a)*.9, 0, 1.0 + Math.abs(Math.sin(a))*.3); body.add(root);
+      A(root, new THREE.SphereGeometry(5.2, 14, 10).scale(1.2, .8, 1.2), tentB, .15); const segs = []; let par = root; const N = 14;
+      for (let i=0;i<N;i++) { const sg = new THREE.Group(); sg.position.y = i ? 5.4 : 0; par.add(sg); const r0 = 4.2*(1 - i/N) + .5, r1 = 4.2*(1 - (i + 1)/N) + .5;
+        A(sg, new THREE.CylinderGeometry(r1, r0, 5.8, 12).translate(0, 2.9, 0), i % 2 ? tentM : tentB, .08);
+        if (i % 2 === 0 && i < N - 2) for (const zz of [-1, 1]) addM(sg, new THREE.SphereGeometry(r0*.3, 8, 6).scale(1, .5, 1).translate(r0*.55, 2.4, zz*r0*.35), suck);
+        segs.push(sg); par = sg; }
+      A(par, new THREE.ConeGeometry(.9, 6, 8).translate(0, 8.5, 0), bone, .06); addM(par, new THREE.SphereGeometry(1.4, 10, 8).translate(0, 5.4, 0), tipG);
+      U.tent.push({segs, ph:t*1.3, tip:par}); } }
   // aura multicolor
   const aura = new THREE.Mesh(new THREE.RingGeometry(36, 64, 48).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({color:'#b04dff', transparent:true, opacity:.35, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide})); aura.position.y = .6; g.add(aura); U.aura = aura;
   const AC = ['#ff8a2a', '#c84aff', '#ff2a4a', '#9ab0ff', '#7ad8ff', '#ffb13d'];
@@ -5007,7 +5024,7 @@ function buildChimera(){
     const sw = Math.floor(now/1.5) % 6; U.mut.forEach((M, i) => { const k = 1 + Math.sin(now*M.sp + M.ph)*.18 + (i % 6 === sw ? .35*Math.max(0, Math.sin((now % 1.5)/1.5*Math.PI)) : 0); M.m.scale.setScalar(k); });
     U.heads.forEach((H, i) => { const k = 1 + (sw % 3 === i ? .18*Math.max(0, Math.sin((now % 1.5)/1.5*Math.PI)) : 0); H.h.scale.setScalar(k); });
     U.aura.material.color.set(AC[sw]); U.aura.rotation.y += dt*1.6; U.aura.material.opacity = .25 + Math.sin(now*6)*.12;
-    U.tent.forEach((T, ti) => { const lash = attacking ? Math.max(0, Math.sin(now*14 + ti*1.7)) : 0, str = 1 + lash*.9 + Math.sin(now*2 + ti)*.12; T.segs.forEach((s, i) => { s.rotation.z = Math.sin(now*(3.4 + lash*8) + T.ph + i*.6)*(.25 + lash*.2) - lash*.12; s.rotation.x = Math.cos(now*2.6 + T.ph + i*.5)*.18; s.scale.y = str; }); });
+    U.tent.forEach((T, ti) => { const lash = attacking ? Math.max(0, Math.sin(now*12 + ti*1.7)) : 0, str = 1 + lash*.8 + Math.sin(now*1.6 + ti)*.1, n = T.segs.length; T.segs.forEach((s, i) => { const k = i/n; s.rotation.z = Math.sin(now*(2.2 + lash*7) - i*.45 + T.ph)*(.12 + k*.18 + lash*.12) - (lash > 0 ? .1 : .06); s.rotation.x = Math.cos(now*1.8 - i*.35 + T.ph)*(.08 + k*.12); s.scale.y = str; }); });
     U.wings.forEach(W2 => { W2.W.rotation.x = W2.s*(Math.sin(now*(X.howl ? 12 : 3)) *.25 - .1); });
     if (X.howl) { body.position.y = Math.sin(now*45)*1.8; body.rotation.z = .3; body.rotation.x = Math.sin(now*30)*.05;
       U.heads.forEach((H, i) => { H.n.rotation.z = H.base + .7 + Math.sin(now*20 + i)*.08; H.jaw.rotation.z = -.8 - Math.sin(now*32 + i)*.08; H.mg.visible = true; });
@@ -5264,7 +5281,7 @@ $('#bQuit').onclick = () => { paused = false; if (G && G.mode === 'coop') { coLe
 let duel = null;
 function startMode(mode, opt){ Snd.init(); if (mode === 'br') { newRun('br', {}); Snd.play('wave'); return; } if (mode === 'duel') newRun('duel', opt || {seed:duel.seed, target:duel.score, from:duel.nick}); else newRun(mode === 'daily' ? 'daily' : 'inf', opt || {}); Snd.play('wave'); }
 /* ---------- actualización automática: si hay versión nueva, se recarga sola (solo en el menú, nunca en mitad de una partida) ---------- */
-const BUILD = '20261205000511'; let NEWV = '';
+const BUILD = '20261205124816'; let NEWV = '';
 function goUpdate(v){ try { if (sessionStorage.getItem('zb_upd') === v) return false; sessionStorage.setItem('zb_upd', v); } catch(e) {} try { save(); } catch(e) {} location.replace(location.pathname + '?v=' + v + location.hash); return true; }
 function checkUpdate(){ if (!/^https?:$/.test(location.protocol) || BUILD.startsWith('__')) return;
   fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.v || j.v === BUILD) return; NEWV = j.v;
